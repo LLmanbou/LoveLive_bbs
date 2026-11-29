@@ -3,28 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ラブライバー集会場！シリーズ別掲示板（リアルタイム同期・PWA完全版）</title>
+    <!-- PWA（ホーム画面アプリ化・全画面起動）用メタタグ -->
     <meta id="meta_theme_color" name="theme-color" content="#e4007f">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="ライバー集会場">
+    <meta name="apple-mobile-web-app-title" content="ラブライバー掲示板">
     <link id="apple_touch_icon" rel="apple-touch-icon" href="">
     <link id="pwa_manifest" rel="manifest" href="">
-
-    <!-- OGP / X (Twitter) Card メタタグ -->
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="ラブライバー集会場！掲示板">
-    <meta property="og:title" content="ラブライバー集会場！掲示板">
-    <meta property="og:description" content="μ's・Aqours・虹ヶ咲・Liella!・蓮ノ空・ミュージカル・イキヅライブなど全シリーズ歓迎のファン掲示板。推し色テーマやW推しバッジ、ネタバレ回避機能で気軽に語ろう！">
-    <meta property="og:url" content="https://llmanbou.github.io/LoveLive_bbs/">
-    <meta property="og:image" content="https://llmanbou.github.io/LoveLive_bbs/ogp.png">
-    <meta property="og:locale" content="ja_JP">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="ラブライバー集会場！掲示板">
-    <meta name="twitter:description" content="全シリーズ歓迎のラブライブ！ファン掲示板。推し色テーマ・W推しバッジ・ネタバレ回避対応。">
-    <meta name="twitter:image" content="https://llmanbou.github.io/LoveLive_bbs/ogp.png">
-
-    <title>ラブライバー集会場！掲示板</title>
     <style>
         :root {
             --theme-color: #e4007f;
@@ -33,22 +20,23 @@
             --theme-border: #f3c6d8;
             --theme-badge-bg: #ffe0ef;
             --theme-badge-text: #c2006b;
-            --surface-bg: #ffffff;
-            --sub-surface-bg: #fafafa;
+
+            --card-bg: #ffffff;
             --text-main: #333333;
             --text-sub: #666666;
             --input-bg: #ffffff;
             --input-border: #cccccc;
+            --soft-box-bg: #fafafa;
         }
         body.dark-mode {
-            --theme-bg: #16141c;
-            --theme-border: #3a3248;
-            --surface-bg: #221f2b;
-            --sub-surface-bg: #2a2636;
-            --text-main: #f0edf5;
-            --text-sub: #b4acc2;
-            --input-bg: #2d293a;
-            --input-border: #4b435e;
+            --card-bg: #1f2128;
+            --text-main: #eceef2;
+            --text-sub: #a3a8b8;
+            --input-bg: #2a2d37;
+            --input-border: #444857;
+            --soft-box-bg: #262932;
+            background-color: #14161b !important;
+            color: var(--text-main);
         }
         body {
             font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
@@ -59,22 +47,20 @@
             padding: 20px;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
-        .header-bar {
+        .header-top {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
             border-bottom: 3px solid var(--theme-color);
-            padding-bottom: 10px;
-            margin-bottom: 16px;
-            transition: border-color 0.25s ease;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
         }
         h1 {
             color: var(--theme-color);
             margin: 0;
-            font-size: 1.45em;
-            transition: color 0.25s ease;
+            font-size: 1.55em;
         }
         .header-controls {
             display: flex;
@@ -83,382 +69,552 @@
             gap: 8px;
         }
         .sync-badge {
-            font-size: 0.78em;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-weight: bold;
-            background: #e6f7ed;
-            color: #1e7e34;
-            border: 1px solid #b7eb8f;
-        }
-        .sync-badge.offline {
-            background: #fff7e6;
-            color: #d46b08;
-            border-color: #ffd591;
-        }
-        .sync-badge.error {
-            background: #fff1f0;
-            color: #cf1322;
-            border-color: #ffa39e;
-        }
-        .theme-switcher {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--surface-bg);
-            padding: 5px 10px;
-            border-radius: 20px;
-            border: 1px solid var(--theme-border);
-            font-size: 0.85em;
-        }
-        .theme-switcher select {
-            width: auto;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 0.9em;
-            border: 1px solid var(--input-border);
-            background: var(--input-bg);
-            color: var(--text-main);
-        }
-        .dark-toggle-btn {
-            background: var(--surface-bg);
-            color: var(--text-main);
-            border: 1px solid var(--theme-border);
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 0.82em;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .dark-toggle-btn:hover {
-            border-color: var(--theme-color);
-            color: var(--theme-color);
-        }
-        .admin-mode-btn {
-            background: var(--surface-bg);
-            color: var(--text-main);
-            border: 1px solid var(--theme-border);
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 0.82em;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .admin-mode-btn:hover {
-            border-color: #d9534f;
-            color: #d9534f;
-        }
-        .admin-mode-btn.admin-active {
-            background: #d9534f;
-            color: #ffffff;
-            border-color: #d9534f;
-        }
-        .admin-login-bar {
-            background: var(--surface-bg);
-            border: 2px solid #d9534f;
-            border-radius: 8px;
-            padding: 12px 15px;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 6px rgba(217,83,79,0.12);
-        }
-        .utility-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-        .utility-pill-btn {
-            background: var(--surface-bg);
-            color: var(--text-main);
-            border: 1px solid var(--theme-border);
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 0.84em;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            transition: all 0.2s ease;
+            font-size: 0.78em;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #389e0d;
         }
-        .utility-pill-btn:hover {
-            border-color: var(--theme-color);
-            color: var(--theme-color);
+        .sync-badge.offline {
+            background: #fffbe6;
+            border-color: #ffe58f;
+            color: #ad6800;
         }
-        .utility-pill-btn.active {
-            background: var(--theme-color);
-            color: var(--theme-text);
-            border-color: var(--theme-color);
-        }
-        .info-drawer {
-            background: var(--surface-bg);
-            border: 1px solid var(--theme-border);
-            border-radius: 8px;
-            padding: 14px 16px;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
-        .info-drawer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            border-bottom: 1px dashed var(--theme-border);
-            padding-bottom: 6px;
-        }
-        .stat-bar-row {
-            margin-bottom: 8px;
-        }
-        .stat-bar-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.84em;
-            margin-bottom: 3px;
-        }
-        .stat-bar-track {
-            background: var(--sub-surface-bg);
-            border-radius: 6px;
-            height: 10px;
-            overflow: hidden;
-            border: 1px solid var(--theme-border);
-        }
-        .stat-bar-fill {
-            background: var(--theme-color);
-            height: 100%;
-            border-radius: 6px;
-            transition: width 0.35s ease;
-        }
-        .gacha-card {
-            background: var(--sub-surface-bg);
-            border: 1px dashed var(--theme-color);
-            border-radius: 8px;
-            padding: 12px;
-            margin-top: 8px;
-        }
-        .admin-card-actions {
-            display: inline-flex;
-            flex-wrap: wrap;
-            gap: 4px;
-        }
-        .admin-card-btn {
-            background: #fff1f0;
+        .sync-badge.error {
+            background: #fff2f0;
+            border-color: #ffccc7;
             color: #cf1322;
-            border: 1px solid #ffa39e;
-            border-radius: 6px;
-            padding: 3px 8px;
-            font-size: 0.8em;
-            font-weight: bold;
-            cursor: pointer;
         }
-        .admin-card-btn:hover {
-            background: #ffccc7;
-        }
-        .admin-card-btn.danger {
-            background: #cf1322;
-            color: #ffffff;
-            border-color: #cf1322;
-        }
-        .admin-card-btn.danger:hover {
-            background: #a8071a;
-        }
-        .form-box {
-            background: var(--surface-bg);
-            padding: 18px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-            margin-bottom: 18px;
-            border: 1px solid var(--theme-border);
-        }
-        .form-row {
-            margin-bottom: 12px;
-        }
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        @media (max-width: 600px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 4px;
-            font-size: 0.9em;
-        }
-        input[type="text"], input[type="number"], input[type="password"], select, textarea {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid var(--input-border);
-            background: var(--input-bg);
+        .dark-toggle-btn {
+            background: var(--card-bg);
             color: var(--text-main);
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        .inline-inputs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .inline-inputs input[type="number"] {
-            width: 110px;
-        }
-        .inline-inputs input[type="password"] {
-            width: 165px;
-        }
-        .btn {
-            background-color: var(--theme-color);
-            color: var(--theme-text);
-            border: none;
-            padding: 9px 18px;
-            border-radius: 4px;
-            cursor: pointer;
+            border: 1px solid var(--theme-border);
+            border-radius: 20px;
+            padding: 4px 11px;
+            font-size: 0.82em;
             font-weight: bold;
-            transition: background-color 0.25s ease, color 0.25s ease, opacity 0.2s ease;
-        }
-        .btn:hover:not(:disabled) {
-            opacity: 0.88;
-        }
-        .btn:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-        .btn-sub {
-            background-color: #6c757d;
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 4px;
             cursor: pointer;
-            font-size: 0.85em;
         }
-        .btn-sub:hover {
-            background-color: #5a6268;
+        .dark-toggle-btn.admin-active {
+            background: #e6f4ff;
+            border-color: #1890ff;
+            color: #0958d9;
         }
-        .btn-delete {
-            background-color: #d9534f;
-        }
-        .btn-delete:hover {
-            background-color: #c9302c;
-        }
-        .btn-edit {
-            background-color: #f0ad4e;
-            color: #fff;
-        }
-        .btn-edit:hover {
-            background-color: #ec971f;
-        }
-        .btn-pin {
-            background-color: #1890ff;
-            color: #fff;
-        }
-        .btn-pin:hover {
-            background-color: #096dd9;
-        }
-        .msg {
-            padding: 10px;
-            background-color: #dff0d8;
-            color: #3c763d;
-            border-radius: 4px;
-            margin-bottom: 15px;
-            display: none;
-        }
-        .msg.error {
-            background-color: #f2dede;
-            color: #a94442;
-        }
-        .unread-banner {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+        .theme-switcher {
+            display: inline-flex;
             align-items: center;
-            gap: 8px;
-            background: var(--theme-badge-bg);
+            gap: 6px;
+            background: var(--card-bg);
+            border: 2px solid var(--theme-color);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.85em;
+            font-weight: bold;
             color: var(--theme-badge-text);
-            border: 1px solid var(--theme-color);
+        }
+        .theme-switcher select {
+            border: none;
+            background: transparent;
+            font-weight: bold;
+            color: var(--text-main);
+            padding: 2px 4px;
+            width: auto;
+            cursor: pointer;
+            outline: none;
+        }
+        body.dark-mode .theme-switcher select option,
+        body.dark-mode .theme-switcher select optgroup {
+            background: #1f2128;
+            color: #eceef2;
+        }
+        .box {
+            background: var(--card-bg);
+            border: 1px solid var(--theme-border);
             border-radius: 8px;
-            padding: 9px 14px;
+            padding: 15px;
             margin-bottom: 16px;
-            font-size: 0.9em;
-            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
-        .new-badge {
-            display: inline-block;
-            background: #ff4d4f;
-            color: #fff;
-            font-size: 0.72em;
-            font-weight: bold;
-            padding: 1px 6px;
-            border-radius: 10px;
-            letter-spacing: 0.5px;
-        }
-        .pinned-section {
-            background: var(--surface-bg);
+        .admin-login-bar {
+            background: var(--card-bg);
             border: 2px solid #1890ff;
             border-radius: 8px;
             padding: 14px 16px;
-            margin-bottom: 18px;
-            box-shadow: 0 2px 6px rgba(24,144,255,0.1);
+            margin-bottom: 16px;
+            box-shadow: 0 3px 10px rgba(24, 144, 255, 0.12);
         }
-        .pinned-title {
+        .accordion-toggle-btn {
+            width: 100%;
+            background-color: var(--theme-color);
+            color: var(--theme-text);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1em;
             font-weight: bold;
-            color: #1890ff;
-            margin-bottom: 10px;
-            font-size: 1.02em;
+            cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: filter 0.15s ease;
         }
-        .pinned-badge {
-            background: #e6f7ff;
-            color: #096dd9;
-            border: 1px solid #91d5ff;
-            font-size: 0.78em;
+        .accordion-toggle-btn:hover {
+            filter: brightness(0.93);
+        }
+        .accordion-toggle-btn.sub-toggle {
+            background-color: var(--card-bg);
+            color: var(--theme-badge-text);
+            border: 1px solid var(--theme-border);
+            font-size: 0.9em;
+            padding: 9px 14px;
+            box-shadow: none;
+        }
+        .msg {
+            background: #e6f4ff;
+            border-left: 5px solid #1890ff;
+            color: #003a8c;
+            padding: 10px;
             font-weight: bold;
-            padding: 2px 8px;
-            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+            border-radius: 4px;
         }
-        .pickup-section {
-            background: var(--surface-bg);
-            border: 2px solid var(--theme-color);
+        .msg.error {
+            background: #fff2f0;
+            border-left-color: #ff4d4f;
+            color: #cf1322;
+        }
+        .unread-banner {
+            background: linear-gradient(90deg, var(--theme-badge-bg), var(--card-bg));
+            border: 1px solid var(--theme-color);
             border-radius: 8px;
-            padding: 14px 16px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-        }
-        .pickup-title {
+            padding: 8px 14px;
+            margin-bottom: 14px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.88em;
             font-weight: bold;
-            color: var(--theme-color);
-            margin-bottom: 10px;
+        }
+        .new-badge {
+            background: #ff4d4f;
+            color: #ffffff;
+            font-size: 0.72em;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            animation: pulseNew 1.8s infinite;
+        }
+        @keyframes pulseNew {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .pinned-section {
+            background: linear-gradient(135deg, rgba(24, 144, 255, 0.08), var(--card-bg));
+            border: 2px solid #1890ff;
+            border-radius: 10px;
+            padding: 13px 15px;
+            margin-bottom: 18px;
+            display: none;
+        }
+        .pinned-title {
+            margin: 0 0 10px 0;
+            color: #1890ff;
             font-size: 1.05em;
             display: flex;
             align-items: center;
             gap: 6px;
         }
-        .pickup-card {
-            background: var(--sub-surface-bg);
-            border: 1px solid var(--theme-border);
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-        }
-        .pickup-card:last-child {
-            margin-bottom: 0;
-        }
-        .rank-badge {
-            background: var(--theme-color);
-            color: var(--theme-text);
+        .pinned-badge {
+            background: #1890ff;
+            color: #ffffff;
             font-size: 0.78em;
             font-weight: bold;
             padding: 2px 8px;
             border-radius: 10px;
         }
+        .form-row {
+            margin-bottom: 10px;
+        }
+        .oshi-picker-box {
+            background: var(--soft-box-bg);
+            border: 1px solid var(--theme-border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+        }
+        .oshi-picker-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .oshi-picker-limit {
+            font-size: 0.78em;
+            color: var(--theme-badge-text);
+            font-weight: bold;
+        }
+        .oshi-selected-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .oshi-chip-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 14px;
+            font-size: 0.8em;
+            font-weight: bold;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+        }
+        .oshi-chip-remove {
+            background: rgba(0, 0, 0, 0.22);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 11px;
+            line-height: 14px;
+            padding: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .oshi-badges-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+        .w-oshi-tag {
+            background: #fff0f6;
+            border: 1px solid #ffadd2;
+            color: #c41d7f;
+            font-size: 0.72em;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 8px;
+        }
+        .tag-selector-box {
+            background: var(--soft-box-bg);
+            border: 1px solid var(--theme-border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+        }
+        .tag-chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .tag-select-chip {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--theme-border);
+            border-radius: 14px;
+            padding: 3px 10px;
+            font-size: 0.8em;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.12s ease;
+        }
+        .tag-select-chip.selected {
+            background: var(--theme-color);
+            color: var(--theme-text);
+            border-color: var(--theme-color);
+            font-weight: bold;
+        }
+        .post-tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+        .post-tag-pill {
+            background: var(--theme-badge-bg);
+            color: var(--theme-badge-text);
+            border: 1px solid var(--theme-border);
+            border-radius: 12px;
+            padding: 1px 8px;
+            font-size: 0.78em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .post-tag-pill:hover {
+            filter: brightness(0.94);
+        }
+        input[type="text"], input[type="password"], input[type="number"], select, textarea {
+            padding: 8px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 85px;
+            resize: vertical;
+        }
+        .btn {
+            background-color: var(--theme-color);
+            color: var(--theme-text);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: filter 0.15s ease;
+        }
+        .btn:hover {
+            filter: brightness(0.9);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-sub {
+            background-color: #666;
+            color: #ffffff;
+        }
+        .btn-sub:hover {
+            background-color: #444;
+            filter: none;
+        }
+        .cooldown-hint {
+            font-size: 0.82em;
+            color: #ad6800;
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: 4px;
+            padding: 6px 10px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .image-upload-box {
+            background: var(--soft-box-bg);
+            border: 1px dashed var(--theme-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        .image-upload-label {
+            font-weight: bold;
+            color: var(--theme-badge-text);
+            cursor: pointer;
+        }
+        .image-preview-wrap {
+            margin-top: 8px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        .image-preview-wrap img {
+            max-width: 160px;
+            max-height: 120px;
+            border-radius: 6px;
+            border: 1px solid var(--theme-border);
+            object-fit: cover;
+        }
+        .clear-file-btn {
+            background: var(--card-bg);
+            border: 1px solid #999;
+            color: var(--text-sub);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.8em;
+            cursor: pointer;
+        }
+        .post-image-wrap {
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+        .post-image-wrap img {
+            max-width: 100%;
+            max-height: 360px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            cursor: zoom-in;
+            display: block;
+        }
+        .spoiler-controls {
+            background: rgba(250, 173, 20, 0.1);
+            border: 1px dashed #faad14;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        .spoiler-controls-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .spoiler-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            color: #d48806;
+            cursor: pointer;
+        }
+        .spoiler-tag-btn {
+            background: var(--card-bg);
+            border: 1px solid #d48806;
+            color: #d48806;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .spoiler-label-input {
+            margin-top: 8px;
+            display: none;
+        }
+        details.spoiler-box {
+            background: rgba(250, 173, 20, 0.12);
+            border: 1px solid #ffe58f;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+        }
+        details.spoiler-box summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: #d48806;
+            user-select: none;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        details.spoiler-box summary::-webkit-details-marker {
+            display: none;
+        }
+        details.spoiler-box summary::after {
+            content: "▼ クリックして開く";
+            font-size: 0.8em;
+            background: #faad14;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+        details.spoiler-box[open] summary::after {
+            content: "▲ 閉じる";
+            background: #8c8c8c;
+        }
+        details.spoiler-box[open] summary {
+            border-bottom: 1px dashed #ffe58f;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+        details.reported-box {
+            background: rgba(255, 77, 79, 0.08);
+            border: 1px dashed #ff7875;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+        }
+        details.reported-box summary {
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #cf1322;
+        }
+        .inline-spoiler {
+            background-color: #333;
+            color: transparent;
+            border-radius: 4px;
+            padding: 1px 6px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .inline-spoiler::before {
+            content: "🙈ネタバレ ";
+            color: #ffd666;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .inline-spoiler.revealed {
+            background-color: #fff1b8;
+            color: #333;
+            user-select: text;
+        }
+        .inline-spoiler.revealed::before {
+            content: "";
+        }
+        .inline-spoiler-locked {
+            background-color: #222;
+            color: #ffd666;
+            border-radius: 4px;
+            padding: 1px 8px;
+            font-size: 0.85em;
+            font-weight: bold;
+            user-select: none;
+        }
+        .pickup-section {
+            background: linear-gradient(135deg, rgba(250, 219, 20, 0.14) 0%, var(--card-bg) 100%);
+            border: 2px solid #fadb14;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 8px rgba(250, 173, 20, 0.15);
+            display: none;
+        }
+        .pickup-title {
+            margin: 0 0 12px 0;
+            color: #d48806;
+            font-size: 1.15em;
+        }
+        .pickup-card {
+            background: var(--card-bg);
+            border: 1px solid #ffe58f;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+        }
+        .pickup-card:last-child {
+            margin-bottom: 0;
+        }
+        .rank-badge {
+            font-weight: bold;
+            font-size: 0.9em;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            color: #ad6800;
+        }
         .jump-link {
             font-size: 0.8em;
-            color: var(--theme-color);
+            color: #d48806;
             text-decoration: underline;
             margin-left: auto;
             cursor: pointer;
@@ -467,351 +623,214 @@
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            margin-bottom: 12px;
+            margin-bottom: 15px;
         }
         .tab {
-            padding: 7px 13px;
-            background: var(--surface-bg);
+            padding: 6px 12px;
+            background: var(--card-bg);
             border: 1px solid var(--theme-color);
-            color: var(--theme-color);
+            color: var(--theme-badge-text);
             border-radius: 20px;
-            font-size: 0.88em;
-            font-weight: bold;
+            font-size: 0.9em;
             cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .tab:hover {
-            background: var(--theme-badge-bg);
         }
         .tab.active {
             background: var(--theme-color);
             color: var(--theme-text);
+            font-weight: bold;
         }
-        .toolbar-box {
-            background: var(--surface-bg);
-            padding: 12px 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-            margin-bottom: 14px;
+        .search-box {
+            background: var(--card-bg);
             border: 1px solid var(--theme-border);
-        }
-        .search-row {
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             align-items: center;
-            margin-bottom: 10px;
         }
-        .search-row input[type="text"] {
-            flex: 1;
-            min-width: 170px;
+        .search-box input[type="text"] {
+            flex: 2;
+            min-width: 160px;
         }
-        .search-row select {
-            width: auto;
-            min-width: 155px;
+        .search-box select {
+            flex: 1.3;
+            min-width: 140px;
         }
-        .filter-toggles {
+        .search-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .quick-filter-bar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            margin-bottom: 12px;
         }
-        .spoiler-toggle-btn {
+        .toggle-pill-btn {
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.88em;
+            font-weight: bold;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
-            border-radius: 16px;
-            font-size: 0.85em;
-            font-weight: bold;
             cursor: pointer;
-            border: 1px solid var(--input-border);
-            background: var(--sub-surface-bg);
-            color: var(--text-main);
+            transition: all 0.15s ease;
+        }
+        .spoiler-toggle-btn {
+            border: 2px solid #faad14;
+            background: var(--card-bg);
+            color: #d48806;
         }
         .spoiler-toggle-btn.active {
-            background: #2c3e50;
+            background: #faad14;
             color: #fff;
-            border-color: #2c3e50;
+        }
+        .image-toggle-btn {
+            border: 2px solid #1890ff;
+            background: var(--card-bg);
+            color: #1890ff;
+        }
+        .image-toggle-btn.active {
+            background: #1890ff;
+            color: #fff;
+        }
+        .spoiler-hidden-note {
+            font-size: 0.85em;
+            color: #d48806;
+            font-weight: bold;
         }
         .list-meta {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.88em;
+            gap: 8px;
+            font-size: 0.9em;
             color: var(--text-sub);
             margin-bottom: 12px;
         }
-        .post-card {
-            background: var(--surface-bg);
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 14px;
-            border-left: 6px solid var(--theme-color);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-            transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        .search-status {
+            color: var(--theme-badge-text);
+            font-weight: bold;
         }
-        .post-card.highlight-target {
-            box-shadow: 0 0 0 3px var(--theme-color), 0 4px 12px rgba(0,0,0,0.16);
+        .post-card {
+            background: var(--card-bg);
+            border: 1px solid var(--theme-border);
+            border-left: 5px solid var(--theme-color);
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
         }
         .post-header {
-            font-size: 0.85em;
+            font-size: 0.9em;
             color: var(--text-sub);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 7px;
-        }
-        .post-id-link {
-            cursor: pointer;
-            text-decoration: underline dotted;
-            color: var(--text-main);
-        }
-        .post-id-link:hover {
-            color: var(--theme-color);
+            gap: 8px;
         }
         .badge {
-            background-color: var(--theme-badge-bg);
+            background: var(--theme-badge-bg);
             color: var(--theme-badge-text);
             padding: 2px 8px;
-            border-radius: 12px;
+            border-radius: 4px;
+            font-size: 0.85em;
             font-weight: bold;
-            font-size: 0.9em;
         }
-        .oshi-badges-group {
+        .oshi-badge {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.82em;
+            font-weight: bold;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
             display: inline-flex;
-            flex-wrap: wrap;
             align-items: center;
             gap: 4px;
         }
-        .oshi-badge {
-            padding: 2px 9px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 0.88em;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-        }
-        .w-oshi-tag {
-            font-size: 0.72em;
-            font-weight: bold;
-            padding: 1px 6px;
-            border-radius: 8px;
-            background: var(--theme-badge-bg);
-            color: var(--theme-badge-text);
-            border: 1px solid var(--theme-color);
-        }
-        .oshi-chip-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 10px;
-            border-radius: 14px;
-            font-size: 0.84em;
-            font-weight: bold;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-        }
-        .oshi-chip-remove {
-            background: rgba(0,0,0,0.2);
-            color: inherit;
-            border: none;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            font-size: 12px;
-            line-height: 1;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-        }
-        .oshi-chip-remove:hover {
-            background: rgba(0,0,0,0.38);
-        }
-        .tag-selector-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .tag-select-chip {
-            background: var(--sub-surface-bg);
-            color: var(--text-main);
-            border: 1px solid var(--input-border);
-            border-radius: 14px;
-            padding: 4px 10px;
-            font-size: 0.82em;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.15s ease;
-        }
-        .tag-select-chip.selected {
-            background: var(--theme-color);
-            color: var(--theme-text);
-            border-color: var(--theme-color);
-        }
-        .post-tags-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-bottom: 8px;
-        }
-        .post-tag-pill {
-            font-size: 0.78em;
-            padding: 2px 8px;
-            border-radius: 10px;
-            background: var(--sub-surface-bg);
-            border: 1px solid var(--theme-border);
-            color: var(--theme-color);
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .post-tag-pill:hover {
-            background: var(--theme-badge-bg);
-        }
         .reply-badge {
-            display: inline-block;
-            background-color: var(--sub-surface-bg);
-            color: var(--text-sub);
-            border: 1px solid var(--input-border);
-            font-size: 0.82em;
+            background: #eef6ff;
+            color: #0066cc;
             padding: 2px 8px;
             border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.88em;
+            display: inline-block;
             margin-bottom: 6px;
             text-decoration: none;
-            cursor: pointer;
-        }
-        .reply-badge:hover {
-            background-color: var(--theme-badge-bg);
-            color: var(--theme-badge-text);
-            border-color: var(--theme-color);
-        }
-        .reply-preview-tooltip {
-            position: fixed;
-            z-index: 9999;
-            max-width: 340px;
-            background: var(--surface-bg);
-            color: var(--text-main);
-            border: 2px solid var(--theme-color);
-            border-radius: 8px;
-            padding: 10px 12px;
-            font-size: 0.84em;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.22);
-            pointer-events: none;
-            display: none;
-        }
-        .reply-link {
-            font-size: 0.85em;
-            color: var(--theme-color);
-            cursor: pointer;
-            text-decoration: underline;
-            margin-left: auto;
+            border: 1px solid #bae0ff;
         }
         .post-comment {
             white-space: pre-wrap;
             line-height: 1.55;
-            word-break: break-word;
-        }
-        .post-image-wrap {
-            margin-top: 10px;
-        }
-        .post-image-wrap img {
-            max-width: 100%;
-            max-height: 360px;
-            border-radius: 6px;
-            border: 1px solid var(--theme-border);
-            cursor: zoom-in;
-        }
-        .spoiler-box {
-            background: var(--sub-surface-bg);
-            border: 1px dashed var(--theme-color);
-            border-radius: 6px;
-            padding: 8px 12px;
-            margin-top: 6px;
-        }
-        .spoiler-box summary {
-            cursor: pointer;
-            font-weight: bold;
-            color: var(--theme-color);
-            font-size: 0.9em;
-            user-select: none;
-        }
-        .spoiler-box[open] summary {
             margin-bottom: 8px;
-            border-bottom: 1px dashed var(--theme-border);
-            padding-bottom: 6px;
-        }
-        .reported-box {
-            background: #fff1f0;
-            border: 1px dashed #ffa39e;
-            border-radius: 6px;
-            padding: 8px 12px;
-            margin-top: 6px;
-            color: #cf1322;
-        }
-        .reported-box summary {
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.86em;
-        }
-        .inline-spoiler {
-            background-color: #333;
-            color: transparent;
-            border-radius: 3px;
-            padding: 0 5px;
-            cursor: pointer;
-            user-select: none;
-            transition: background-color 0.2s, color 0.2s;
-        }
-        .inline-spoiler.revealed {
-            background-color: var(--theme-badge-bg);
-            color: var(--text-main);
-            user-select: auto;
-        }
-        .inline-spoiler-locked {
-            background-color: #555;
-            color: #fff;
-            border-radius: 3px;
-            padding: 1px 6px;
-            font-size: 0.85em;
+            word-break: break-word;
         }
         .post-footer {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
             gap: 8px;
-            margin-top: 10px;
-            padding-top: 8px;
-            border-top: 1px dashed var(--theme-border);
+            margin-top: 6px;
         }
-        .post-footer-left, .post-footer-right {
+        .post-footer-left {
             display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .post-footer-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .admin-card-actions {
+            display: inline-flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 6px;
-            flex-wrap: wrap;
+        }
+        .admin-card-btn {
+            background: var(--soft-box-bg);
+            border: 1px solid #91caff;
+            color: #0958d9;
+            border-radius: 14px;
+            padding: 3px 9px;
+            font-size: 0.78em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .admin-card-btn:hover {
+            background: #e6f4ff;
+        }
+        .admin-card-btn.danger {
+            border-color: #ffa39e;
+            color: #cf1322;
+        }
+        .admin-card-btn.danger:hover {
+            background: #fff2f0;
         }
         .replies-toggle-btn {
-            background: var(--sub-surface-bg);
+            background: var(--soft-box-bg);
             border: 1px solid var(--theme-border);
-            color: var(--theme-color);
-            border-radius: 14px;
-            padding: 3px 10px;
+            color: var(--theme-badge-text);
+            border-radius: 16px;
+            padding: 3px 11px;
             font-size: 0.82em;
             font-weight: bold;
             cursor: pointer;
         }
-        .replies-toggle-btn:hover {
-            background: var(--theme-badge-bg);
-        }
         .replies-thread-box {
             margin-top: 10px;
             padding: 10px 12px;
-            background: var(--sub-surface-bg);
+            background: var(--soft-box-bg);
             border-left: 3px solid var(--theme-color);
             border-radius: 0 6px 6px 0;
             display: none;
@@ -819,68 +838,68 @@
         .reply-tree-item {
             padding: 7px 0;
             border-bottom: 1px dashed var(--theme-border);
-            font-size: 0.92em;
+            font-size: 0.9em;
         }
         .reply-tree-item:last-child {
             border-bottom: none;
             padding-bottom: 0;
         }
-        .like-btn {
-            background: var(--sub-surface-bg);
-            border: 1px solid var(--theme-color);
-            color: var(--theme-color);
-            border-radius: 20px;
-            padding: 4px 12px;
-            font-size: 0.86em;
-            font-weight: bold;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: all 0.2s ease;
-        }
-        .like-btn:hover {
-            background: var(--theme-badge-bg);
-            transform: scale(1.03);
-        }
-        .like-btn.liked {
-            background: var(--theme-color);
-            color: var(--theme-text);
-        }
-        .card-share-btn {
-            background: var(--sub-surface-bg);
-            border: 1px solid var(--input-border);
-            color: var(--text-sub);
-            border-radius: 14px;
-            padding: 3px 9px;
-            font-size: 0.8em;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-        .card-share-btn:hover {
-            border-color: var(--theme-color);
-            color: var(--theme-color);
-        }
         .report-btn {
             background: transparent;
-            border: 1px solid var(--input-border);
+            border: 1px solid #ccc;
             color: var(--text-sub);
             border-radius: 14px;
             padding: 3px 9px;
             font-size: 0.78em;
             cursor: pointer;
         }
-        .report-btn:hover {
-            border-color: #d9534f;
-            color: #d9534f;
-        }
         .report-btn.reported {
-            opacity: 0.55;
-            cursor: default;
+            border-color: #ff7875;
+            color: #cf1322;
+            background: rgba(255, 77, 79, 0.08);
+        }
+        .like-btn {
+            background: var(--theme-badge-bg);
+            border: 1px solid var(--theme-border);
+            color: var(--theme-badge-text);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            user-select: none;
+        }
+        .like-btn:hover {
+            filter: brightness(0.95);
+        }
+        .like-btn.liked {
+            background: var(--theme-color);
+            color: var(--theme-text);
+            border-color: var(--theme-color);
+        }
+        .reply-link {
+            font-size: 0.8em;
+            color: var(--theme-badge-text);
+            cursor: pointer;
+            text-decoration: underline;
+            margin-left: auto;
+        }
+        .reply-preview-tooltip {
+            position: fixed;
+            z-index: 9999;
+            max-width: 340px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 2px solid var(--theme-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+            font-size: 0.86em;
+            display: none;
+            pointer-events: none;
         }
         .pagination {
             display: flex;
@@ -888,517 +907,463 @@
             justify-content: center;
             align-items: center;
             gap: 6px;
-            margin: 22px 0;
+            margin-top: 24px;
+            margin-bottom: 20px;
         }
         .page-link {
-            padding: 6px 12px;
-            background: var(--surface-bg);
+            padding: 7px 13px;
+            background: var(--card-bg);
             border: 1px solid var(--theme-border);
-            color: var(--text-main);
-            border-radius: 4px;
+            color: var(--theme-badge-text);
+            border-radius: 6px;
+            font-weight: bold;
             font-size: 0.9em;
             cursor: pointer;
-        }
-        .page-link:hover {
-            background: var(--theme-badge-bg);
-            border-color: var(--theme-color);
         }
         .page-link.active {
             background: var(--theme-color);
-            color: var(--theme-text);
             border-color: var(--theme-color);
-            font-weight: bold;
+            color: var(--theme-text);
         }
         .page-link.disabled {
-            color: #999;
-            background: var(--sub-surface-bg);
+            opacity: 0.45;
             pointer-events: none;
         }
-        .manage-grid {
+        .flex-forms {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
         }
-        @media (max-width: 650px) {
-            .manage-grid {
-                grid-template-columns: 1fr;
-            }
+        .admin-hint {
+            font-size: 0.78em;
+            color: var(--text-sub);
+            margin-top: 6px;
         }
-        .preview-box {
-            margin-top: 8px;
+        .backup-bar {
+            background: var(--soft-box-bg);
+            border: 1px solid var(--theme-border);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 20px;
+            font-size: 0.88em;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
         }
-        .preview-box img {
-            max-height: 80px;
-            border-radius: 4px;
-            border: 1px solid var(--input-border);
-        }
-        .accordion-toggle-btn {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--surface-bg);
-            color: var(--theme-color);
-            border: 2px solid var(--theme-color);
-            padding: 11px 16px;
-            border-radius: 8px;
-            font-size: 0.98em;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-        .accordion-toggle-btn:hover {
-            background: var(--theme-badge-bg);
-        }
-        .accordion-toggle-btn.secondary {
-            border-color: var(--theme-border);
-            color: var(--text-sub);
-            font-size: 0.9em;
-            padding: 9px 14px;
-        }
-        .accordion-toggle-btn.secondary:hover {
-            background: var(--sub-surface-bg);
-            color: var(--text-main);
+        @media (max-width: 680px) {
+            body { padding: 14px; }
+            .search-box { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
 <body>
 
-    <div class="header-bar">
+    <div class="header-top">
         <h1>🎀 ラブライバー集会場！掲示板</h1>
         <div class="header-controls">
-            <span id="sync_status_badge" class="sync-badge offline">💾 ローカル保存モード</span>
-            <button type="button" id="admin_mode_btn" class="admin-mode-btn" title="管理者マスターパスワードでログインして全投稿の編集・削除・ピン留めを有効化">🛡️ 管理者モード</button>
-            <button type="button" id="dark_mode_btn" class="dark-toggle-btn" title="ダークモード切替">🌙 ダーク</button>
-            <div class="theme-switcher">
-                <span>🎨 テーマ色：</span>
+            <span id="sync_status_badge" class="sync-badge offline">⏳ 接続確認中...</span>
+            <button type="button" id="admin_mode_btn" class="dark-toggle-btn" title="管理者モードのON/OFF切り替え">🛡️ 管理者モード</button>
+            <button type="button" id="dark_mode_btn" class="dark-toggle-btn" title="ダークモード切り替え">🌙 ダーク</button>
+            <label class="theme-switcher" title="画面全体のテーマカラーをグループカラーまたは推し色に変更">
+                <span>🎨 推し色：</span>
                 <select id="theme_oshi_select"></select>
-            </div>
+            </label>
         </div>
     </div>
+    <p style="margin-top: 4px; margin-bottom: 14px; font-size: 0.92em;">推しへの愛、ライブの感想、聖地巡礼レポなど自由に語ろう！</p>
 
-    <!-- 追加メニューバー（ルール / 統計 / お題ガチャ / PWA導入 / 掲示板URL共有） -->
-    <div class="utility-toolbar">
-        <button type="button" id="open_rules_btn" class="utility-pill-btn">📖 掲示板の使い方・ルール</button>
-        <button type="button" id="open_stats_btn" class="utility-pill-btn">📊 投稿データ統計</button>
-        <button type="button" id="open_gacha_btn" class="utility-pill-btn">🎲 推し語りお題ガチャ</button>
-        <button type="button" id="open_pwa_btn" class="utility-pill-btn">📱 ホーム画面に追加（PWA）</button>
-        <button type="button" id="share_board_btn" class="utility-pill-btn">🔗 掲示板URLをコピー</button>
-        <a id="share_x_link" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" class="utility-pill-btn">𝕏 掲示板をシェア</a>
-    </div>
-
-    <!-- 1. 使い方・ルール ドロワー -->
-    <div id="rules_drawer" class="info-drawer" style="display:none;">
-        <div class="info-drawer-header">
-            <strong style="color:var(--theme-color);">📖 ラブライバー集会場！掲示板の使い方・コミュニティガイド</strong>
-            <button type="button" class="btn-sub" data-close-drawer="rules_drawer">閉じる</button>
-        </div>
-        <ul style="margin:0;padding-left:18px;font-size:0.88em;line-height:1.65;">
-            <li><strong>全シリーズ歓迎：</strong>μ's・Aqours・虹ヶ咲・Liella!・蓮ノ空・スクールアイドルミュージカル・イキヅライブなど、どの作品・キャストの話でもOKです。</li>
-            <li><strong>ネタバレへの配慮：</strong>ライブ直後のセトリ・新曲・ストーリーの核心に触れる場合は「ネタバレ注意（折りたたみ）」または <code>[spoiler]〜[/spoiler]</code> をご活用ください。</li>
-            <li><strong>W推し・話題タグ：</strong>推しバッジは最大2つまで同時選択でき、カード左端が2色グラデーションになります。タグをクリックすると同じ話題の投稿を絞り込めます。</li>
-            <li><strong>禁止事項：</strong>他者・他グループへの誹謗中傷、チケットの高額転売誘導、荒らし・スパム行為は禁止です（悪質な投稿は「🚩 通報」ボタンから報告できます）。</li>
-        </ul>
-    </div>
-
-    <!-- 2. 投稿データ統計 ドロワー -->
-    <div id="stats_drawer" class="info-drawer" style="display:none;">
-        <div class="info-drawer-header">
-            <strong style="color:var(--theme-color);">📊 現在の投稿データ統計（リアルタイム集計）</strong>
-            <button type="button" class="btn-sub" data-close-drawer="stats_drawer">閉じる</button>
-        </div>
-        <div id="stats_content"></div>
-    </div>
-
-    <!-- 3. 推し語りお題ガチャ ドロワー -->
-    <div id="gacha_drawer" class="info-drawer" style="display:none;">
-        <div class="info-drawer-header">
-            <strong style="color:var(--theme-color);">🎲 推し語りお題ガチャ（書くネタに迷ったら！）</strong>
-            <button type="button" class="btn-sub" data-close-drawer="gacha_drawer">閉じる</button>
-        </div>
-        <div style="font-size:0.88em;color:var(--text-sub);margin-bottom:8px;">
-            「何を書こうかな？」と迷ったときにランダムでトークテーマを出題します。そのまま投稿フォームへセットすることもできます！
-        </div>
-        <button type="button" id="roll_gacha_btn" class="btn">🎲 お題を引く！</button>
-        <div id="gacha_result_box" class="gacha-card" style="display:none;">
-            <div id="gacha_result_text" style="font-weight:bold;font-size:0.98em;margin-bottom:8px;"></div>
-            <button type="button" id="apply_gacha_btn" class="btn-sub" style="background:var(--theme-color);">✍️ このお題で投稿フォームを開く</button>
-        </div>
-    </div>
-
-    <!-- 4. PWA ホーム画面追加ガイド ドロワー -->
-    <div id="pwa_drawer" class="info-drawer" style="display:none;">
-        <div class="info-drawer-header">
-            <strong style="color:var(--theme-color);">📱 スマホのホーム画面に追加してアプリ風に使おう！</strong>
-            <button type="button" class="btn-sub" data-close-drawer="pwa_drawer">閉じる</button>
-        </div>
-        <div style="font-size:0.88em;line-height:1.6;">
-            右上の「🎨 テーマ色」で推しカラーを選んでからホーム画面に追加すると、<strong>アイコンの色とタイトルも推し仕様</strong>に変わります！
-            <ul style="margin:6px 0 0 0;padding-left:18px;">
-                <li><strong>iPhone (Safari)：</strong>画面下の共有ボタン（□↑）→「ホーム画面に追加」をタップ。</li>
-                <li><strong>Android (Chrome)：</strong>右上のメニュー（︙）→「ホーム画面に追加」または「アプリをインストール」をタップ。</li>
-            </ul>
-        </div>
-    </div>
-
-    <!-- 管理者モード ログインバー -->
-    <div id="admin_login_bar" class="admin-login-bar" style="display:none;">
-        <div style="font-weight:bold;color:#d9534f;margin-bottom:8px;font-size:0.92em;">
-            🛡️ 管理者モード認証（ログインすると各投稿カードのピン留め・編集・削除ボタンが有効になります）
-        </div>
-        <div class="inline-inputs">
-            <input type="password" id="admin_mode_pass_input" placeholder="管理者マスターパスワード" style="width:230px;">
-            <button type="button" id="admin_login_confirm_btn" class="btn btn-delete">ログイン</button>
-            <button type="button" id="admin_login_cancel_btn" class="btn-sub">キャンセル</button>
+    <!-- 管理者モード認証バー -->
+    <div id="admin_login_bar" class="admin-login-bar" style="display: none;">
+        <div style="font-weight: bold; margin-bottom: 8px; color: #1890ff;">🛡️ 管理者モード認証</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="password" id="admin_mode_pass_input" placeholder="管理者マスターパスワードを入力" style="flex: 1; min-width: 200px;">
+            <button type="button" id="admin_login_confirm_btn" class="btn">認証してON</button>
+            <button type="button" id="admin_login_cancel_btn" class="btn btn-sub">キャンセル</button>
         </div>
     </div>
 
     <div id="msg_box" class="msg"></div>
 
-    <!-- 未読新着通知バナー -->
-    <div id="unread_banner" class="unread-banner" style="display:none;">
-        <span id="unread_banner_text">✨ 新しい投稿があります！</span>
-        <div style="display:flex;gap:6px;">
-            <button type="button" id="jump_unread_btn" class="btn-sub" style="background:var(--theme-color);">最初の未読へ移動 ↓</button>
-            <button type="button" id="mark_read_btn" class="btn-sub">すべて既読にする</button>
+    <!-- 未読・新着案内バー -->
+    <div id="unread_banner" class="unread-banner">
+        <span id="unread_banner_text">✨ 前回のアクセス以降に新しい投稿があります！</span>
+        <div style="display: flex; gap: 6px;">
+            <button type="button" id="jump_unread_btn" class="btn" style="padding: 4px 10px; font-size: 0.85em;">新着を見る</button>
+            <button type="button" id="mark_read_btn" class="clear-file-btn">既読にする</button>
         </div>
     </div>
 
-    <!-- 新規投稿 / リプライ 開閉ボタン -->
+    <!-- 新規投稿・編集フォーム（開閉ボタン付き） -->
     <button type="button" id="toggle_post_form_btn" class="accordion-toggle-btn">
         <span>📝 新規投稿フォームを開く</span>
         <span id="toggle_post_form_icon">▼</span>
     </button>
 
-    <!-- 新規投稿 / リプライ 兼 編集フォーム -->
-    <div class="form-box" id="post_form_wrapper" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
-            <strong id="form_title" style="color:var(--theme-color);">📝 新規投稿 / リプライ</strong>
-            <div style="display:flex;gap:6px;align-items:center;">
-                <span id="draft_status_text" style="font-size:0.78em;color:var(--text-sub);"></span>
-                <button type="button" id="clear_draft_btn" class="btn-sub" style="font-size:0.78em;">下書きクリア</button>
-                <button type="button" id="cancel_edit_btn" class="btn-sub" style="display:none;">編集をキャンセル</button>
-            </div>
+    <div id="post_form_wrapper" class="box" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h3 id="form_title" style="margin: 0;">📝 新規投稿 / リプライ</h3>
+            <span id="draft_status_text" style="font-size: 0.78em; color: var(--text-sub);">💾 下書き自動保存 ON</span>
         </div>
 
         <form id="post_form">
-            <input type="hidden" id="edit_target_id" value="">
-
-            <div class="form-grid">
-                <div class="form-row">
-                    <label>シリーズ・カテゴリ：</label>
-                    <select id="category_select"></select>
-                </div>
-
-                <div class="form-row">
-                    <label>推しバッジ（最大2つ・W推し対応）：</label>
-                    <select id="oshi_select"></select>
-                    <div id="selected_oshi_chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
-                    <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-                        <span id="oshi_selection_count" style="font-size:0.78em;color:var(--text-sub);">選択中：0 / 2 個</span>
-                        <button type="button" id="clear_oshi_btn" class="btn-sub" style="display:none;padding:2px 8px;font-size:0.75em;">選択解除</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 話題タグ選択 -->
-            <div class="form-row">
-                <label>話題タグ（複数選択可・任意）：</label>
-                <div id="preset_tag_chips" class="tag-selector-wrap"></div>
-            </div>
-
-            <div class="form-grid">
-                <div class="form-row">
-                    <label>名前（ライバー名）：</label>
-                    <input type="text" id="name_input" placeholder="例：穂乃果推しライバー" maxlength="40" required>
-                </div>
-
-                <div class="form-row">
-                    <label>リプライ先の投稿番号（任意）：</label>
-                    <input type="number" id="reply_to_input" placeholder="例：3（空欄なら新規投稿）" min="1">
-                </div>
-            </div>
+            <input type="hidden" id="edit_target_id" value="" data-original-date="">
 
             <div class="form-row">
-                <label>コメント：</label>
-                <textarea id="comment_input" rows="4" placeholder="ライブの感想や推し語り、おすすめ楽曲などをどうぞ！" maxlength="2000" required></textarea>
-                <div style="margin-top:5px;">
-                    <button type="button" id="wrap_spoiler_btn" class="btn-sub">🙈 選択文字を伏せ字（ネタバレ隠し）にする</button>
+                <label style="font-size: 0.85em; font-weight: bold;">シリーズ・カテゴリ（変更すると選択中の推しバッジはリセットされます）：</label>
+                <select id="category_select"></select>
+            </div>
+
+            <!-- 推しバッジ選択（最大2つ / W推し対応） -->
+            <div class="oshi-picker-box">
+                <div class="oshi-picker-top">
+                    <label for="oshi_select" style="font-size: 0.85em; font-weight: bold;">
+                        💖 推しメンバー・箱推しバッジ（最大2つ・W推し対応）：
+                    </label>
+                    <span id="oshi_selection_count" class="oshi-picker-limit">選択中：0 / 2 個</span>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <select id="oshi_select" style="flex: 1;"></select>
+                    <button type="button" id="clear_oshi_btn" class="clear-file-btn" style="display: none;">すべて解除</button>
+                </div>
+                <div id="selected_oshi_chips" class="oshi-selected-chips"></div>
+            </div>
+
+            <!-- 定型ハッシュタグ選択（複数選択可） -->
+            <div class="tag-selector-box">
+                <div style="font-size: 0.85em; font-weight: bold;">🏷️ 話題タグ（任意・複数選択可）：</div>
+                <div id="preset_tag_chips" class="tag-chip-list"></div>
+            </div>
+
+            <div class="form-row" style="display: flex; gap: 10px;">
+                <div style="flex: 2;">
+                    <input type="text" id="name_input" placeholder="名前（40文字以内・例：海未推しライバー）" maxlength="40" required>
+                </div>
+                <div style="flex: 1;">
+                    <input type="number" id="reply_to_input" placeholder="リプ先番号（任意）">
                 </div>
             </div>
 
-            <!-- 画像アップロード -->
             <div class="form-row">
-                <label>画像添付（グッズ写真・聖地巡礼など / 任意）：</label>
-                <input type="file" id="image_input" accept="image/*">
-                <div id="image_preview_wrap" class="preview-box" style="display:none;">
-                    <img id="image_preview_img" src="" alt="プレビュー">
-                    <button type="button" id="clear_image_btn" class="btn-sub">選択解除</button>
+                <textarea id="comment_input" placeholder="コメントを入力（2,000文字以内・改行も反映されます・自動で下書き保存されます）" maxlength="2000" required></textarea>
+            </div>
+
+            <!-- 画像添付エリア -->
+            <div class="image-upload-box">
+                <div style="margin-bottom: 6px;">
+                    <label for="image_input" class="image-upload-label">
+                        📷 写真・画像を添付（任意 / JPG・PNG・GIF・WEBP）
+                    </label>
                 </div>
-                <div id="existing_image_wrap" style="display:none;margin-top:6px;">
-                    <img id="existing_image_img" src="" alt="現在の画像" style="max-height:70px;border-radius:4px;"><br>
-                    <label style="font-weight:normal;font-size:0.85em;cursor:pointer;">
-                        <input type="checkbox" id="remove_image_cb"> 添付中の画像を削除する
+                <input type="file" id="image_input" accept="image/jpeg,image/png,image/gif,image/webp">
+
+                <div id="image_preview_wrap" class="image-preview-wrap">
+                    <img id="image_preview_img" src="" alt="選択画像のプレビュー">
+                    <button type="button" id="clear_image_btn" class="clear-file-btn">選択を取り消す</button>
+                </div>
+
+                <div id="existing_image_wrap" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--theme-border);">
+                    <div style="font-size: 0.85em; color: var(--text-sub); margin-bottom: 4px;">現在添付されている画像：</div>
+                    <img id="existing_image_img" src="" alt="現在の添付画像" style="max-width: 140px; max-height: 100px; border-radius: 4px; display: block; margin-bottom: 4px;">
+                    <label style="font-size: 0.85em; color: #cf1322; cursor: pointer;">
+                        <input type="checkbox" id="remove_image_cb"> この添付画像を削除する
                     </label>
                 </div>
             </div>
 
-            <!-- ネタバレ注意設定 -->
-            <div class="form-row" style="background:var(--sub-surface-bg);padding:10px;border-radius:6px;border:1px solid var(--theme-border);">
-                <label style="margin-bottom:4px;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                    <input type="checkbox" id="is_spoiler_cb"> ⚠️ この投稿全体を「ネタバレ注意（折りたたみ）」にする
-                </label>
-                <div id="spoiler_label_box" style="display:none;margin-top:6px;">
-                    <input type="text" id="spoiler_label_input" placeholder="警告ラベル（例：〇〇ライブDay2 セトリネタバレ注意！）" maxlength="100">
+            <!-- ネタバレ防止（スポイラー）設定 -->
+            <div class="spoiler-controls">
+                <div class="spoiler-controls-top">
+                    <label class="spoiler-check-label">
+                        <input type="checkbox" id="is_spoiler_cb">
+                        ⚠️ 投稿全体をネタバレ折りたたみ（クリックで開く）にする
+                    </label>
+                    <button type="button" id="wrap_spoiler_btn" class="spoiler-tag-btn">
+                        🙈 一部だけ伏せ字にする ([spoiler])
+                    </button>
+                </div>
+                <div id="spoiler_label_box" class="spoiler-label-input">
+                    <input type="text" id="spoiler_label_input" placeholder="ネタバレの注意書きタイトル（例：〇〇ライブDay1セトリネタバレ注意！）" maxlength="100">
                 </div>
             </div>
 
-            <div class="form-row">
-                <label>編集・削除用パスワード（任意）：</label>
-                <input type="password" id="pass_input" placeholder="編集・削除用パスワード（任意）">
-            </div>
+            <!-- 連投防止クールタイム案内 -->
+            <div id="cooldown_hint" class="cooldown-hint"></div>
 
-            <div id="cooldown_hint" style="display:none;font-size:0.84em;color:#d46b08;margin-bottom:8px;"></div>
-            <button type="submit" id="submit_btn" class="btn">投稿する</button>
+            <div class="form-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="password" id="pass_input" placeholder="編集・削除用パスワード（任意）" style="flex: 1; min-width: 180px;">
+                <button type="button" id="clear_draft_btn" class="btn btn-sub">下書きクリア</button>
+                <button type="submit" id="submit_btn" class="btn">投稿する</button>
+                <button type="button" id="cancel_edit_btn" class="btn btn-sub" style="display: none;">キャンセル</button>
+            </div>
         </form>
     </div>
 
-    <!-- 管理者ピン留め固定投稿セクション -->
-    <div id="pinned_section" class="pinned-section" style="display:none;">
-        <div class="pinned-title">📌 ピン留め固定投稿（お知らせ・注目スレッド）</div>
+    <!-- 管理者ピン留め（固定表示）セクション -->
+    <div id="pinned_section" class="pinned-section">
+        <h3 class="pinned-title">📌 固定・お知らせ投稿</h3>
         <div id="pinned_list"></div>
     </div>
 
-    <!-- 尊い！ピックアップセクション -->
-    <div id="pickup_section" class="pickup-section" style="display:none;">
-        <div class="pickup-title">🏆 みんなの「🙏 尊い！」ピックアップ（TOP 3）</div>
+    <!-- 人気の投稿ピックアップ（尊い！トップ3） -->
+    <div id="pickup_section" class="pickup-section">
+        <h3 class="pickup-title">👑 人気の投稿ピックアップ（尊い！TOP3）</h3>
         <div id="pickup_list"></div>
     </div>
 
-    <!-- シリーズ別カテゴリタブ -->
-    <div id="list-top" class="tabs" id="category_tabs_wrap">
-        <div id="category_tabs" class="tabs" style="margin-bottom:0;"></div>
-    </div>
+    <!-- カテゴリ絞り込みタブ -->
+    <h2 id="list-top">💬 投稿一覧（新着順）</h2>
+    <div id="category_tabs" class="tabs"></div>
 
-    <!-- キーワード検索・推し絞り込み・ネタバレ回避・画像フィルター -->
-    <div class="toolbar-box">
-        <form id="search_form" class="search-row">
-            <input type="text" id="search_q_input" placeholder="キーワード検索（名前・本文・タグ）">
-            <select id="search_oshi_select"></select>
-            <select id="search_tag_select"></select>
-            <button type="submit" class="btn">🔍 検索</button>
-            <button type="button" id="clear_search_btn" class="btn-sub" style="display:none;">解除</button>
-        </form>
-
-        <div class="filter-toggles">
-            <button type="button" id="spoiler_toggle_btn" class="spoiler-toggle-btn">
-                🛡️ ネタバレ回避モード：OFF（隠す）
-            </button>
-            <button type="button" id="image_toggle_btn" class="spoiler-toggle-btn">
-                📷 画像付き投稿のみ：OFF（写真だけ表示）
-            </button>
-            <span id="spoiler_hidden_note" style="font-size:0.82em;color:var(--text-sub);display:none;"></span>
+    <!-- キーワード・推しメンバー・タグ検索フォーム -->
+    <form id="search_form" class="search-box">
+        <input type="text" id="search_q_input" placeholder="🔍 キーワード検索（名前・本文・推し名）">
+        <select id="search_oshi_select"></select>
+        <select id="search_tag_select"></select>
+        <div class="search-actions">
+            <button type="submit" class="btn">検索</button>
+            <button type="button" id="clear_search_btn" class="btn btn-sub" style="display: none;">解除</button>
         </div>
+    </form>
+
+    <!-- クイックトグルフィルターバー -->
+    <div class="quick-filter-bar">
+        <button type="button" id="spoiler_toggle_btn" class="toggle-pill-btn spoiler-toggle-btn">
+            🛡️ ネタバレ回避モード：OFF（隠す）
+        </button>
+        <button type="button" id="image_toggle_btn" class="toggle-pill-btn image-toggle-btn">
+            📷 画像付き投稿のみ：OFF（写真だけ表示）
+        </button>
+        <span id="spoiler_hidden_note" class="spoiler-hidden-note" style="display: none;"></span>
     </div>
 
     <!-- 件数・ページ情報 -->
     <div class="list-meta">
-        <div id="list_count_info">全 0 件</div>
-        <div id="search_status_info"></div>
+        <div id="list_count_info">読み込み中...</div>
+        <div id="search_status_info" class="search-status"></div>
     </div>
 
-    <!-- 投稿一覧 -->
+    <!-- 投稿リスト -->
     <div id="posts_container"></div>
 
     <!-- ページネーション -->
-    <div id="pagination_nav" class="pagination"></div>
+    <nav id="pagination_nav" class="pagination" aria-label="ページ送り"></nav>
 
-    <!-- 削除・編集・管理メニュー 開閉ボタン -->
-    <button type="button" id="toggle_manage_form_btn" class="accordion-toggle-btn secondary">
+    <hr style="border: 0; border-top: 1px solid var(--theme-border); margin: 20px 0;">
+
+    <!-- 削除・編集・ピン留め指定フォーム（折りたたみ式） -->
+    <button type="button" id="toggle_manage_form_btn" class="accordion-toggle-btn sub-toggle">
         <span>🗑️ 投稿の削除・🔧 編集・📌 ピン留めメニューを開く</span>
         <span id="toggle_manage_form_icon">▼</span>
     </button>
 
-    <!-- 削除・編集・管理フォーム -->
-    <div class="manage-grid" id="manage_form_wrapper" style="display:none;">
-        <div class="form-box">
+    <div id="manage_form_wrapper" class="flex-forms" style="display: none;">
+        <div class="box">
+            <h4 style="margin-top: 0;">🗑️ 投稿削除</h4>
             <form id="delete_form">
-                <label>🗑️ 投稿の削除：</label>
-                <div class="inline-inputs">
-                    <input type="number" id="delete_id_input" placeholder="投稿番号" min="1" required>
-                    <input type="password" id="delete_pass_input" placeholder="パスワード" required>
-                    <button type="submit" class="btn btn-delete">削除</button>
-                </div>
-                <small id="delete_mode_hint" style="color:var(--text-sub);font-size:0.8em;display:block;margin-top:4px;">※ 投稿時のパスワードで削除・番号振り直し可（管理者マスターパスは管理者モードON時のみ有効）。</small>
+                <div class="form-row"><input type="number" id="delete_id_input" placeholder="削除対象番号" required></div>
+                <div class="form-row"><input type="password" id="delete_pass_input" placeholder="投稿パスワード / 管理者パス" required></div>
+                <button type="submit" class="btn btn-sub">削除</button>
             </form>
-
-            <!-- 管理者用ピン留め操作（管理者モードON時のみ表示） -->
-            <form id="pin_form" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--theme-border);display:none;">
-                <label style="color:#1890ff;">📌 ピン留め固定表示の切替（管理者専用）：</label>
-                <div class="inline-inputs">
-                    <input type="number" id="pin_id_input" placeholder="投稿番号" min="1" required>
-                    <input type="password" id="pin_pass_input" placeholder="管理者マスターパス" required>
-                    <button type="submit" class="btn btn-pin">固定/解除</button>
-                </div>
-            </form>
+            <div id="delete_mode_hint" class="admin-hint">※ 投稿時のパスワードで削除可（管理者パスは管理者モードON時のみ有効）。</div>
         </div>
 
-        <div class="form-box">
+        <div class="box">
+            <h4 style="margin-top: 0;">🔧 投稿編集</h4>
             <form id="edit_load_form">
-                <label>🔧 投稿の編集：</label>
-                <div class="inline-inputs">
-                    <input type="number" id="edit_id_input" placeholder="投稿番号" min="1" required>
-                    <input type="password" id="edit_pass_input" placeholder="パスワード" required>
-                    <button type="submit" class="btn btn-edit">内容を読み込む</button>
-                </div>
-                <small id="edit_mode_hint" style="color:var(--text-sub);font-size:0.8em;display:block;margin-top:4px;">※ 投稿時のパスワードで編集可（管理者マスターパスは管理者モードON時のみ有効）。</small>
+                <div class="form-row"><input type="number" id="edit_id_input" placeholder="編集対象番号" required></div>
+                <div class="form-row"><input type="password" id="edit_pass_input" placeholder="投稿パスワード / 管理者パス" required></div>
+                <button type="submit" class="btn btn-sub">編集呼出</button>
             </form>
+            <div id="edit_mode_hint" class="admin-hint">※ 投稿時のパスワードで編集可（管理者パスは管理者モードON時のみ有効）。</div>
+        </div>
+
+        <div id="pin_manage_box" class="box" style="display: none;">
+            <h4 style="margin-top: 0;">📌 管理者ピン留め</h4>
+            <form id="pin_form">
+                <div class="form-row"><input type="number" id="pin_id_input" placeholder="固定/解除する投稿番号" required></div>
+                <div class="form-row"><input type="password" id="pin_pass_input" placeholder="管理者マスターパスワード" required></div>
+                <button type="submit" class="btn btn-sub">固定切替</button>
+            </form>
+            <div class="admin-hint">※ 管理者モードON時のみ利用可能。各投稿カードのボタンからも切替可。</div>
         </div>
     </div>
 
-    <!-- JSONバックアップ / 復元ツール -->
-    <div style="text-align:right;font-size:0.82em;color:var(--text-sub);margin-top:14px;">
-        データ管理：
-        <button type="button" id="export_json_btn" class="btn-sub" style="padding:3px 8px;font-size:0.9em;">JSON書き出し</button>
-        <label class="btn-sub" style="display:inline-block;padding:3px 8px;font-size:0.9em;margin:0;cursor:pointer;">
-            JSON読み込み<input type="file" id="import_json_input" accept=".json" style="display:none;">
-        </label>
+    <!-- データバックアップ・復元バー -->
+    <div class="backup-bar">
+        <span>💾 データ管理（JSONバックアップ・一括復元）</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="export_json_btn" class="btn btn-sub" style="font-size: 0.85em; padding: 6px 12px;">JSON書き出し</button>
+            <label class="btn btn-sub" style="font-size: 0.85em; padding: 6px 12px; cursor: pointer;">
+                JSON読み込み
+                <input type="file" id="import_json_input" accept=".json,application/json" style="display: none;">
+            </label>
+        </div>
     </div>
 
-    <!-- リプライ先プレビュー用フローティングツールチップ -->
+    <!-- リプライ先プレビュー用ツールチップ -->
     <div id="reply_preview_tooltip" class="reply-preview-tooltip"></div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, onValue, set, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-        import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            onValue,
+            set,
+            update,
+            runTransaction
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+        import {
+            initializeAppCheck,
+            ReCaptchaEnterpriseProvider
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 
         // ============================================================
-        // Firebase Realtime Database & App Check 設定
+        // Firebase プロジェクト設定（lovelivebbs-90ccf）
         // ============================================================
         const FIREBASE_CONFIG = {
-            apiKey: "YOUR_FIREBASE_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "YOUR_SENDER_ID",
-            appId: "YOUR_APP_ID"
+            apiKey: "AIzaSyAZPVdKRc7GhNt7BXa3EKFZa2QE2PCqCv8",
+            authDomain: "lovelivebbs-90ccf.firebaseapp.com",
+            databaseURL: "https://lovelivebbs-90ccf-default-rtdb.firebaseio.com",
+            projectId: "lovelivebbs-90ccf",
+            storageBucket: "lovelivebbs-90ccf.firebasestorage.app",
+            messagingSenderId: "519653772130",
+            appId: "1:519653772130:web:9786ecdc11bfc4258d3a3b",
+            measurementId: "G-X1WQFHC7LY"
         };
 
-        const RECAPTCHA_ENTERPRISE_SITE_KEY = "YOUR_RECAPTCHA_ENTERPRISE_SITE_KEY";
+        // ============================================================
+        // App Check（Fraud Defense / reCAPTCHA Enterprise）サイトキー
+        // ============================================================
+        const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LdNlzQuAAAAALpxMezdmxuQBIrMx0E5ZJEHqJZm";
 
-        // 管理者マスターパスワード（SHA-256ハッシュ値で照合）
-        const ADMIN_MASTER_PASSWORD_PLAIN = 'LL_admin_2026';
-        let adminMasterPasswordHash = '';
+        // ============================================================
+        // 管理者用マスターパスワード設定（K_5298）
+        // ============================================================
+        const ADMIN_MASTER_PASSWORD_PLAIN = "K_5298";
+        const ADMIN_SESSION_KEY = 'lovelive_bbs_admin_mode_v1';
+        let adminMasterPasswordHash = "";
         let isAdminMode = false;
 
         const LOCAL_STORAGE_KEY = 'lovelive_bbs_posts_v1';
-        const THEME_STORAGE_KEY = 'lovelive_bbs_theme_v1';
-        const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_v1';
-        const PROFILE_STORAGE_KEY = 'lovelive_bbs_profile_v1';
-        const DRAFT_STORAGE_KEY = 'lovelive_bbs_draft_v1';
+        const THEME_STORAGE_KEY = 'lovelive_bbs_theme_oshi_v1';
+        const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_mode_v1';
         const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
+        const PROFILE_STORAGE_KEY = 'lovelive_bbs_user_profile_v1';
         const LIKED_IDS_STORAGE_KEY = 'lovelive_bbs_liked_ids_v1';
-        const LIKED_KEYS_STORAGE_KEY = 'lovelive_bbs_liked_keys_v1';
+        const LIKED_KEYS_STORAGE_KEY = 'lovelive_bbs_liked_keys_v2';
         const REPORTED_IDS_STORAGE_KEY = 'lovelive_bbs_reported_ids_v1';
         const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
-        const ADMIN_SESSION_KEY = 'lovelive_bbs_admin_session_v1';
+        const DRAFT_STORAGE_KEY = 'lovelive_bbs_draft_v1';
 
+        const POST_COOLDOWN_SEC = 30;
         const PER_PAGE = 10;
-        const POST_COOLDOWN_SEC = 10;
-        const MAX_NAME_LEN = 40;
-        const MAX_COMMENT_LEN = 2000;
-        const MAX_IMAGE_DATA_URL_LEN = 1200000;
         const MAX_OSHI_BADGES = 2;
         const REPORT_HIDE_THRESHOLD = 3;
+        const MAX_NAME_LEN = 40;
+        const MAX_COMMENT_LEN = 2000;
+        const MAX_IMAGE_DATA_URL_LEN = 900000;
 
         const PRESET_TAGS = [
-            'ライブ感想', '楽曲語り', '聖地巡礼', 'グッズ・痛バ',
-            'リンクラ/スクフェス', 'アニメ・ストーリー', 'イラスト・創作', '雑談・質問'
+            'ライブ感想',
+            '聖地巡礼',
+            'ガチャ報告',
+            'グッズ・痛バ',
+            '楽曲語り',
+            '生配信・ラジオ',
+            'イラスト・創作',
+            '雑談・交流'
         ];
-
-        const GACHA_PROMPTS = [
-            { text: '一番最初に好きになったラブライブ！の楽曲と、その思い出を語ろう！', tag: '楽曲語り', oshi: 'group_muse' },
-            { text: '現地・配信を問わず、今までで一番泣いた・鳥肌が立ったライブ演出は？', tag: 'ライブ感想', oshi: 'group_aqours' },
-            { text: 'カラオケで絶対に歌う・盛り上がる定番のラブライブ！ソングといえば？', tag: '楽曲語り', oshi: 'group_niji' },
-            { text: '聖地巡礼で行ってよかった場所・これから行ってみたい聖地を教えて！', tag: '聖地巡礼', oshi: 'group_liella' },
-            { text: 'あなたの「推しメンのここが尊い！」と思う瞬間やセリフを全力で語ろう！', tag: 'アニメ・ストーリー', oshi: 'group_hasu' },
-            { text: '最近お迎えしたグッズや、自慢の痛バ・部屋の一角のこだわりを紹介！', tag: 'グッズ・痛バ', oshi: 'group_musical' },
-            { text: '作業用・通学通勤中にリピートしている隠れた名曲・カップリング曲は？', tag: '楽曲語り', oshi: 'group_ikizulive' },
-            { text: 'ユニット楽曲の中で一番好きなユニットとその推し曲ベスト1は？', tag: '楽曲語り', oshi: 'none' }
-        ];
-        let latestGachaPick = null;
 
         const CATEGORIES = {
             all: 'すべて表示',
-            muse: "μ's",
-            aqours: 'Aqours',
-            niji: '虹ヶ咲',
-            liella: 'Liella!',
-            hasu: '蓮ノ空',
-            musical: 'ミュージカル',
-            ikizulive: 'イキヅライブ',
-            other: 'その他・全体'
+            muse: "μ's（無印）",
+            aqours: 'Aqours（サンシャイン!!）',
+            niji: '虹ヶ咲学園スクールアイドル同好会',
+            liella: 'Liella!（スーパースター!!）',
+            hasu: '蓮ノ空女学院スクールアイドルクラブ',
+            musical: 'スクールアイドルミュージカル',
+            ikizulive: 'イキヅライブ！ LOVELIVE! BLUEBIRD',
+            other: 'その他・シリーズ横断・ライブ感想'
         };
 
         const GROUP_THEMES = {
-            group_muse: { name: "μ's（グループカラー）", bg: '#e4007f', color: '#ffffff', shortName: "μ's推し" },
-            group_aqours: { name: 'Aqours（グループカラー）', bg: '#009fe8', color: '#ffffff', shortName: 'Aqours推し' },
-            group_niji: { name: '虹ヶ咲学園（グループカラー）', bg: '#f8b62d', color: '#333333', shortName: '虹ヶ咲推し' },
-            group_liella: { name: 'Liella!（グループカラー）', bg: '#da57d8', color: '#ffffff', shortName: 'Liella!推し' },
-            group_hasu: { name: '蓮ノ空女学院（グループカラー）', bg: '#ff6e90', color: '#ffffff', shortName: '蓮ノ空推し' },
-            group_musical: { name: 'スクールアイドルミュージカル（グループカラー）', bg: '#d81f35', color: '#ffffff', shortName: 'SIM推し' },
-            group_ikizulive: { name: 'イキヅライブ！（グループカラー）', bg: '#2196f3', color: '#ffffff', shortName: 'イキヅライブ推し' }
+            group_muse: { name: "μ's グループカラー", shortName: "μ's推し", bg: '#e4007f', color: '#ffffff' },
+            group_aqours: { name: 'Aqours グループカラー', shortName: 'Aqours推し', bg: '#00a0e9', color: '#ffffff' },
+            group_niji: { name: '虹ヶ咲 グループカラー', shortName: '虹ヶ咲推し', bg: '#f5c400', color: '#333333' },
+            group_liella: { name: 'Liella! グループカラー', shortName: 'Liella!推し', bg: '#9b51e0', color: '#ffffff' },
+            group_hasu: { name: '蓮ノ空 グループカラー', shortName: '蓮ノ空推し', bg: '#e84a7f', color: '#ffffff' },
+            group_musical: { name: 'ミュージカル グループカラー', shortName: 'ミュージカル推し', bg: '#e91e63', color: '#ffffff' },
+            group_ikizulive: { name: 'イキヅライブ！ グループカラー', shortName: 'イキヅライブ推し', bg: '#ff7a00', color: '#ffffff' }
         };
 
         const GROUP_MEMBER_ORDER = [
-            { label: "🎤 μ's", keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico', 'tsubasa', 'erena', 'anju'] },
-            { label: '🌊 Aqours / Saint Snow', keys: ['chika', 'riko', 'kanan', 'dia', 'you', 'yoshiko', 'hanamaru', 'mari', 'ruby', 'seira', 'riah'] },
-            { label: '🌈 虹ヶ咲学園スクールアイドル同好会', keys: ['ayumu', 'kasumi', 'shizuku', 'karin', 'ai', 'kanata', 'setsuna', 'emma', 'rina', 'shioriko', 'mia', 'lanzhu', 'yu'] },
-            { label: '💫 Liella! / Sunny Passion', keys: ['kanon', 'keke', 'chisato', 'sumire', 'ren', 'kinako', 'mei', 'shiki', 'natsumi', 'wien', 'tomari', 'yuna', 'mao'] },
-            { label: '🪷 蓮ノ空女学院スクールアイドルクラブ', keys: ['kaho', 'sayaka', 'kozue', 'tsuzuri', 'rurino', 'megumi', 'ginko', 'kosuzu', 'hime', 'ceras', 'izumi', 'maika', 'aoi', 'mion'] },
-            { label: '🎭 スクールアイドルミュージカル', keys: ['rurika', 'yuzuha', 'yukino', 'hikaru', 'maya', 'anzu', 'misuzu', 'toa', 'rena', 'sayaka_m'] },
-            { label: '⚡ イキヅライブ！ LOVELIVE! BLUEBIRD', keys: ['polka', 'mai', 'akira', 'hanabi', 'miracle', 'noriko', 'yukuri', 'aurora', 'midori', 'shion'] }
+            {
+                groupKey: 'muse',
+                label: "μ's（無印）",
+                keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico']
+            },
+            {
+                groupKey: 'aqours',
+                label: 'Aqours（サンシャイン!!）',
+                keys: ['chika', 'riko', 'kanan', 'dia', 'you', 'yoshiko', 'hanamaru', 'mari', 'ruby']
+            },
+            {
+                groupKey: 'niji',
+                label: '虹ヶ咲学園スクールアイドル同好会',
+                keys: ['ayumu', 'kasumi', 'shizuku', 'karin', 'ai', 'kanata', 'setsuna', 'emma', 'rina', 'shioriko', 'mia', 'lanzhu', 'yu']
+            },
+            {
+                groupKey: 'liella',
+                label: 'Liella!（スーパースター!!）',
+                keys: ['kanon', 'keke', 'chisato', 'sumire', 'ren', 'kinako', 'mei', 'shiki', 'natsumi', 'wien', 'tomari']
+            },
+            {
+                groupKey: 'hasu',
+                label: '蓮ノ空女学院スクールアイドルクラブ',
+                keys: ['kaho', 'sayaka', 'kozue', 'tsuzuri', 'rurino', 'megumi', 'ginko', 'kosuzu', 'hime', 'ceras', 'izumi', 'maika', 'aoi', 'mion']
+            },
+            {
+                groupKey: 'musical',
+                label: 'スクールアイドルミュージカル',
+                keys: ['rurika', 'yuzuha', 'yukino', 'hikaru', 'maya', 'anzu', 'misuzu', 'toa', 'rena', 'sayaka_m']
+            },
+            {
+                groupKey: 'ikizulive',
+                label: 'イキヅライブ！ LOVELIVE! BLUEBIRD',
+                keys: ['polka', 'mai', 'akira', 'hanabi', 'miracle', 'noriko', 'yukuri', 'aurora', 'midori', 'shion']
+            }
         ];
 
         const MEMBERS = {
-            none: { name: '指定なし（箱推し・未設定）', bg: '#888888', color: '#ffffff', group: 'all' },
-            group_muse: { name: "🌈 μ's 箱推し", badgeLabel: "μ's箱推し", bg: '#e4007f', color: '#ffffff', group: 'muse', isGroup: true },
-            group_aqours: { name: '🌈 Aqours 箱推し', badgeLabel: 'Aqours箱推し', bg: '#009fe8', color: '#ffffff', group: 'aqours', isGroup: true },
-            group_niji: { name: '🌈 虹ヶ咲 箱推し', badgeLabel: '虹ヶ咲箱推し', bg: '#f8b62d', color: '#333333', group: 'niji', isGroup: true },
-            group_liella: { name: '🌈 Liella! 箱推し', badgeLabel: 'Liella!箱推し', bg: '#da57d8', color: '#ffffff', group: 'liella', isGroup: true },
-            group_hasu: { name: '🌈 蓮ノ空 箱推し', badgeLabel: '蓮ノ空箱推し', bg: '#ff6e90', color: '#ffffff', group: 'hasu', isGroup: true },
-            group_musical: { name: '🌈 ミュージカル 箱推し', badgeLabel: 'ミュージカル箱推し', bg: '#d81f35', color: '#ffffff', group: 'musical', isGroup: true },
-            group_ikizulive: { name: '🌈 イキヅライブ！ 箱推し', badgeLabel: 'イキヅライブ箱推し', bg: '#2196f3', color: '#ffffff', group: 'ikizulive', isGroup: true },
-            honoka: { name: '高坂 穂乃果', bg: '#ffa500', color: '#ffffff', group: 'muse' },
-            eli: { name: '絢瀬 絵里', bg: '#36b5ff', color: '#ffffff', group: 'muse' },
-            kotori: { name: '南 ことり', bg: '#9e9e9e', color: '#ffffff', group: 'muse' },
-            umi: { name: '園田 海未', bg: '#1e50a2', color: '#ffffff', group: 'muse' },
-            rin: { name: '星空 凛', bg: '#f1c40f', color: '#333333', group: 'muse' },
-            maki: { name: '西木野 真姫', bg: '#e60033', color: '#ffffff', group: 'muse' },
-            nozomi: { name: '東條 希', bg: '#9b59b6', color: '#ffffff', group: 'muse' },
-            hanayo: { name: '小泉 花陽', bg: '#2ecc71', color: '#ffffff', group: 'muse' },
-            nico: { name: '矢澤 にこ', bg: '#ff69b4', color: '#ffffff', group: 'muse' },
-            tsubasa: { name: '綺羅 ツバサ', bg: '#b48f5a', color: '#ffffff', group: 'muse' },
-            erena: { name: '統堂 英玲奈', bg: '#674598', color: '#ffffff', group: 'muse' },
-            anju: { name: '優木 あんじゅ', bg: '#e38692', color: '#333333', group: 'muse' },
-            chika: { name: '高海 千歌', bg: '#ff791b', color: '#ffffff', group: 'aqours' },
-            riko: { name: '桜内 梨子', bg: '#ff9eaa', color: '#333333', group: 'aqours' },
-            kanan: { name: '松浦 果南', bg: '#13e8ae', color: '#333333', group: 'aqours' },
-            dia: { name: '黒澤 ダイヤ', bg: '#f23b4c', color: '#ffffff', group: 'aqours' },
-            you: { name: '渡辺 曜', bg: '#49b9f9', color: '#ffffff', group: 'aqours' },
-            yoshiko: { name: '津島 善子', bg: '#898989', color: '#ffffff', group: 'aqours' },
-            hanamaru: { name: '国木田 花丸', bg: '#e6d617', color: '#333333', group: 'aqours' },
-            mari: { name: '小原 鞠莉', bg: '#ae58eb', color: '#ffffff', group: 'aqours' },
-            ruby: { name: '黒澤 ルビィ', bg: '#fb75be', color: '#ffffff', group: 'aqours' },
-            seira: { name: '鹿角 聖良', bg: '#b5d6f5', color: '#333333', group: 'aqours' },
-            riah: { name: '鹿角 理亞', bg: '#d7e6f5', color: '#333333', group: 'aqours' },
+            none: { name: '選択なし（シリーズ全体箱推し・DD）', bg: '#e0e0e0', color: '#333333', group: 'all' },
+            hako_muse: { name: "μ's箱推し", badgeLabel: "μ's箱推し", bg: '#e4007f', color: '#ffffff', group: 'muse', isGroup: true },
+            hako_aqours: { name: 'Aqours箱推し', badgeLabel: 'Aqours箱推し', bg: '#00a0e9', color: '#ffffff', group: 'aqours', isGroup: true },
+            hako_niji: { name: '虹ヶ咲箱推し', badgeLabel: '虹ヶ咲箱推し', bg: '#f5c400', color: '#333333', group: 'niji', isGroup: true },
+            hako_liella: { name: 'Liella!箱推し', badgeLabel: 'Liella!箱推し', bg: '#9b51e0', color: '#ffffff', group: 'liella', isGroup: true },
+            hako_hasu: { name: '蓮ノ空箱推し', badgeLabel: '蓮ノ空箱推し', bg: '#e84a7f', color: '#ffffff', group: 'hasu', isGroup: true },
+            hako_musical: { name: 'ミュージカル箱推し', badgeLabel: 'ミュージカル箱推し', bg: '#e91e63', color: '#ffffff', group: 'musical', isGroup: true },
+            hako_ikizulive: { name: 'イキヅライブ箱推し', badgeLabel: 'イキヅライブ箱推し', bg: '#ff7a00', color: '#ffffff', group: 'ikizulive', isGroup: true },
+            honoka: { name: '高坂 穂乃果', bg: '#f38500', color: '#ffffff', group: 'muse' },
+            eli: { name: '絢瀬 絵里', bg: '#7aeeff', color: '#333333', group: 'muse' },
+            kotori: { name: '南 ことり', bg: '#cebfbf', color: '#333333', group: 'muse' },
+            umi: { name: '園田 海未', bg: '#1769ff', color: '#ffffff', group: 'muse' },
+            rin: { name: '星空 凛', bg: '#fff832', color: '#333333', group: 'muse' },
+            maki: { name: '西木野 真姫', bg: '#ff503e', color: '#ffffff', group: 'muse' },
+            nozomi: { name: '東條 希', bg: '#c455f6', color: '#ffffff', group: 'muse' },
+            hanayo: { name: '小泉 花陽', bg: '#6ae673', color: '#333333', group: 'muse' },
+            nico: { name: '矢澤 にこ', bg: '#ff4f91', color: '#ffffff', group: 'muse' },
+            chika: { name: '高海 千歌', bg: '#ff9547', color: '#ffffff', group: 'aqours' },
+            riko: { name: '桜内 梨子', bg: '#ff9eac', color: '#333333', group: 'aqours' },
+            kanan: { name: '松浦 果南', bg: '#27c1b7', color: '#333333', group: 'aqours' },
+            dia: { name: '黒澤 ダイヤ', bg: '#db0839', color: '#ffffff', group: 'aqours' },
+            you: { name: '渡辺 曜', bg: '#66c0ff', color: '#333333', group: 'aqours' },
+            yoshiko: { name: '津島 善子', bg: '#c1cad4', color: '#333333', group: 'aqours' },
+            hanamaru: { name: '国木田 花丸', bg: '#ffd010', color: '#333333', group: 'aqours' },
+            mari: { name: '小原 鞠莉', bg: '#c252c6', color: '#ffffff', group: 'aqours' },
+            ruby: { name: '黒澤 ルビィ', bg: '#ff6fbe', color: '#ffffff', group: 'aqours' },
             ayumu: { name: '上原 歩夢', bg: '#ed7d95', color: '#ffffff', group: 'niji' },
             kasumi: { name: '中須 かすみ', bg: '#e7d600', color: '#333333', group: 'niji' },
             shizuku: { name: '桜坂 しずく', bg: '#01b7ed', color: '#ffffff', group: 'niji' },
@@ -1406,14 +1371,14 @@
             ai: { name: '宮下 愛', bg: '#ff5800', color: '#ffffff', group: 'niji' },
             kanata: { name: '近江 彼方', bg: '#a664a0', color: '#ffffff', group: 'niji' },
             setsuna: { name: '優木 せつ菜', bg: '#d81c2f', color: '#ffffff', group: 'niji' },
-            emma: { name: 'エマ・ヴェルデ', bg: '#84c36e', color: '#ffffff', group: 'niji' },
+            emma: { name: 'エマ・ヴェルデ', bg: '#84c36e', color: '#333333', group: 'niji' },
             rina: { name: '天王寺 璃奈', bg: '#9ca5b9', color: '#ffffff', group: 'niji' },
             shioriko: { name: '三船 栞子', bg: '#37b484', color: '#ffffff', group: 'niji' },
-            mia: { name: 'ミア・テイラー', bg: '#d6d5ca', color: '#333333', group: 'niji' },
+            mia: { name: 'ミア・テイラー', bg: '#a99e98', color: '#ffffff', group: 'niji' },
             lanzhu: { name: '鐘 嵐珠', bg: '#f8c8c4', color: '#333333', group: 'niji' },
             yu: { name: '高咲 侑', bg: '#1d1d1d', color: '#ffffff', group: 'niji' },
             kanon: { name: '澁谷 かのん', bg: '#ff7f27', color: '#ffffff', group: 'liella' },
-            keke: { name: '唐 可可', bg: '#a0dfff', color: '#333333', group: 'liella' },
+            keke: { name: '唐 可可', bg: '#a0fff9', color: '#333333', group: 'liella' },
             chisato: { name: '嵐 千砂都', bg: '#ff6e90', color: '#ffffff', group: 'liella' },
             sumire: { name: '平安名 すみれ', bg: '#74f466', color: '#333333', group: 'liella' },
             ren: { name: '葉月 恋', bg: '#0000a0', color: '#ffffff', group: 'liella' },
@@ -1423,8 +1388,6 @@
             natsumi: { name: '鬼塚 夏美', bg: '#ff51c4', color: '#ffffff', group: 'liella' },
             wien: { name: 'ウィーン・マルガレーテ', bg: '#e49dfd', color: '#333333', group: 'liella' },
             tomari: { name: '鬼塚 冬毬', bg: '#76dddf', color: '#333333', group: 'liella' },
-            yuna: { name: '聖澤 悠奈', bg: '#a46542', color: '#ffffff', group: 'liella' },
-            mao: { name: '柊 摩央', bg: '#9561b2', color: '#ffffff', group: 'liella' },
             kaho: { name: '日野下 花帆', bg: '#f8b500', color: '#ffffff', group: 'hasu' },
             sayaka: { name: '村野 さやか', bg: '#5383c3', color: '#ffffff', group: 'hasu' },
             kozue: { name: '乙宗 梢', bg: '#68be8d', color: '#ffffff', group: 'hasu' },
@@ -1474,16 +1437,21 @@
         ];
 
         const SAFE_WORDS = [
+            // シリーズ・作品名
             'ラブライブスーパースター', 'ラブライブサンシャイン', 'ラブライブ',
             'スクールアイドルフェスティバル', 'スクフェス', 'スクスタ', 'リンクラ',
             'スクールアイドルミュージカル', 'イキヅライブ', 'lovelive', 'bluebird',
             '虹ヶ咲学園スクールアイドル同好会', '蓮ノ空女学院スクールアイドルクラブ',
             'ライブステージ', 'ライブビューイング',
+
+            // ユニット・ライバルグループ名
             'printemps', 'lilywhite', 'bibi', 'arise',
             'cyaron', 'azalea', 'guiltykiss', 'saintsnow',
             'diverdiva', 'azuna', 'qu4rtz', 'r3birth',
             'catchu', 'kaleidoscore', '5yncri5e', 'sunnypassion',
             'スリーズブーケ', 'dollchestra', 'ドルケストラ', 'みらくらぱーく', 'edelnote',
+
+            // μ's（メンバー・A-RISE・家族・関連キャラ）
             '高坂穂乃果', '穂乃果', 'ほのか', '高坂雪穂', '雪穂', 'ゆきほ',
             '絢瀬絵里', '絵里', 'えり', 'えりち', '絢瀬亜里沙', '亜里沙', 'ありさ',
             '南ことり', 'ことり', '南日和子',
@@ -1495,6 +1463,8 @@
             '矢澤にこ', 'にこ', 'にっこにー', '矢澤こころ', '矢澤ここあ', '矢澤虎太郎',
             '綺羅ツバサ', 'ツバサ', '統堂英玲奈', '英玲奈', '優木あんじゅ', 'あんじゅ',
             'ヒデコ', 'フミコ', 'ミカ', 'アルパカ',
+
+            // Aqours（メンバー・Saint Snow・関連キャラ）
             '高海千歌', '千歌', 'ちか', '高海志満', '高海美渡',
             '桜内梨子', '梨子', 'りこ', 'りこっち',
             '松浦果南', '果南', 'かなん',
@@ -1506,6 +1476,8 @@
             '黒澤ルビィ', 'ルビィ', 'るびぃ',
             '鹿角聖良', '聖良', 'せいら', '鹿角理亞', '理亞', 'りあ',
             'よしみ', 'いつき', 'むつ', 'しいたけ', 'うちっちー',
+
+            // 虹ヶ咲（メンバー・関連キャラ）
             '上原歩夢', '歩夢', 'あゆむ', 'あゆぴょん',
             '中須かすみ', 'なかすかすみ', 'かすみ', 'かすみん',
             '桜坂しずく', 'しずく',
@@ -1519,6 +1491,8 @@
             'ミアテイラー', 'ミア',
             '鐘嵐珠', '嵐珠', 'ランジュ', 'らんじゅ',
             '高咲侑', 'ゆう', 'はんぺん', 'サスケ',
+
+            // Liella!（メンバー・サニパ・関連キャラ）
             '澁谷かのん', '渋谷かのん', 'かのん', '澁谷ありあ', 'ありあ',
             '唐可可', '可可', 'クゥクゥ', 'くぅくぅ',
             '嵐千砂都', '千砂都', 'ちさと', 'ちぃちゃん',
@@ -1532,6 +1506,8 @@
             '鬼塚冬毬', '冬毬', 'とまり',
             '柊摩央', '摩央', 'まお', '聖澤悠奈', '悠奈', 'ゆうな',
             'マンマル', 'チビ',
+
+            // 蓮ノ空（メンバー・102期生〜105期生・関連キャラ）
             '日野下花帆', '花帆', 'かほ',
             '村野さやか', 'さやか', 'さや',
             '乙宗梢', '梢', 'こずえ',
@@ -1545,17 +1521,23 @@
             '桂城泉', 'いずみ',
             '大賀美沙知', '沙知', 'さち',
             'マイカ', '葵', 'あおい', 'みおん',
+
+            // スクールアイドルミュージカル
             '椿ルリカ', 'ルリカ', '皇ユズハ', 'ユズハ',
             '北条ユキノ', 'ユキノ', '天草ヒカル', 'ヒカル',
             '三笠マーヤ', 'マーヤ', '滝沢アンズ', 'アンズ',
             '若槻ミスズ', 'ミスズ', '来栖トア', 'トア',
             '鈴賀レナ', 'レナ', '晴風サヤカ', 'サヤカ',
             '椿マドカ', 'マドカ', '皇ユリカ', 'ユリカ',
+
+            // イキヅライブ！ LOVELIVE! BLUEBIRD
             '高橋ポルカ', 'ポルカ', '麻布麻衣', '麻衣',
             '五桐玲', '駒形花火', '花火',
             '金澤奇跡', '奇跡', '調布のりこ', 'のりこ',
             '春宮ゆくり', 'ゆくり', '此花輝夜', '輝夜',
             '山田真緑', '真緑', '佐々木翔音', '翔音',
+
+            // 誤検知しやすい一般・ライブ用語
             'ドライブスルー', 'バカンス', 'サーカス', 'フォーカス',
             'シネマ', '人ごみ', 'いきごみ', 'ほしくず'
         ];
@@ -1624,6 +1606,7 @@
 
         let likedKeysSet = loadStringSet(LIKED_KEYS_STORAGE_KEY);
 
+        // 番号振り直しに左右されない「投稿ごとの固有キー」を作る
         function getPostUniqueKey(post) {
             if (!post) return '';
             const baseDate = String(post.date || '').replace(/\s*\(編集済\)\s*$/, '').trim();
@@ -1658,7 +1641,6 @@
         let cooldownTimerId = null;
         let initialLastSeenId = loadLastSeenId();
         let hasRecordedInitialSeen = false;
-        let hasHandledInitialHashJump = false;
 
         let state = {
             cat: 'all',
@@ -1675,223 +1657,6 @@
             reportedIds: loadIdSet(REPORTED_IDS_STORAGE_KEY),
             expandedReplyIds: new Set()
         };
-
-        // ============================================================
-        // URLハッシュ（#post-〇〇）による自動スクロール＆ハイライト
-        // ============================================================
-        function getPostIdFromLocationHash() {
-            const hash = decodeURIComponent(location.hash || '');
-            const match = hash.match(/^#post-(\d+)$/);
-            return match ? Number(match[1]) : null;
-        }
-
-        function jumpToPostWithFilterReset(id) {
-            const numId = Number(id);
-            if (!Number.isFinite(numId) || numId <= 0) return false;
-
-            const existsInCache = postsCache.some(p => Number(p.id) === numId);
-            if (!existsInCache) return false;
-
-            state.cat = 'all';
-            state.q = '';
-            state.oshi = 'all';
-            state.tag = 'all';
-            state.onlyImage = false;
-            state.page = 1;
-
-            const qInput = document.getElementById('search_q_input');
-            const oshiSelect = document.getElementById('search_oshi_select');
-            const tagSelect = document.getElementById('search_tag_select');
-            if (qInput) qInput.value = '';
-            if (oshiSelect) oshiSelect.value = 'all';
-            if (tagSelect) tagSelect.value = 'all';
-
-            render();
-
-            requestAnimationFrame(() => {
-                const targetEl = document.getElementById('post-' + numId);
-                if (targetEl) {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    targetEl.classList.remove('highlight-target');
-                    void targetEl.offsetWidth;
-                    targetEl.classList.add('highlight-target');
-                    setTimeout(() => targetEl.classList.remove('highlight-target'), 1800);
-                }
-            });
-            return true;
-        }
-
-        function handleInitialHashJumpIfNeeded() {
-            if (hasHandledInitialHashJump) return;
-            const targetId = getPostIdFromLocationHash();
-            if (!targetId) {
-                hasHandledInitialHashJump = true;
-                return;
-            }
-            if (jumpToPostWithFilterReset(targetId)) {
-                hasHandledInitialHashJump = true;
-            }
-        }
-
-        // ============================================================
-        // 追加メニュー：ドロワー切替・統計・ガチャ・シェア
-        // ============================================================
-        function toggleInfoDrawer(targetId, btnId) {
-            const ids = ['rules_drawer', 'stats_drawer', 'gacha_drawer', 'pwa_drawer'];
-            const btnMap = {
-                rules_drawer: 'open_rules_btn',
-                stats_drawer: 'open_stats_btn',
-                gacha_drawer: 'open_gacha_btn',
-                pwa_drawer: 'open_pwa_btn'
-            };
-            const el = document.getElementById(targetId);
-            const willOpen = el.style.display === 'none';
-
-            for (const id of ids) {
-                const d = document.getElementById(id);
-                if (d) d.style.display = 'none';
-                const b = document.getElementById(btnMap[id]);
-                if (b) b.classList.remove('active');
-            }
-
-            if (willOpen) {
-                el.style.display = 'block';
-                if (btnId) document.getElementById(btnId)?.classList.add('active');
-                if (targetId === 'stats_drawer') renderStatsDrawer();
-            }
-        }
-
-        function renderStatsDrawer() {
-            const box = document.getElementById('stats_content');
-            const total = postsCache.length;
-            if (total === 0) {
-                box.innerHTML = '<div style="font-size:0.9em;color:var(--text-sub);">まだ投稿がありません。最初の投稿をしてみましょう！</div>';
-                return;
-            }
-
-            const catCounts = {};
-            const tagCounts = {};
-            const oshiCounts = {};
-
-            for (const p of postsCache) {
-                const c = p.category || 'other';
-                catCounts[c] = (catCounts[c] || 0) + 1;
-                for (const t of getPostTags(p)) {
-                    tagCounts[t] = (tagCounts[t] || 0) + 1;
-                }
-                for (const o of getPostOshiKeys(p)) {
-                    oshiCounts[o] = (oshiCounts[o] || 0) + 1;
-                }
-            }
-
-            const catEntries = Object.entries(CATEGORIES)
-                .filter(([k]) => k !== 'all')
-                .map(([k, label]) => ({ key: k, label, count: catCounts[k] || 0 }))
-                .sort((a, b) => b.count - a.count);
-
-            const maxCat = Math.max(1, ...catEntries.map(x => x.count));
-            const barsHtml = catEntries.map(item => {
-                const pct = Math.round((item.count / maxCat) * 100);
-                return `
-                    <div class="stat-bar-row">
-                        <div class="stat-bar-label">
-                            <span>${escapeHtml(item.label)}</span>
-                            <span>${item.count} 件</span>
-                        </div>
-                        <div class="stat-bar-track">
-                            <div class="stat-bar-fill" style="width:${pct}%;"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const topTags = Object.entries(tagCounts)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 5);
-            const tagsHtml = topTags.length > 0
-                ? topTags.map(([t, cnt]) => `<span class="post-tag-pill" data-filter-tag="${escapeHtml(t)}">#${escapeHtml(t)} (${cnt})</span>`).join('')
-                : '<span style="font-size:0.85em;color:var(--text-sub);">タグ付き投稿はまだありません</span>';
-
-            const topOshis = Object.entries(oshiCounts)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 5);
-            const oshisHtml = topOshis.length > 0
-                ? topOshis.map(([k, cnt]) => {
-                    const m = MEMBERS[k];
-                    if (!m) return '';
-                    return `<span class="oshi-badge" style="background:${m.bg};color:${m.color};">♥ ${escapeHtml(getOshiBadgeText(m))} (${cnt})</span>`;
-                }).join('')
-                : '<span style="font-size:0.85em;color:var(--text-sub);">推しバッジ付き投稿はまだありません</span>';
-
-            box.innerHTML = `
-                <div style="font-size:0.88em;margin-bottom:10px;">総投稿数：<strong>${total}</strong> 件</div>
-                ${barsHtml}
-                <div style="margin-top:12px;">
-                    <div style="font-size:0.85em;font-weight:bold;margin-bottom:5px;">🏷️ 人気の話題タグ TOP5</div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;">${tagsHtml}</div>
-                </div>
-                <div style="margin-top:12px;">
-                    <div style="font-size:0.85em;font-weight:bold;margin-bottom:5px;">💖 よく登場する推しバッジ TOP5</div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;">${oshisHtml}</div>
-                </div>
-            `;
-        }
-
-        function rollGacha() {
-            const pick = GACHA_PROMPTS[Math.floor(Math.random() * GACHA_PROMPTS.length)];
-            latestGachaPick = pick;
-            document.getElementById('gacha_result_text').textContent = `🎲 ${pick.text}`;
-            document.getElementById('gacha_result_box').style.display = 'block';
-        }
-
-        function applyGachaToForm() {
-            if (!latestGachaPick) return;
-            const member = MEMBERS[latestGachaPick.oshi];
-            if (member && member.group && member.group !== 'all') {
-                document.getElementById('category_select').value = member.group;
-                filterOshiOptions();
-            }
-            state.selectedOshis = member ? [latestGachaPick.oshi] : [];
-            state.selectedTags = PRESET_TAGS.includes(latestGachaPick.tag) ? [latestGachaPick.tag] : [];
-            renderSelectedOshiChips();
-            renderPresetTagChips();
-
-            const commentEl = document.getElementById('comment_input');
-            if (!commentEl.value.trim()) {
-                commentEl.value = `${latestGachaPick.text}\n\n`;
-            }
-            saveDraft();
-            setPostFormOpen(true);
-            document.getElementById('post_form_wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            showMessage('🎲 ガチャのお題・推しバッジ・タグを投稿フォームにセットしました！');
-        }
-
-        async function copyTextToClipboard(text, successMsg) {
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(text);
-                } else {
-                    const ta = document.createElement('textarea');
-                    ta.value = text;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                }
-                showMessage(successMsg);
-            } catch (e) {
-                showMessage(`コピー用URL：${text}`);
-            }
-        }
-
-        function updateShareLinks() {
-            const shareUrl = `${location.origin}${location.pathname}`;
-            const xLink = document.getElementById('share_x_link');
-            if (xLink) {
-                const tweetText = encodeURIComponent(`ラブライバー集会場！掲示板で推し語りしよう🎀 #ラブライバー集会場`);
-                xLink.href = `https://twitter.com/intent/tweet?text=${tweetText}&url=${encodeURIComponent(shareUrl)}`;
-            }
-        }
 
         function syncEditingTargetWithPosts() {
             const editInput = document.getElementById('edit_target_id');
@@ -1930,7 +1695,7 @@
 
         function syncAdminModeUI() {
             const btn = document.getElementById('admin_mode_btn');
-            const pinBox = document.getElementById('pin_form');
+            const pinBox = document.getElementById('pin_manage_box');
             const delHint = document.getElementById('delete_mode_hint');
             const editHint = document.getElementById('edit_mode_hint');
 
@@ -2007,6 +1772,7 @@
             }
         }
 
+        // 投稿削除後に残った投稿の番号を1から振り直す
         async function removeAndReindexPosts(deleteId) {
             const numId = Number(deleteId);
             const remaining = postsCache
@@ -2520,10 +2286,6 @@
             }
             syncEditingTargetWithPosts();
             render();
-            handleInitialHashJumpIfNeeded();
-            if (document.getElementById('stats_drawer')?.style.display !== 'none') {
-                renderStatsDrawer();
-            }
         }
 
         function initFirebaseOrLocal() {
@@ -2990,32 +2752,6 @@
             saveDraft();
         }
 
-        function quotePost(id) {
-            const numId = Number(id);
-            const target = postsCache.find(p => Number(p.id) === numId);
-            setPostFormOpen(true);
-
-            const replyInput = document.getElementById('reply_to_input');
-            replyInput.value = numId;
-
-            const commentEl = document.getElementById('comment_input');
-            if (target) {
-                const rawFirstLine = target.is_spoiler
-                    ? '（ネタバレ注意の投稿）'
-                    : String(target.comment || '').split('\n')[0].trim();
-                const shortQuote = rawFirstLine.length > 45 ? rawFirstLine.slice(0, 45) + '…' : rawFirstLine;
-                const quoteBlock = `>>No.${numId}（${target.name}）\n> ${shortQuote}\n\n`;
-                if (!commentEl.value.includes(`>>No.${numId}`)) {
-                    commentEl.value = quoteBlock + commentEl.value;
-                }
-            }
-
-            replyInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            commentEl.focus();
-            commentEl.setSelectionRange(commentEl.value.length, commentEl.value.length);
-            saveDraft();
-        }
-
         function resetForm() {
             const editInput = document.getElementById('edit_target_id');
             editInput.value = '';
@@ -3449,10 +3185,17 @@
             const el = document.getElementById('post-' + id);
             if (el) {
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.classList.add('highlight-target');
-                setTimeout(() => el.classList.remove('highlight-target'), 1800);
             } else {
-                jumpToPostWithFilterReset(id);
+                state.cat = 'all';
+                state.q = '';
+                state.oshi = 'all';
+                state.tag = 'all';
+                state.onlyImage = false;
+                state.page = 1;
+                render();
+                setTimeout(() => {
+                    document.getElementById('post-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 50);
             }
         }
 
@@ -3714,20 +3457,12 @@
                     const likedClass = isPostLiked(row) ? 'liked' : '';
                     const reportedClass = state.reportedIds.has(numId) ? 'reported' : '';
 
-                    const sharePostUrl = `${location.origin}${location.pathname}#post-${row.id}`;
-                    const rawCleanComment = String(row.comment || '').replace(/\s+/g, ' ').trim();
-                    const shareSnippet = row.is_spoiler
-                        ? '（ネタバレ注意の投稿）'
-                        : `${rawCleanComment.slice(0, 40)}${rawCleanComment.length > 40 ? '…' : ''}`;
-                    const xIntentText = encodeURIComponent(`【No.${row.id} ${row.name}】${shareSnippet} #ラブライバー集会場`);
-                    const xShareHref = `https://twitter.com/intent/tweet?text=${xIntentText}&url=${encodeURIComponent(sharePostUrl)}`;
-
                     return `
                         <div class="post-card" id="post-${row.id}" style="${borderStyle}">
                             <div class="post-header">
                                 ${pinBadgeHtml}
                                 ${newBadgeHtml}
-                                <strong class="post-id-link" data-copy-post-id="${row.id}" title="クリックでNo.${row.id}の直リンクをコピー">No.${row.id}</strong>
+                                <strong>No.${row.id}</strong>
                                 <span class="badge">${escapeHtml(catName)}</span>
                                 <strong>${escapeHtml(row.name)}</strong>
                                 ${oshiBadges}
@@ -3742,12 +3477,6 @@
                                 </div>
                                 <div class="post-footer-right">
                                     ${buildAdminCardActionsHtml(row)}
-                                    <button type="button" class="card-share-btn" data-quote-id="${row.id}" title="この投稿を引用して返信">
-                                        💬 引用
-                                    </button>
-                                    <a href="${xShareHref}" target="_blank" rel="noopener noreferrer" class="card-share-btn" title="この投稿をXで共有">
-                                        𝕏 共有
-                                    </a>
                                     <button type="button" class="report-btn ${reportedClass}" data-report-id="${row.id}" title="不適切な投稿を通報">
                                         🚩 ${state.reportedIds.has(numId) ? '通報済' : '通報'}
                                     </button>
@@ -3851,13 +3580,6 @@
             reader.readAsText(file);
         }
 
-        window.addEventListener('hashchange', () => {
-            const targetId = getPostIdFromLocationHash();
-            if (targetId) {
-                jumpToPostWithFilterReset(targetId);
-            }
-        });
-
         window.addEventListener('DOMContentLoaded', async () => {
             await ensureAdminHash();
             loadAdminMode();
@@ -3865,7 +3587,6 @@
             filterOshiOptions();
             restoreDraftOrProfile();
             startCooldownWatcher();
-            updateShareLinks();
 
             let savedDark = false;
             try {
@@ -3882,18 +3603,6 @@
                 themeSelect.value = savedTheme;
             }
             applyOshiTheme(savedTheme);
-
-            // 追加メニューイベント
-            document.getElementById('open_rules_btn').addEventListener('click', () => toggleInfoDrawer('rules_drawer', 'open_rules_btn'));
-            document.getElementById('open_stats_btn').addEventListener('click', () => toggleInfoDrawer('stats_drawer', 'open_stats_btn'));
-            document.getElementById('open_gacha_btn').addEventListener('click', () => toggleInfoDrawer('gacha_drawer', 'open_gacha_btn'));
-            document.getElementById('open_pwa_btn').addEventListener('click', () => toggleInfoDrawer('pwa_drawer', 'open_pwa_btn'));
-            document.getElementById('roll_gacha_btn').addEventListener('click', rollGacha);
-            document.getElementById('apply_gacha_btn').addEventListener('click', applyGachaToForm);
-            document.getElementById('share_board_btn').addEventListener('click', () => {
-                const url = `${location.origin}${location.pathname}`;
-                copyTextToClipboard(url, `🔗 掲示板URLをコピーしました：${url}`);
-            });
 
             document.getElementById('admin_mode_btn').addEventListener('click', toggleAdminLoginBar);
             document.getElementById('admin_login_confirm_btn').addEventListener('click', confirmAdminLogin);
@@ -3968,25 +3677,6 @@
             });
 
             document.body.addEventListener('click', (e) => {
-                const closeDrawerBtn = e.target.closest('[data-close-drawer]');
-                if (closeDrawerBtn) {
-                    const targetId = closeDrawerBtn.getAttribute('data-close-drawer');
-                    document.getElementById(targetId).style.display = 'none';
-                    document.querySelectorAll('.utility-pill-btn').forEach(b => b.classList.remove('active'));
-                    return;
-                }
-                const copyPostIdEl = e.target.closest('[data-copy-post-id]');
-                if (copyPostIdEl) {
-                    const pid = copyPostIdEl.getAttribute('data-copy-post-id');
-                    const directUrl = `${location.origin}${location.pathname}#post-${pid}`;
-                    copyTextToClipboard(directUrl, `🔗 投稿 No.${pid} の直リンクをコピーしました（リプライ欄には「${pid}」と入力できます）`);
-                    return;
-                }
-                const quoteBtn = e.target.closest('[data-quote-id]');
-                if (quoteBtn) {
-                    quotePost(quoteBtn.getAttribute('data-quote-id'));
-                    return;
-                }
                 const adminPinBtn = e.target.closest('[data-admin-pin-id]');
                 if (adminPinBtn) {
                     togglePinById(adminPinBtn.getAttribute('data-admin-pin-id'));
