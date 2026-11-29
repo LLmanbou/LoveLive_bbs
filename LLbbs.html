@@ -1253,6 +1253,7 @@
         const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
         const PROFILE_STORAGE_KEY = 'lovelive_bbs_user_profile_v1';
         const LIKED_IDS_STORAGE_KEY = 'lovelive_bbs_liked_ids_v1';
+        const LIKED_KEYS_STORAGE_KEY = 'lovelive_bbs_liked_keys_v2';
         const REPORTED_IDS_STORAGE_KEY = 'lovelive_bbs_reported_ids_v1';
         const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
         const DRAFT_STORAGE_KEY = 'lovelive_bbs_draft_v1';
@@ -1398,9 +1399,9 @@
             hime: { name: '安養寺 姫芽', bg: '#9d8de2', color: '#ffffff', group: 'hasu' },
             ceras: { name: 'セラス 柳田 リリエンフェルト', bg: '#f56455', color: '#ffffff', group: 'hasu' },
             izumi: { name: '桂城 泉', bg: '#1ebecd', color: '#ffffff', group: 'hasu' },
-            maika: { name: '錦上 マイカ', bg: '#ff9900', color: '#ffffff', group: 'hasu' },
-            aoi: { name: '令沢 葵', bg: '#eefbc3', color: '#333333', group: 'hasu' },
-            mion: { name: '紫輪 みおん', bg: '#6461bf', color: '#ffffff', group: 'hasu' },
+            maika: { name: 'マイカ', bg: '#ff9900', color: '#ffffff', group: 'hasu' },
+            aoi: { name: '葵', bg: '#eefbc3', color: '#333333', group: 'hasu' },
+            mion: { name: 'みおん', bg: '#6461bf', color: '#ffffff', group: 'hasu' },
             rurika: { name: '椿 ルリカ', bg: '#73b8e2', color: '#333333', group: 'musical' },
             yuzuha: { name: '皇 ユズハ', bg: '#efefef', color: '#333333', group: 'musical' },
             yukino: { name: '北条 ユキノ', bg: '#f58220', color: '#ffffff', group: 'musical' },
@@ -1585,6 +1586,39 @@
             try {
                 localStorage.setItem(storageKey, JSON.stringify([...setObj]));
             } catch (e) {}
+        }
+
+        function loadStringSet(storageKey) {
+            try {
+                const raw = localStorage.getItem(storageKey);
+                const arr = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(arr) ? arr.map(String) : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function saveStringSet(storageKey, setObj) {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify([...setObj]));
+            } catch (e) {}
+        }
+
+        let likedKeysSet = loadStringSet(LIKED_KEYS_STORAGE_KEY);
+
+        // 番号振り直しに左右されない「投稿ごとの固有キー」を作る
+        function getPostUniqueKey(post) {
+            if (!post) return '';
+            const baseDate = String(post.date || '').replace(/\s*\(編集済\)\s*$/, '').trim();
+            const author = String(post.name || '').trim();
+            const headComment = String(post.comment || '').trim().slice(0, 40);
+            return `${baseDate}::${author}::${headComment}`;
+        }
+
+        function isPostLiked(post) {
+            if (!post) return false;
+            const key = getPostUniqueKey(post);
+            return (key && likedKeysSet.has(key)) || state.likedIds.has(Number(post.id));
         }
 
         function loadLastSeenId() {
@@ -1788,6 +1822,7 @@
             state.reportedIds = remapSet(state.reportedIds);
             state.expandedReplyIds = remapSet(state.expandedReplyIds);
             saveIdSet(LIKED_IDS_STORAGE_KEY, state.likedIds);
+            saveStringSet(LIKED_KEYS_STORAGE_KEY, likedKeysSet);
             saveIdSet(REPORTED_IDS_STORAGE_KEY, state.reportedIds);
 
             if (initialLastSeenId > newMaxId) {
@@ -2980,17 +3015,22 @@
             const numId = Number(id);
             if (!Number.isFinite(numId)) return;
 
-            const alreadyLiked = state.likedIds.has(numId);
+            const target = postsCache.find(p => Number(p.id) === numId);
+            const uniqueKey = target ? getPostUniqueKey(target) : '';
+            const alreadyLiked = target ? isPostLiked(target) : state.likedIds.has(numId);
             const delta = alreadyLiked ? -1 : 1;
 
             if (alreadyLiked) {
                 state.likedIds.delete(numId);
+                if (uniqueKey) likedKeysSet.delete(uniqueKey);
             } else {
                 state.likedIds.add(numId);
+                if (uniqueKey) likedKeysSet.add(uniqueKey);
             }
-            saveIdSet(LIKED_IDS_STORAGE_KEY, state.likedIds);
 
-            const target = postsCache.find(p => Number(p.id) === numId);
+            saveIdSet(LIKED_IDS_STORAGE_KEY, state.likedIds);
+            saveStringSet(LIKED_KEYS_STORAGE_KEY, likedKeysSet);
+
             if (target) {
                 target.likes = Math.max(0, (Number(target.likes) || 0) + delta);
             }
@@ -3273,7 +3313,7 @@
                 pickupList.innerHTML = topCandidates.map((row, idx) => {
                     const catName = CATEGORIES[row.category] || 'その他';
                     const oshiBadges = buildOshiBadgesHtml(row);
-                    const likedClass = state.likedIds.has(Number(row.id)) ? 'liked' : '';
+                    const likedClass = isPostLiked(row) ? 'liked' : '';
                     return `
                         <div class="pickup-card">
                             <div class="post-header">
@@ -3414,7 +3454,7 @@
                         </div>`
                         : '';
 
-                    const likedClass = state.likedIds.has(numId) ? 'liked' : '';
+                    const likedClass = isPostLiked(row) ? 'liked' : '';
                     const reportedClass = state.reportedIds.has(numId) ? 'reported' : '';
 
                     return `
