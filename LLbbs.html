@@ -1318,7 +1318,7 @@
     <div id="reply_preview_tooltip" class="reply-preview-tooltip"></div>
 
     <script type="module">
-        import { initializeApp } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js)";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import {
             getDatabase,
             ref,
@@ -1326,11 +1326,11 @@
             set,
             update,
             runTransaction
-        } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js)";
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
         import {
             initializeAppCheck,
             ReCaptchaEnterpriseProvider
-        } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js)";
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 
         // ============================================================
         // Firebase プロジェクト設定（lovelivebbs-90ccf）
@@ -1338,7 +1338,7 @@
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyAZPVdKRc7GhNt7BXa3EKFZa2QE2PCqCv8",
             authDomain: "lovelivebbs-90ccf.firebaseapp.com",
-            databaseURL: "[https://lovelivebbs-90ccf-default-rtdb.firebaseio.com](https://lovelivebbs-90ccf-default-rtdb.firebaseio.com)",
+            databaseURL: "https://lovelivebbs-90ccf-default-rtdb.firebaseio.com",
             projectId: "lovelivebbs-90ccf",
             storageBucket: "lovelivebbs-90ccf.firebasestorage.app",
             messagingSenderId: "519653772130",
@@ -1817,7 +1817,7 @@
             const preview = String(post.comment || '').replace(/\s+/g, ' ').trim().slice(0, 70);
             const suffix = String(post.comment || '').trim().length > 70 ? '…' : '';
             const text = `【ラブライバー集会場】No.${post.id} ${post.name}：${preview}${suffix} #ラブライブ`;
-            return `[https://twitter.com/intent/tweet?text=$](https://twitter.com/intent/tweet?text=$){encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
+            return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
         }
 
         function toggleGuideBox(boxId, iconId, openLabel, closedLabel, btnId) {
