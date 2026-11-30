@@ -46,75 +46,22 @@ const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
 const BOOKMARK_KEYS_STORAGE_KEY = 'lovelive_bbs_bookmark_keys_v1';
 const BOOKMARK_IDS_STORAGE_KEY = 'lovelive_bbs_bookmark_ids_v1';
 
-// 🎤 ライブ・イベントカウントダウン設定（日付 YYYY-MM-DD を入れてください）
+// 🎤 全シリーズ対応 ライブ・イベントカウントダウン設定
+// group: 'all' | 'muse' | 'aqours' | 'niji' | 'liella' | 'hasu' | 'musical' | 'ikizulive' | 'other'
 const UPCOMING_EVENTS = [
-    // { name: '蓮ノ空 ライブイベント', date: '2026-12-20', tag: 'ライブ感想' },
-    // { name: 'ラブライブ！シリーズ 周年イベント', date: '2027-01-18', tag: '雑談・質問' }
+    // { name: "μ's 関連イベント", date: '2026-12-15', group: 'muse', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/' },
+    // { name: 'Aqours 関連イベント', date: '2026-12-20', group: 'aqours', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/uranohoshi/' },
+    // { name: '虹ヶ咲 関連イベント', date: '2026-12-26', group: 'niji', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/nijigasaki/' },
+    // { name: 'Liella! 関連イベント', date: '2027-01-10', group: 'liella', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/yuigaoka/' },
+    // { name: '蓮ノ空 関連イベント', date: '2027-01-18', group: 'hasu', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/hasunosora/' },
+    // { name: 'スクールアイドルミュージカル 公演', date: '2027-02-01', group: 'musical', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/musical/' },
+    // { name: 'イキヅライブ！ 関連イベント', date: '2027-02-14', group: 'ikizulive', tag: '雑談・質問', url: 'https://www.lovelive-anime.jp/' }
 ];
 
-function renderEventCountdownBanner() {
-    const bannerEl = document.getElementById('event_countdown_banner');
-    const contentEl = document.getElementById('event_countdown_content');
-    const actionsEl = document.getElementById('event_countdown_actions');
-    if (!bannerEl || !contentEl || !actionsEl || !Array.isArray(UPCOMING_EVENTS) || UPCOMING_EVENTS.length === 0) {
-        if (bannerEl) bannerEl.style.display = 'none';
-        return;
-    }
-
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    const items = UPCOMING_EVENTS
-        .map(ev => {
-            if (!ev || !ev.name || !ev.date) return null;
-            const [y, m, d] = String(ev.date).split('-').map(Number);
-            if (!y || !m || !d) return null;
-            const target = new Date(y, m - 1, d);
-            const diffDays = Math.ceil((target - todayStart) / (1000 * 60 * 60 * 24));
-            return { ...ev, diffDays, m, d };
-        })
-        .filter(x => x && x.diffDays >= 0)
-        .sort((a, b) => a.diffDays - b.diffDays);
-
-    if (items.length === 0) {
-        bannerEl.style.display = 'none';
-        return;
-    }
-
-    const nearest = items[0];
-    const dayLabel = nearest.diffDays === 0 ? '🎉 本日開催！' : `あと ${nearest.diffDays} 日`;
-    const subLines = items.slice(0, 3).map(it =>
-        `${escapeHtml(it.name)}（${it.m}/${it.d}・${it.diffDays === 0 ? '本日' : `あと${it.diffDays}日`}）`
-    ).join(' ／ ');
-
-    contentEl.innerHTML = `
-        <div>🎤 <strong>${escapeHtml(nearest.name)}</strong>：<strong>${dayLabel}</strong></div>
-        <div style="font-size:0.85em;">${subLines}</div>
-    `;
-    actionsEl.innerHTML = `
-        <button type="button" class="birthday-celebrate-btn" data-event-tag="${escapeHtml(nearest.tag || 'ライブ感想')}" data-event-name="${escapeHtml(nearest.name)}">
-            ✍️ 期待・レポ投稿を書く
-        </button>
-    `;
-    bannerEl.style.display = 'flex';
-}
-
-function applyEventPostToForm(eventName, tagName) {
-    setPostFormOpen(true);
-    if (tagName && PRESET_TAGS.includes(tagName) && !state.selectedTags.includes(tagName)) {
-        state.selectedTags.push(tagName);
-        renderPresetTagChips();
-    }
-    const commentEl = document.getElementById('comment_input');
-    const prefix = `【${eventName}】\n`;
-    if (!commentEl.value.includes(eventName)) {
-        commentEl.value = prefix + commentEl.value;
-    }
-    commentEl.focus();
-    saveDraft();
-    document.getElementById('post_form_wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showMessage(`🎤 「${eventName}」の投稿テンプレートをセットしました！`);
-}
+// GitHub Actions 等で自動生成した events.json を読み込むURL
+const EVENTS_JSON_URL = './events.json';
+let dynamicUpcomingEvents = [];
+let selectedEventGroup = 'all';
 
 const CATEGORIES = {
     all: 'すべて',
@@ -496,6 +443,148 @@ function linkifyAndHighlight(plainText, query) {
         }
         return highlightText(seg, query);
     }).join('');
+}
+
+// 🎤 全シリーズ対応 ライブ・イベントカウントダウンバナー
+async function loadExternalEventsJson() {
+    if (!EVENTS_JSON_URL) return;
+    try {
+        const res = await fetch(EVENTS_JSON_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.events) ? data.events : []);
+        dynamicUpcomingEvents = list.filter(ev => ev && ev.name && ev.date);
+        renderEventCountdownBanner();
+    } catch (e) {
+        // events.json が未配置・未更新でも UPCOMING_EVENTS で動作
+    }
+}
+
+function normalizeEventGroup(rawGroup) {
+    if (rawGroup && CATEGORIES[rawGroup] && rawGroup !== 'all') return rawGroup;
+    return 'other';
+}
+
+function getActiveUpcomingEvents() {
+    const merged = [
+        ...(Array.isArray(UPCOMING_EVENTS) ? UPCOMING_EVENTS : []),
+        ...(Array.isArray(dynamicUpcomingEvents) ? dynamicUpcomingEvents : [])
+    ];
+    const seen = new Set();
+    return merged
+        .filter(ev => ev && ev.name && ev.date)
+        .map(ev => ({ ...ev, group: normalizeEventGroup(ev.group) }))
+        .filter(ev => {
+            const key = `${ev.group}::${String(ev.name).trim()}::${String(ev.date).trim()}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+}
+
+function selectEventGroup(groupKey) {
+    selectedEventGroup = groupKey || 'all';
+    renderEventCountdownBanner();
+}
+
+function renderEventCountdownBanner() {
+    const bannerEl = document.getElementById('event_countdown_banner');
+    const contentEl = document.getElementById('event_countdown_content');
+    const actionsEl = document.getElementById('event_countdown_actions');
+    const sourceEvents = getActiveUpcomingEvents();
+    if (!bannerEl || !contentEl || !actionsEl || sourceEvents.length === 0) {
+        if (bannerEl) bannerEl.style.display = 'none';
+        return;
+    }
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const allUpcoming = sourceEvents
+        .map(ev => {
+            const [y, m, d] = String(ev.date).split('-').map(Number);
+            if (!y || !m || !d) return null;
+            const target = new Date(y, m - 1, d);
+            const diffDays = Math.ceil((target - todayStart) / (1000 * 60 * 60 * 24));
+            return { ...ev, diffDays, m, d };
+        })
+        .filter(x => x && x.diffDays >= 0)
+        .sort((a, b) => a.diffDays - b.diffDays);
+
+    if (allUpcoming.length === 0) {
+        bannerEl.style.display = 'none';
+        return;
+    }
+
+    const availableGroups = ['all', ...Object.keys(CATEGORIES).filter(k => k !== 'all' && allUpcoming.some(ev => ev.group === k))];
+    if (!availableGroups.includes(selectedEventGroup)) {
+        selectedEventGroup = 'all';
+    }
+
+    const filterBtnsHtml = availableGroups.map(gk => {
+        const label = gk === 'all' ? '全シリーズ' : (CATEGORIES[gk] || 'その他');
+        const activeClass = selectedEventGroup === gk ? 'active' : '';
+        return `<button type="button" class="event-filter-btn ${activeClass}" data-event-group="${escapeHtml(gk)}">${escapeHtml(label)}</button>`;
+    }).join('');
+
+    const targetList = selectedEventGroup === 'all'
+        ? allUpcoming
+        : allUpcoming.filter(ev => ev.group === selectedEventGroup);
+
+    if (targetList.length === 0) {
+        contentEl.innerHTML = `
+            <div class="event-filter-row">${filterBtnsHtml}</div>
+            <div>🎤 選択中のシリーズに予定されているイベントはありません。</div>
+        `;
+        actionsEl.innerHTML = '';
+        bannerEl.style.display = 'flex';
+        return;
+    }
+
+    const nearest = targetList[0];
+    const dayLabel = nearest.diffDays === 0 ? '🎉 本日開催！' : `あと ${nearest.diffDays} 日`;
+    const groupLabel = CATEGORIES[nearest.group] || 'その他';
+    const subLines = targetList.slice(0, 3).map(it => {
+        const gName = CATEGORIES[it.group] || 'その他';
+        return `[${escapeHtml(gName)}] ${escapeHtml(it.name)}（${it.m}/${it.d}・${it.diffDays === 0 ? '本日' : `あと${it.diffDays}日`}）`;
+    }).join(' ／ ');
+
+    const safeOfficialUrl = sanitizeHttpUrl(nearest.url || 'https://www.lovelive-anime.jp/');
+
+    contentEl.innerHTML = `
+        <div class="event-filter-row">${filterBtnsHtml}</div>
+        <div>🎤 <span class="badge">${escapeHtml(groupLabel)}</span> <strong>${escapeHtml(nearest.name)}</strong>：<strong>${dayLabel}</strong></div>
+        <div style="font-size:0.85em;">${subLines}</div>
+    `;
+    actionsEl.innerHTML = `
+        <button type="button" class="birthday-celebrate-btn" data-event-tag="${escapeHtml(nearest.tag || 'ライブ感想')}" data-event-group-post="${escapeHtml(nearest.group)}" data-event-name="${escapeHtml(nearest.name)}">
+            ✍️ 期待・レポ投稿を書く
+        </button>
+        ${safeOfficialUrl ? `<a href="${escapeHtml(safeOfficialUrl)}" target="_blank" rel="noopener noreferrer" class="share-btn">🌐 公式サイト</a>` : ''}
+    `;
+    bannerEl.style.display = 'flex';
+}
+
+function applyEventPostToForm(eventName, tagName, groupKey = 'other') {
+    setPostFormOpen(true);
+    const catSelect = document.getElementById('category_select');
+    if (catSelect && groupKey && CATEGORIES[groupKey] && groupKey !== 'all') {
+        catSelect.value = groupKey;
+        filterOshiOptions();
+    }
+    if (tagName && PRESET_TAGS.includes(tagName) && !state.selectedTags.includes(tagName)) {
+        state.selectedTags.push(tagName);
+        renderPresetTagChips();
+    }
+    const commentEl = document.getElementById('comment_input');
+    const prefix = `【${eventName}】\n`;
+    if (!commentEl.value.includes(eventName)) {
+        commentEl.value = prefix + commentEl.value;
+    }
+    commentEl.focus();
+    saveDraft();
+    document.getElementById('post_form_wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showMessage(`🎤 「${eventName}」の投稿テンプレートをセットしました！`);
 }
 
 // 🎂 メンバー誕生日バナーの計算＆描画
@@ -2607,6 +2696,7 @@ window.addEventListener('DOMContentLoaded', () => {
     restoreDraftOrProfile();
     renderBirthdayBanner();
     renderEventCountdownBanner();
+    loadExternalEventsJson();
     startCooldownWatcher();
 
     let savedDark = false;
@@ -2697,9 +2787,18 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     document.body.addEventListener('click', (e) => {
+        const eventGroupBtn = e.target.closest('[data-event-group]');
+        if (eventGroupBtn) {
+            selectEventGroup(eventGroupBtn.getAttribute('data-event-group'));
+            return;
+        }
         const eventBtn = e.target.closest('[data-event-name]');
         if (eventBtn) {
-            applyEventPostToForm(eventBtn.getAttribute('data-event-name'), eventBtn.getAttribute('data-event-tag') || '');
+            applyEventPostToForm(
+                eventBtn.getAttribute('data-event-name'),
+                eventBtn.getAttribute('data-event-tag') || '',
+                eventBtn.getAttribute('data-event-group-post') || 'other'
+            );
             return;
         }
         const celebrateBtn = e.target.closest('[data-celebrate-key]');
