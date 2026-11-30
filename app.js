@@ -32,6 +32,12 @@ const MAX_OSHI_BADGES = 2;
 const POST_COOLDOWN_SEC = 10;
 const REPORT_HIDE_THRESHOLD = 3;
 
+const TRENDING_WINDOWS = [
+    { hours: 24, label: '24時間' },
+    { hours: 168, label: '7日間' },
+    { hours: 720, label: '30日間' }
+];
+
 const LOCAL_STORAGE_KEY = 'lovelive_bbs_posts_v2';
 const THEME_STORAGE_KEY = 'lovelive_bbs_theme_oshi_v1';
 const PROFILE_STORAGE_KEY = 'lovelive_bbs_user_profile_v2';
@@ -391,6 +397,7 @@ let hasRecordedInitialSeen = false;
 let state = {
     cat: 'all',
     sortBy: 'newest',
+    trendingHours: 168,
     q: '',
     oshi: 'all',
     tag: 'all',
@@ -443,6 +450,50 @@ function linkifyAndHighlight(plainText, query) {
         }
         return highlightText(seg, query);
     }).join('');
+}
+
+// 🔥 直近急上昇スコア計算＆期間切り替え
+function parsePostDateMs(dateStr) {
+    if (!dateStr) return 0;
+    const clean = String(dateStr).replace(/\s*\(編集済\)\s*$/, '').trim();
+    const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+    if (!m) return 0;
+    return new Date(
+        Number(m[1]),
+        Number(m[2]) - 1,
+        Number(m[3]),
+        Number(m[4]),
+        Number(m[5]),
+        Number(m[6] || 0)
+    ).getTime();
+}
+
+function calcTrendingScore(post, repliesMap, windowHours = 168, nowMs = Date.now()) {
+    const likes = Math.max(0, Number(post.likes) || 0);
+    const replyCount = (repliesMap.get(Number(post.id)) || []).length;
+    const pollVotes = (post.poll && Array.isArray(post.poll.options))
+        ? post.poll.options.reduce((sum, opt) => sum + (Number(opt.votes) || 0), 0)
+        : 0;
+
+    const rawEngagement = (likes * 2) + (replyCount * 3) + pollVotes;
+    if (rawEngagement <= 0) return 0;
+
+    const postedMs = parsePostDateMs(post.date);
+    if (!postedMs) return rawEngagement;
+
+    const ageHours = Math.max(0, (nowMs - postedMs) / (1000 * 60 * 60));
+    if (ageHours > windowHours) return 0;
+
+    const recencyFactor = 1 + Math.max(0, (windowHours - ageHours) / windowHours) * 0.5;
+    return rawEngagement * recencyFactor;
+}
+
+function selectTrendingWindow(hours) {
+    const numHours = Number(hours);
+    if (!TRENDING_WINDOWS.some(w => w.hours === numHours)) return;
+    state.trendingHours = numHours;
+    if (state.sortBy === 'trending') state.page = 1;
+    render();
 }
 
 // 🎤 全シリーズ対応 ライブ・イベントカウントダウンバナー
@@ -2424,6 +2475,67 @@ function render() {
         pinnedSection.style.display = 'none';
     }
 
+    // 🔥 直近で急上昇中の投稿 TOP3（24時間 / 7日間 / 30日間 切り替え対応）
+    const nowMs = Date.now();
+    const activeTrendingWindow = TRENDING_WINDOWS.find(w => w.hours === state.trendingHours) || TRENDING_WINDOWS[1];
+
+    const trendingCandidates = posts
+        .filter(p => (!state.hideSpoiler || !p.is_spoiler) && (Number(p.reports) || 0) < REPORT_HIDE_THRESHOLD)
+        .map(p => ({
+            post: p,
+            score: calcTrendingScore(p, repliesMap, activeTrendingWindow.hours, nowMs),
+            replyCount: (repliesMap.get(Number(p.id)) || []).length
+        }))
+        .filter(item => item.score > 0)
+        .sort((a, b) => (b.score - a.score) || (Number(b.post.id) - Number(a.post.id)))
+        .slice(0, 3);
+
+    const trendingSection = document.getElementById('trending_section');
+    const trendingList = document.getElementById('trending_list');
+    const trendingTabs = document.getElementById('trending_window_tabs');
+    if (trendingSection && trendingList) {
+        if (trendingTabs) {
+            trendingTabs.innerHTML = TRENDING_WINDOWS.map(w => `
+                <button type="button" class="sort-tab ${w.hours === activeTrendingWindow.hours ? 'active' : ''}" data-trending-hours="${w.hours}">
+                    直近${escapeHtml(w.label)}
+                </button>
+            `).join('');
+        }
+
+        if (trendingCandidates.length > 0) {
+            trendingList.innerHTML = trendingCandidates.map((item, idx) => {
+                const row = item.post;
+                const catName = CATEGORIES[row.category] || 'その他';
+                const oshiBadges = buildOshiBadgesHtml(row);
+                const likedClass = isPostLiked(row) ? 'liked' : '';
+                return `
+                    <div class="pickup-card" style="border-color:#ffbb96;">
+                        <div class="post-header">
+                            <span class="rank-badge" style="background:#fa541c;color:#fff;">🔥 急上昇 #${idx + 1}</span>
+                            <strong>No.${row.id}</strong>
+                            <span class="badge">${escapeHtml(catName)}</span>
+                            <strong>${highlightText(row.name, state.q)}</strong>
+                            ${oshiBadges}
+                            <span style="font-size:0.82em;color:var(--text-sub);">💬返信${item.replyCount}</span>
+                            <span class="jump-link" data-jump-id="${row.id}">元の投稿へ移動 ↓</span>
+                        </div>
+                        ${buildPostBodyHtml(row)}
+                        <div class="post-footer">
+                            <div class="post-footer-right">
+                                ${buildShareActionsHtml(row)}
+                                ${buildAdminCardActionsHtml(row)}
+                                <button type="button" class="like-btn ${likedClass}" data-like-id="${row.id}">🙏 尊い！ <span>${Number(row.likes) || 0}</span></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            trendingList.innerHTML = `<div style="font-size:0.88em;color:var(--text-sub);padding:6px 2px;">直近${escapeHtml(activeTrendingWindow.label)}でリアクションが付いた投稿はまだありません。上のボタンから期間を切り替えられます。</div>`;
+        }
+        trendingSection.style.display = posts.length > 0 ? 'block' : 'none';
+    }
+
     const topCandidates = posts
         .filter(p => (Number(p.likes) || 0) > 0 && (!state.hideSpoiler || !p.is_spoiler) && (Number(p.reports) || 0) < REPORT_HIDE_THRESHOLD)
         .sort((a, b) => (Number(b.likes) - Number(a.likes)) || (Number(b.id) - Number(a.id)))
@@ -2495,6 +2607,11 @@ function render() {
         if (state.hideSpoiler && p.is_spoiler) { hiddenSpoilerCount++; return false; }
         return true;
     }).sort((a, b) => {
+        if (state.sortBy === 'trending') {
+            const scoreA = calcTrendingScore(a, repliesMap, activeTrendingWindow.hours, nowMs);
+            const scoreB = calcTrendingScore(b, repliesMap, activeTrendingWindow.hours, nowMs);
+            return (scoreB - scoreA) || (Number(b.id) - Number(a.id));
+        }
         if (state.sortBy === 'likes') {
             return (Number(b.likes || 0) - Number(a.likes || 0)) || (Number(b.id) - Number(a.id));
         }
@@ -2535,6 +2652,7 @@ function render() {
         : '全 0 件';
 
     const statusParts = [];
+    if (state.sortBy === 'trending') statusParts.push(`【🔥急上昇順（直近${escapeHtml(activeTrendingWindow.label)}）】`);
     if (state.sortBy === 'bookmarks') statusParts.push('【🔖ブックマーク】');
     if (state.onlyImage) statusParts.push('【📷画像付きのみ】');
     if (state.tag !== 'all') statusParts.push(`【#${escapeHtml(state.tag)}】`);
@@ -2787,6 +2905,11 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     document.body.addEventListener('click', (e) => {
+        const trendingHoursBtn = e.target.closest('[data-trending-hours]');
+        if (trendingHoursBtn) {
+            selectTrendingWindow(trendingHoursBtn.getAttribute('data-trending-hours'));
+            return;
+        }
         const eventGroupBtn = e.target.closest('[data-event-group]');
         if (eventGroupBtn) {
             selectEventGroup(eventGroupBtn.getAttribute('data-event-group'));
