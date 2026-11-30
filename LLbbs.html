@@ -14,6 +14,7 @@
     <style>
         :root {
             --theme-color: #e4007f;
+            --theme-accent: #e4007f;
             --theme-text: #ffffff;
             --theme-bg: #fff5f8;
             --theme-border: #f3c6d8;
@@ -47,12 +48,12 @@
         }
         header {
             text-align: center;
-            border-bottom: 3px solid var(--theme-color);
+            border-bottom: 3px solid var(--theme-accent);
             padding-bottom: 12px;
             margin-bottom: 16px;
             transition: border-color 0.25s ease;
         }
-        h1 { color: var(--theme-color); font-size: 1.8em; margin-bottom: 5px; transition: color 0.25s ease; }
+        h1 { color: var(--theme-accent); font-size: 1.8em; margin-bottom: 5px; transition: color 0.25s ease; }
         .subtitle { font-size: 0.9em; color: var(--text-sub); margin-top: 0; }
 
         .header-status-row {
@@ -89,7 +90,7 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .admin-mode-btn:hover { border-color: var(--theme-color); }
+        .admin-mode-btn:hover { border-color: var(--theme-accent); }
         .admin-mode-btn.admin-active { background: #1890ff; color: #ffffff; border-color: #1890ff; }
 
         .admin-login-bar {
@@ -156,7 +157,7 @@
             font-size: 0.85em;
             flex-wrap: wrap;
         }
-        .theme-bar label { font-weight: bold; color: var(--theme-color); margin: 0; }
+        .theme-bar label { font-weight: bold; color: var(--theme-accent); margin: 0; }
         .theme-bar select { width: auto; padding: 4px 10px; font-size: 0.95em; border-radius: 12px; border: 1px solid var(--theme-border); }
 
         .dark-toggle-btn {
@@ -180,8 +181,8 @@
         .accordion-btn {
             width: 100%;
             background: var(--card-bg);
-            color: var(--theme-color);
-            border: 2px solid var(--theme-color);
+            color: var(--theme-accent);
+            border: 2px solid var(--theme-accent);
             padding: 10px 14px;
             border-radius: 8px;
             font-size: 0.93em;
@@ -208,7 +209,7 @@
             font-size: 0.88em;
             line-height: 1.65;
         }
-        .guide-box h4 { margin: 0 0 8px 0; color: var(--theme-color); font-size: 1.02em; }
+        .guide-box h4 { margin: 0 0 8px 0; color: var(--theme-accent); font-size: 1.02em; }
         .guide-box ul { margin: 0; padding-left: 20px; }
         .guide-box li { margin-bottom: 5px; }
 
@@ -246,7 +247,7 @@
             padding: 10px 12px;
             font-size: 0.85em;
         }
-        .stats-panel h4 { margin: 0 0 8px 0; color: var(--theme-color); font-size: 0.96em; }
+        .stats-panel h4 { margin: 0 0 8px 0; color: var(--theme-accent); font-size: 0.96em; }
         .stats-bar-row { margin-bottom: 7px; }
         .stats-bar-label { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 2px; }
         .stats-bar-track { background: var(--input-border); height: 7px; border-radius: 4px; overflow: hidden; }
@@ -340,7 +341,7 @@
         .tag-select-chip.selected {
             background: var(--theme-color);
             color: var(--theme-text);
-            border-color: var(--theme-color);
+            border-color: var(--theme-accent);
             font-weight: bold;
         }
 
@@ -357,7 +358,7 @@
             padding: 2px 8px;
             border-radius: 12px;
             background: var(--sub-panel-bg);
-            color: var(--theme-color);
+            color: var(--theme-accent);
             border: 1px solid var(--theme-border);
             cursor: pointer;
         }
@@ -366,7 +367,7 @@
         .btn {
             background-color: var(--theme-color);
             color: var(--theme-text);
-            border: none;
+            border: 1px solid rgba(0, 0, 0, 0.14);
             padding: 10px 20px;
             border-radius: 4px;
             cursor: pointer;
@@ -376,7 +377,7 @@
         }
         .btn:hover:not(:disabled) { opacity: 0.88; }
         .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-        .btn-sub { background-color: #666; color: #fff; }
+        .btn-sub { background-color: #666; color: #fff; border: none; }
         .btn-sub:hover:not(:disabled) { background-color: #444; }
         .btn-cancel { background-color: #999; color: #fff; text-decoration: none; display: inline-block; padding: 10px 15px; border-radius: 4px; font-size: 0.9em; border: none; cursor: pointer; }
         .btn-small { background: var(--sub-panel-bg); border: 1px solid var(--input-border); color: var(--text-main); padding: 4px 10px; border-radius: 4px; font-size: 0.82em; cursor: pointer; margin-bottom: 5px; }
@@ -399,8 +400,8 @@
         .tab {
             padding: 7px 12px;
             background: var(--card-bg);
-            border: 1px solid var(--theme-color);
-            color: var(--theme-color);
+            border: 1px solid var(--theme-accent);
+            color: var(--theme-accent);
             border-radius: 20px;
             font-size: 0.85em;
             font-weight: bold;
@@ -408,7 +409,7 @@
             transition: 0.2s;
         }
         .tab:hover { background: var(--theme-badge-bg); }
-        .tab.active { background: var(--theme-color); color: var(--theme-text); }
+        .tab.active { background: var(--theme-color); color: var(--theme-text); border-color: var(--theme-accent); }
 
         .search-box {
             display: flex;
@@ -448,7 +449,7 @@
             gap: 6px;
         }
         .spoiler-toggle-btn.active { background: #2b3a4a; color: #fff; border-color: #2b3a4a; }
-        .image-toggle-btn.active { background: var(--theme-color); color: var(--theme-text); border-color: var(--theme-color); }
+        .image-toggle-btn.active { background: var(--theme-color); color: var(--theme-text); border-color: var(--theme-accent); }
         .spoiler-hidden-note { font-size: 0.82em; color: var(--text-sub); }
 
         .pickup-box {
@@ -499,7 +500,7 @@
             padding: 15px;
             border-radius: 8px;
             margin-bottom: 14px;
-            border-left: 6px solid var(--theme-color);
+            border-left: 6px solid var(--theme-accent);
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
             scroll-margin-top: 20px;
         }
@@ -538,7 +539,7 @@
             position: relative;
         }
         .reply-badge:hover { background: #d0e8fa; }
-        .reply-link { color: var(--theme-color); cursor: pointer; font-size: 0.85em; text-decoration: underline; margin-left: auto; }
+        .reply-link { color: var(--theme-accent); cursor: pointer; font-size: 0.85em; text-decoration: underline; margin-left: auto; }
         .jump-link { color: #0077cc; cursor: pointer; font-size: 0.82em; text-decoration: underline; margin-left: auto; }
 
         .post-comment { line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
@@ -639,12 +640,12 @@
             gap: 3px;
             transition: 0.15s;
         }
-        .share-btn:hover { border-color: var(--theme-color); color: var(--theme-color); }
+        .share-btn:hover { border-color: var(--theme-accent); color: var(--theme-accent); }
 
         .like-btn {
             background: var(--theme-bg);
-            border: 1px solid var(--theme-color);
-            color: var(--theme-color);
+            border: 1px solid var(--theme-accent);
+            color: var(--theme-accent);
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 0.85em;
@@ -655,7 +656,7 @@
             align-items: center;
             gap: 4px;
         }
-        .like-btn:hover, .like-btn.liked { background: var(--theme-color); color: var(--theme-text); }
+        .like-btn:hover, .like-btn.liked { background: var(--theme-color); color: var(--theme-text); border-color: var(--theme-accent); }
 
         .report-btn {
             background: transparent;
@@ -672,7 +673,7 @@
         .replies-toggle-btn {
             background: var(--sub-panel-bg);
             border: 1px solid var(--theme-border);
-            color: var(--theme-color);
+            color: var(--theme-accent);
             padding: 4px 10px;
             border-radius: 14px;
             font-size: 0.82em;
@@ -683,7 +684,7 @@
             margin-top: 10px;
             padding: 10px 12px;
             background: var(--sub-panel-bg);
-            border-left: 3px solid var(--theme-color);
+            border-left: 3px solid var(--theme-accent);
             border-radius: 0 6px 6px 0;
             display: none;
         }
@@ -700,7 +701,7 @@
             max-width: 340px;
             background: var(--card-bg);
             color: var(--text-main);
-            border: 2px solid var(--theme-color);
+            border: 2px solid var(--theme-accent);
             border-radius: 8px;
             padding: 10px 12px;
             box-shadow: 0 6px 18px rgba(0,0,0,0.22);
@@ -710,12 +711,12 @@
         }
 
         .list-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.9em; color: var(--text-sub); flex-wrap: wrap; gap: 8px; }
-        .search-status { color: var(--theme-color); font-weight: bold; }
+        .search-status { color: var(--theme-accent); font-weight: bold; }
 
         .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 22px 0; flex-wrap: wrap; }
-        .page-link { padding: 7px 13px; background: var(--card-bg); border: 1px solid var(--theme-color); color: var(--theme-color); text-decoration: none; border-radius: 6px; font-size: 0.9em; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .page-link { padding: 7px 13px; background: var(--card-bg); border: 1px solid var(--theme-accent); color: var(--theme-accent); text-decoration: none; border-radius: 6px; font-size: 0.9em; font-weight: bold; cursor: pointer; transition: 0.2s; }
         .page-link:hover { background: var(--theme-badge-bg); }
-        .page-link.active { background: var(--theme-color); color: var(--theme-text); }
+        .page-link.active { background: var(--theme-color); color: var(--theme-text); border-color: var(--theme-accent); }
         .page-link.disabled { border-color: #ccc; color: #aaa; background: var(--sub-panel-bg); pointer-events: none; }
 
         .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
@@ -806,7 +807,7 @@
     </div>
 
     <div id="stats_section" class="stats-box" style="display: none;">
-        <h3 style="margin: 0; font-size: 1.05em; color: var(--theme-color);">📊 掲示板投稿集計ダッシュボード</h3>
+        <h3 style="margin: 0; font-size: 1.05em; color: var(--theme-accent);">📊 掲示板投稿集計ダッシュボード</h3>
         <div id="stats_grid" class="stats-grid"></div>
     </div>
 
@@ -1414,8 +1415,12 @@
             state.showStats = !state.showStats;
             const sec = document.getElementById('stats_section');
             const btn = document.getElementById('toggle_stats_btn');
+            const icon = document.getElementById('toggle_stats_icon');
             sec.style.display = state.showStats ? 'block' : 'none';
-            btn.textContent = state.showStats ? '📊 投稿集計を隠す' : '📊 投稿集計を表示';
+            if (btn && btn.firstElementChild) {
+                btn.firstElementChild.textContent = state.showStats ? '📊 投稿集計を隠す' : '📊 投稿集計を表示';
+            }
+            if (icon) icon.textContent = state.showStats ? '▲' : '▼';
             if (state.showStats) renderStats();
         }
 
@@ -1747,12 +1752,19 @@
             return [];
         }
 
+        function getBadgeStyleAttr(bgHex) {
+            const textColor = getContrastTextColor(bgHex);
+            const lum = getRelativeLuminance(bgHex);
+            const borderRule = lum > 0.78 ? 'border:1px solid rgba(0,0,0,0.22);' : '';
+            return `background-color:${bgHex};color:${textColor};${borderRule}`;
+        }
+
         function buildOshiBadgesHtml(post) {
             const keys = getPostOshiKeys(post);
             if (keys.length === 0) return '';
             const badges = keys.map(k => {
                 const info = MEMBERS[k];
-                return `<span class="oshi-badge" style="background-color:${info.bg};color:${info.color};">♥ ${escapeHtml(getOshiBadgeText(info))}</span>`;
+                return `<span class="oshi-badge" style="${getBadgeStyleAttr(info.bg)}">♥ ${escapeHtml(getOshiBadgeText(info))}</span>`;
             }).join('');
             const wTag = keys.length >= 2 ? '<span class="w-oshi-tag">W推し</span>' : '';
             return `<span class="oshi-badges-group">${badges}${wTag}</span>`;
@@ -1766,8 +1778,16 @@
 
         function buildPostBorderStyle(post) {
             const keys = getPostOshiKeys(post);
-            if (keys.length >= 2) return `border-image: linear-gradient(180deg, ${MEMBERS[keys[0]].bg} 50%, ${MEMBERS[keys[1]].bg} 50%) 1;`;
-            if (keys.length === 1) return `border-left-color:${MEMBERS[keys[0]].bg};`;
+            const isDark = document.body.classList.contains('dark-mode');
+            if (keys.length >= 2) {
+                const c1 = getReadableAccentColor(MEMBERS[keys[0]].bg, isDark);
+                const c2 = getReadableAccentColor(MEMBERS[keys[1]].bg, isDark);
+                return `border-image: linear-gradient(180deg, ${c1} 50%, ${c2} 50%) 1;`;
+            }
+            if (keys.length === 1) {
+                const c1 = getReadableAccentColor(MEMBERS[keys[0]].bg, isDark);
+                return `border-left-color:${c1};`;
+            }
             return '';
         }
 
@@ -1806,7 +1826,7 @@
                 const info = MEMBERS[key];
                 if (!info) return '';
                 return `
-                    <span class="oshi-chip-item" style="background-color:${info.bg};color:${info.color};">
+                    <span class="oshi-chip-item" style="${getBadgeStyleAttr(info.bg)}">
                         <span>♥ ${escapeHtml(getOshiBadgeText(info))}</span>
                         <button type="button" class="oshi-chip-remove" data-remove-oshi="${escapeHtml(key)}" title="このバッジを外す">×</button>
                     </span>
@@ -1938,6 +1958,9 @@
             const next = !document.body.classList.contains('dark-mode');
             try { localStorage.setItem(DARK_MODE_STORAGE_KEY, next ? '1' : '0'); } catch (e) {}
             applyDarkMode(next);
+            const currentTheme = document.getElementById('theme_oshi_select')?.value || 'default';
+            applyOshiTheme(currentTheme);
+            render();
         }
 
         function getRemainingCooldownSec() {
@@ -2129,6 +2152,33 @@
             return `rgb(${Math.round(r * factor)}, ${Math.round(g * factor)}, ${Math.round(b * factor)})`;
         }
 
+        function getRelativeLuminance(hex) {
+            const { r, g, b } = hexToRgb(hex);
+            const toLinear = (c) => {
+                const s = c / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+        }
+
+        function getReadableAccentColor(hex, isDark) {
+            const lum = getRelativeLuminance(hex);
+            if (isDark) {
+                if (lum < 0.12) return mixWithWhite(hex, 0.58);
+                if (lum < 0.25) return mixWithWhite(hex, 0.35);
+                return hex;
+            } else {
+                if (lum > 0.72) return darkenHex(hex, 0.44);
+                if (lum > 0.50) return darkenHex(hex, 0.56);
+                if (lum > 0.34) return darkenHex(hex, 0.72);
+                return hex;
+            }
+        }
+
+        function getContrastTextColor(hex) {
+            return getRelativeLuminance(hex) > 0.36 ? '#222222' : '#ffffff';
+        }
+
         function updatePWATheme(themeColor, bgColor, iconLabel) {
             const meta = document.getElementById('meta_theme_color');
             if (meta) meta.setAttribute('content', themeColor);
@@ -2154,7 +2204,7 @@
             ctx.textBaseline = 'middle';
             ctx.fillText('🎀', 256, 238);
 
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = getContrastTextColor(themeColor);
             ctx.font = 'bold 44px sans-serif';
             ctx.fillText(iconLabel, 256, 435);
 
@@ -2178,25 +2228,29 @@
 
         function applyOshiTheme(themeKey) {
             const root = document.documentElement;
+            const isDark = document.body.classList.contains('dark-mode');
             const targetTheme = GROUP_THEMES[themeKey] || (themeKey && themeKey !== 'none' ? MEMBERS[themeKey] : null);
             if (!themeKey || themeKey === 'default' || !targetTheme) {
                 root.style.setProperty('--theme-color', '#e4007f');
+                root.style.setProperty('--theme-accent', isDark ? '#ff66b8' : '#e4007f');
                 root.style.setProperty('--theme-text', '#ffffff');
-                root.style.setProperty('--theme-bg', '#fff5f8');
-                root.style.setProperty('--theme-border', '#f3c6d8');
-                root.style.setProperty('--theme-badge-bg', '#ffe0ef');
-                root.style.setProperty('--theme-badge-text', '#c2006b');
+                root.style.setProperty('--theme-bg', isDark ? '#16151d' : '#fff5f8');
+                root.style.setProperty('--theme-border', isDark ? '#4c3b4d' : '#f3c6d8');
+                root.style.setProperty('--theme-badge-bg', isDark ? '#3a2234' : '#ffe0ef');
+                root.style.setProperty('--theme-badge-text', isDark ? '#ff99cf' : '#c2006b');
                 updatePWATheme('#e4007f', '#fff5f8', 'ライバー集会場');
                 return;
             }
             const mainColor = targetTheme.bg;
-            const textColor = targetTheme.color;
-            const bgColor = mixWithWhite(mainColor, 0.94);
-            const borderColor = mixWithWhite(mainColor, 0.72);
-            const badgeBg = mixWithWhite(mainColor, 0.86);
-            const badgeText = textColor === '#333333' ? darkenHex(mainColor, 0.58) : darkenHex(mainColor, 0.85);
+            const textColor = getContrastTextColor(mainColor);
+            const accentColor = getReadableAccentColor(mainColor, isDark);
+            const bgColor = isDark ? '#16151d' : mixWithWhite(mainColor, 0.94);
+            const borderColor = isDark ? mixWithWhite(mainColor, 0.25) : mixWithWhite(mainColor, 0.68);
+            const badgeBg = isDark ? darkenHex(mainColor, 0.32) : mixWithWhite(mainColor, 0.86);
+            const badgeText = isDark ? mixWithWhite(mainColor, 0.78) : getReadableAccentColor(mainColor, false);
 
             root.style.setProperty('--theme-color', mainColor);
+            root.style.setProperty('--theme-accent', accentColor);
             root.style.setProperty('--theme-text', textColor);
             root.style.setProperty('--theme-bg', bgColor);
             root.style.setProperty('--theme-border', borderColor);
@@ -2204,7 +2258,7 @@
             root.style.setProperty('--theme-badge-text', badgeText);
 
             const shortName = targetTheme.shortName || (targetTheme.isGroup ? targetTheme.name : ((targetTheme.name.split(' ')[1] || targetTheme.name) + '推し'));
-            updatePWATheme(mainColor, bgColor, shortName);
+            updatePWATheme(mainColor, mixWithWhite(mainColor, 0.94), shortName);
         }
 
         function changeThemeOshi(themeKey) {
@@ -2628,7 +2682,7 @@
             } else {
                 const snippet = String(targetPost.comment || '').slice(0, 120) + ((targetPost.comment || '').length > 120 ? '…' : '');
                 tooltip.innerHTML = `
-                    <div style="font-weight:bold;color:var(--theme-color);margin-bottom:4px;">↩ No.${targetPost.id} ${escapeHtml(targetPost.name)}</div>
+                    <div style="font-weight:bold;color:var(--theme-accent);margin-bottom:4px;">↩ No.${targetPost.id} ${escapeHtml(targetPost.name)}</div>
                     <div style="white-space:pre-wrap;line-height:1.4;">${escapeHtml(snippet)}</div>
                 `;
             }
