@@ -1077,13 +1077,13 @@
         let latestGachaTopic = null;
 
         const GROUP_THEMES = {
-            group_muse: { name: "μ's（ピンク）", shortName: "μ's", bg: '#e4007f', color: '#ffffff' },
-            group_aqours: { name: 'Aqours（スカイブルー）', shortName: 'Aqours', bg: '#00a0e9', color: '#ffffff' },
-            group_niji: { name: '虹ヶ咲（サンシャインゴールド）', shortName: '虹ヶ咲', bg: '#f8b62d', color: '#333333' },
-            group_liella: { name: 'Liella!（スターライトパープル）', shortName: 'Liella!', bg: '#a857a8', color: '#ffffff' },
-            group_hasu: { name: '蓮ノ空（蓮華ローズ）', shortName: '蓮ノ空', bg: '#e85298', color: '#ffffff' },
-            group_musical: { name: 'スクールアイドルミュージカル（ルビーレッド）', shortName: 'ミュージカル', bg: '#d81f35', color: '#ffffff' },
-            group_ikizulive: { name: 'イキヅライブ！（ブルーバード）', shortName: 'イキヅライブ', bg: '#1e90ff', color: '#ffffff' }
+            group_muse: { name: "μ's", shortName: "μ's", bg: '#e4007f', color: '#ffffff' },
+            group_aqours: { name: 'Aqours', shortName: 'Aqours', bg: '#00a0e9', color: '#ffffff' },
+            group_niji: { name: '虹ヶ咲', shortName: '虹ヶ咲', bg: '#f8b62d', color: '#333333' },
+            group_liella: { name: 'Liella!', shortName: 'Liella!', bg: '#a857a8', color: '#ffffff' },
+            group_hasu: { name: '蓮ノ空', shortName: '蓮ノ空', bg: '#e85298', color: '#ffffff' },
+            group_musical: { name: 'スクールアイドルミュージカル', shortName: 'ミュージカル', bg: '#d81f35', color: '#ffffff' },
+            group_ikizulive: { name: 'イキヅライブ！', shortName: 'イキヅライブ', bg: '#1e90ff', color: '#ffffff' }
         };
 
         const GROUP_MEMBER_ORDER = [
@@ -1095,8 +1095,7 @@
             { label: 'スクールアイドルミュージカル', keys: ['rurika', 'yuzuha', 'yukino', 'hikaru', 'maya', 'anzu', 'misuzu', 'toa', 'rena', 'sayaka_m'] },
             { label: 'イキヅライブ！', keys: ['polka', 'mai', 'akira', 'hanabi', 'miracle', 'noriko', 'yukuri', 'aurora', 'midori', 'shion'] }
         ];
-
-        const MEMBERS = {
+const MEMBERS = {
             none: { name: '指定なし（箱推し・全体）', bg: '#eeeeee', color: '#333333', group: 'all', badgeLabel: '指定なし' },
             box_muse: { name: "μ's 箱推し", bg: '#e4007f', color: '#ffffff', group: 'muse', isGroup: true, badgeLabel: "μ's箱推し" },
             box_aqours: { name: 'Aqours 箱推し', bg: '#00a0e9', color: '#ffffff', group: 'aqours', isGroup: true, badgeLabel: 'Aqours箱推し' },
@@ -1105,15 +1104,17 @@
             box_hasu: { name: '蓮ノ空 箱推し', bg: '#e85298', color: '#ffffff', group: 'hasu', isGroup: true, badgeLabel: '蓮ノ空箱推し' },
             box_musical: { name: 'ミュージカル 箱推し', bg: '#d81f35', color: '#ffffff', group: 'musical', isGroup: true, badgeLabel: 'ミュージカル箱推し' },
             box_ikizulive: { name: 'イキヅライブ！ 箱推し', bg: '#1e90ff', color: '#ffffff', group: 'ikizulive', isGroup: true, badgeLabel: 'イキヅライブ箱推し' },
+
             honoka: { name: '高坂 穂乃果', bg: '#ffa500', color: '#ffffff', group: 'muse' },
             eli: { name: '絢瀬 絵里', bg: '#36b5ff', color: '#ffffff', group: 'muse' },
-            kotori: { name: '南 ことり', bg: '#9e9e9e', color: '#ffffff', group: 'muse' },
+            kotori: { name: '南 ことり', bg: '#d3d3d3', color: '#333333', group: 'muse' },
             umi: { name: '園田 海未', bg: '#1e50a2', color: '#ffffff', group: 'muse' },
             rin: { name: '星空 凛', bg: '#f1c40f', color: '#333333', group: 'muse' },
             maki: { name: '西木野 真姫', bg: '#e60033', color: '#ffffff', group: 'muse' },
             nozomi: { name: '東條 希', bg: '#8e44ad', color: '#ffffff', group: 'muse' },
             hanayo: { name: '小泉 花陽', bg: '#2ecc71', color: '#ffffff', group: 'muse' },
             nico: { name: '矢澤 にこ', bg: '#ff69b4', color: '#ffffff', group: 'muse' },
+
             chika: { name: '高海 千歌', bg: '#ff791b', color: '#ffffff', group: 'aqours' },
             riko: { name: '桜内 梨子', bg: '#ff9eac', color: '#333333', group: 'aqours' },
             kanan: { name: '松浦 果南', bg: '#13e8ae', color: '#333333', group: 'aqours' },
@@ -1123,6 +1124,7 @@
             hanamaru: { name: '国木田 花丸', bg: '#ffd010', color: '#333333', group: 'aqours' },
             mari: { name: '小原 鞠莉', bg: '#c252c6', color: '#ffffff', group: 'aqours' },
             ruby: { name: '黒澤 ルビィ', bg: '#ff6fbe', color: '#ffffff', group: 'aqours' },
+
             ayumu: { name: '上原 歩夢', bg: '#ed7d95', color: '#ffffff', group: 'niji' },
             kasumi: { name: '中須 かすみ', bg: '#e7d600', color: '#333333', group: 'niji' },
             shizuku: { name: '桜坂 しずく', bg: '#01b7ed', color: '#ffffff', group: 'niji' },
@@ -1133,9 +1135,10 @@
             emma: { name: 'エマ・ヴェルデ', bg: '#84c36e', color: '#333333', group: 'niji' },
             rina: { name: '天王寺 璃奈', bg: '#9ca5b9', color: '#ffffff', group: 'niji' },
             shioriko: { name: '三船 栞子', bg: '#37b484', color: '#ffffff', group: 'niji' },
-            mia: { name: 'ミア・テイラー', bg: '#a99e98', color: '#ffffff', group: 'niji' },
+            mia: { name: 'ミア・テイラー', bg: '#d6d5ca', color: '#333333', group: 'niji' },
             lanzhu: { name: '鐘 嵐珠', bg: '#f8c8c4', color: '#333333', group: 'niji' },
             yu: { name: '高咲 侑', bg: '#1d1d1d', color: '#ffffff', group: 'niji' },
+
             kanon: { name: '澁谷 かのん', bg: '#ff7f27', color: '#ffffff', group: 'liella' },
             keke: { name: '唐 可可', bg: '#a0fff9', color: '#333333', group: 'liella' },
             chisato: { name: '嵐 千砂都', bg: '#ff6e90', color: '#ffffff', group: 'liella' },
@@ -1147,6 +1150,7 @@
             natsumi: { name: '鬼塚 夏美', bg: '#ff51c4', color: '#ffffff', group: 'liella' },
             wien: { name: 'ウィーン・マルガレーテ', bg: '#e49dfd', color: '#333333', group: 'liella' },
             tomari: { name: '鬼塚 冬毬', bg: '#76dddf', color: '#333333', group: 'liella' },
+
             kaho: { name: '日野下 花帆', bg: '#f8b500', color: '#ffffff', group: 'hasu' },
             sayaka: { name: '村野 さやか', bg: '#5383c3', color: '#ffffff', group: 'hasu' },
             kozue: { name: '乙宗 梢', bg: '#68be8d', color: '#ffffff', group: 'hasu' },
@@ -1158,9 +1162,10 @@
             hime: { name: '安養寺 姫芽', bg: '#9d8de2', color: '#ffffff', group: 'hasu' },
             ceras: { name: 'セラス 柳田 リリエンフェルト', bg: '#f56455', color: '#ffffff', group: 'hasu' },
             izumi: { name: '桂城 泉', bg: '#1ebecd', color: '#ffffff', group: 'hasu' },
-            maika: { name: 'マイカ', bg: '#ff9900', color: '#ffffff', group: 'hasu' },
-            aoi: { name: '葵', bg: '#eefbc3', color: '#333333', group: 'hasu' },
-            mion: { name: 'みおん', bg: '#6461bf', color: '#ffffff', group: 'hasu' },
+            maika: { name: '錦上 マイカ', bg: '#ff9900', color: '#ffffff', group: 'hasu' },
+            aoi: { name: '令沢 葵', bg: '#eefbc3', color: '#333333', group: 'hasu' },
+            mion: { name: '紫輪 みおん', bg: '#6461bf', color: '#ffffff', group: 'hasu' },
+
             rurika: { name: '椿 ルリカ', bg: '#73b8e2', color: '#333333', group: 'musical' },
             yuzuha: { name: '皇 ユズハ', bg: '#efefef', color: '#333333', group: 'musical' },
             yukino: { name: '北条 ユキノ', bg: '#f58220', color: '#ffffff', group: 'musical' },
@@ -1171,6 +1176,7 @@
             toa: { name: '来栖 トア', bg: '#ff8c90', color: '#333333', group: 'musical' },
             rena: { name: '鈴賀 レナ', bg: '#abc900', color: '#333333', group: 'musical' },
             sayaka_m: { name: '晴風 サヤカ', bg: '#ffee50', color: '#333333', group: 'musical' },
+
             polka: { name: '高橋 ポルカ', bg: '#ffff66', color: '#333333', group: 'ikizulive' },
             mai: { name: '麻布 麻衣', bg: '#4d93d9', color: '#ffffff', group: 'ikizulive' },
             akira: { name: '五桐 玲', bg: '#b5e6a2', color: '#333333', group: 'ikizulive' },
@@ -1181,6 +1187,7 @@
             aurora: { name: '此花 輝夜', bg: '#ff5b9d', color: '#ffffff', group: 'ikizulive' },
             midori: { name: '山田 真緑', bg: '#3fbf7f', color: '#ffffff', group: 'ikizulive' },
             shion: { name: '佐々木 翔音', bg: '#f2f2f2', color: '#333333', group: 'ikizulive' }
+        };
         };
 
         const NG_WORDS = [
