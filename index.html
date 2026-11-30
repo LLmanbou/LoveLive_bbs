@@ -1004,16 +1004,15 @@
     </div>
 
     <div id="reply_preview_tooltip" class="reply-preview-tooltip"></div>
-
     <script type="module">
-        import { initializeApp } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js)";
-        import { getDatabase, ref, onValue, set, update, runTransaction } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js)";
-        import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js)";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set, update, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+        import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyAZPVdKRc7GhNt7BXa3EKFZa2QE2PCqCv8",
             authDomain: "lovelivebbs-90ccf.firebaseapp.com",
-            databaseURL: "[https://lovelivebbs-90ccf-default-rtdb.firebaseio.com](https://lovelivebbs-90ccf-default-rtdb.firebaseio.com)",
+            databaseURL: "https://lovelivebbs-90ccf-default-rtdb.firebaseio.com",
             projectId: "lovelivebbs-90ccf",
             storageBucket: "lovelivebbs-90ccf.firebasestorage.app",
             messagingSenderId: "519653772130",
@@ -1022,100 +1021,102 @@
         };
 
         const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LdNlzQuAAAAALpxMezdmxuQBIrMx0E5ZJEHqJZm";
-        const ADMIN_MASTER_PASSWORD_PLAIN = "K_5298";
-        const ADMIN_SESSION_KEY = 'lovelive_bbs_admin_mode_v1';
-        let adminMasterPasswordHash = "";
+        const ADMIN_MASTER_PASSWORD_PLAIN = 'K_5298';
+        let adminMasterPasswordHash = null;
         let isAdminMode = false;
 
-        const LOCAL_STORAGE_KEY = 'lovelive_bbs_posts_v1';
-        const THEME_STORAGE_KEY = 'lovelive_bbs_theme_oshi_v1';
-        const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_mode_v1';
-        const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
-        const PROFILE_STORAGE_KEY = 'lovelive_bbs_user_profile_v1';
-        const LIKED_IDS_STORAGE_KEY = 'lovelive_bbs_liked_ids_v1';
-        const LIKED_KEYS_STORAGE_KEY = 'lovelive_bbs_liked_keys_v2';
-        const REPORTED_IDS_STORAGE_KEY = 'lovelive_bbs_reported_ids_v1';
-        const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
-        const DRAFT_STORAGE_KEY = 'lovelive_bbs_draft_v1';
-
-        const POST_COOLDOWN_SEC = 30;
         const PER_PAGE = 10;
-        const MAX_OSHI_BADGES = 2;
-        const REPORT_HIDE_THRESHOLD = 3;
         const MAX_NAME_LEN = 40;
         const MAX_COMMENT_LEN = 2000;
-        const MAX_IMAGE_DATA_URL_LEN = 900000;
+        const MAX_IMAGE_DATA_URL_LEN = 750000;
+        const MAX_OSHI_BADGES = 2;
+        const POST_COOLDOWN_SEC = 10;
+        const REPORT_HIDE_THRESHOLD = 3;
 
-        const PRESET_TAGS = ['ライブ感想', '聖地巡礼', 'ガチャ報告', 'グッズ・痛バ', '楽曲語り', '生配信・ラジオ', 'イラスト・創作', '雑談・交流'];
-
-        const TOPIC_GACHA_ITEMS = [
-            { tag: '楽曲語り', text: '一番最初に心を掴まれたラブライブ！シリーズの楽曲とその思い出を語ろう！' },
-            { tag: 'ライブ感想', text: '現地やライビュで忘れられないコール＆レスポンス・演出の瞬間は？' },
-            { tag: '聖地巡礼', text: '神田明神・沼津・お台場・原宿・金沢など、聖地巡礼で撮った思い出やグルメをシェア！' },
-            { tag: 'グッズ・痛バ', text: '最近お迎えした推しグッズや、こだわりポイント・痛バの工夫を教えて！' },
-            { tag: '雑談・交流', text: '推しに出会ってから変わった日常や、今の推し活の目標を自由に書いてみよう！' },
-            { tag: '楽曲語り', text: 'ドライブ・通学・作業中にヘビロテしがちな推し曲プレイリストを共有しよう！' },
-            { tag: '生配信・ラジオ', text: 'キャストさんの配信・ラジオ・MCで思わず笑った・泣いたエピソードは？' },
-            { tag: 'イラスト・創作', text: '最近描いたイラストや作った創作・推し活アイテムのこだわりを語ろう！' }
-        ];
-
-        let latestGachaTopic = null;
+        const LOCAL_STORAGE_KEY = 'lovelive_bbs_posts_v2';
+        const THEME_STORAGE_KEY = 'lovelive_bbs_theme_oshi_v1';
+        const PROFILE_STORAGE_KEY = 'lovelive_bbs_user_profile_v2';
+        const DRAFT_STORAGE_KEY = 'lovelive_bbs_draft_v1';
+        const LIKED_IDS_STORAGE_KEY = 'lovelive_bbs_liked_ids_v1';
+        const LIKED_KEYS_STORAGE_KEY = 'lovelive_bbs_liked_keys_v1';
+        const REPORTED_IDS_STORAGE_KEY = 'lovelive_bbs_reported_ids_v1';
+        const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
+        const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_mode_v1';
+        const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
+        const ADMIN_SESSION_KEY = 'lovelive_bbs_admin_mode_v1';
 
         const CATEGORIES = {
-            all: 'すべて表示',
-            muse: "μ's（無印）",
-            aqours: 'Aqours（サンシャイン!!）',
-            niji: '虹ヶ咲学園スクールアイドル同好会',
-            liella: 'Liella!（スーパースター!!）',
-            hasu: '蓮ノ空女学院スクールアイドルクラブ',
+            all: 'すべて',
+            muse: "μ's",
+            aqours: 'Aqours',
+            niji: '虹ヶ咲',
+            liella: 'Liella!',
+            hasu: '蓮ノ空',
             musical: 'スクールアイドルミュージカル',
-            ikizulive: 'イキヅライブ！ LOVELIVE! BLUEBIRD',
-            other: 'その他・シリーズ横断・ライブ感想'
+            ikizulive: 'イキヅライブ！',
+            other: 'その他・シリーズ横断'
         };
 
+        const PRESET_TAGS = [
+            'ライブ感想', '楽曲語り', '聖地巡礼', 'グッズ紹介', 'アニメ・ストーリー',
+            'リンクラ', 'スクフェス', '新規歓迎', 'イラスト・創作', '雑談・質問'
+        ];
+
+        const TOPIC_GACHA_ITEMS = [
+            { text: '初めて聴いて衝撃を受けたラブライブ！楽曲は？', tag: '楽曲語り' },
+            { text: '現地・配信で一番涙腺にきたライブの名シーンを語ろう！', tag: 'ライブ感想' },
+            { text: '推しの「ここが一番尊い！」と思う瞬間やセリフは？', tag: '雑談・質問' },
+            { text: '今まで行った聖地巡礼で一番思い出に残っている場所は？', tag: '聖地巡礼' },
+            { text: '作業用・通学通勤中にリピートしている神曲プレイリスト！', tag: '楽曲語り' },
+            { text: 'お気に入りのグッズ・寝そべり・アクスタの飾り方紹介！', tag: 'グッズ紹介' },
+            { text: 'シリーズ横断で夢のコラボユニットを組むなら誰と誰？', tag: '雑談・質問' },
+            { text: 'アニメ・ストーリーで何回見返しても熱い神回といえば？', tag: 'アニメ・ストーリー' }
+        ];
+        let latestGachaTopic = null;
+
         const GROUP_THEMES = {
-            group_muse: { name: "μ's グループカラー", shortName: "μ's推し", bg: '#e4007f', color: '#ffffff' },
-            group_aqours: { name: 'Aqours グループカラー', shortName: 'Aqours推し', bg: '#00a0e9', color: '#ffffff' },
-            group_niji: { name: '虹ヶ咲 グループカラー', shortName: '虹ヶ咲推し', bg: '#f5c400', color: '#333333' },
-            group_liella: { name: 'Liella! グループカラー', shortName: 'Liella!推し', bg: '#9b51e0', color: '#ffffff' },
-            group_hasu: { name: '蓮ノ空 グループカラー', shortName: '蓮ノ空推し', bg: '#e84a7f', color: '#ffffff' },
-            group_musical: { name: 'ミュージカル グループカラー', shortName: 'ミュージカル推し', bg: '#e91e63', color: '#ffffff' },
-            group_ikizulive: { name: 'イキヅライブ！ グループカラー', shortName: 'イキヅライブ推し', bg: '#ff7a00', color: '#ffffff' }
+            group_muse: { name: "μ's（ピンク）", shortName: "μ's", bg: '#e4007f', color: '#ffffff' },
+            group_aqours: { name: 'Aqours（スカイブルー）', shortName: 'Aqours', bg: '#00a0e9', color: '#ffffff' },
+            group_niji: { name: '虹ヶ咲（サンシャインゴールド）', shortName: '虹ヶ咲', bg: '#f8b62d', color: '#333333' },
+            group_liella: { name: 'Liella!（スターライトパープル）', shortName: 'Liella!', bg: '#a857a8', color: '#ffffff' },
+            group_hasu: { name: '蓮ノ空（蓮華ローズ）', shortName: '蓮ノ空', bg: '#e85298', color: '#ffffff' },
+            group_musical: { name: 'スクールアイドルミュージカル（ルビーレッド）', shortName: 'ミュージカル', bg: '#d81f35', color: '#ffffff' },
+            group_ikizulive: { name: 'イキヅライブ！（ブルーバード）', shortName: 'イキヅライブ', bg: '#1e90ff', color: '#ffffff' }
         };
 
         const GROUP_MEMBER_ORDER = [
-            { groupKey: 'muse', label: "μ's（無印）", keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico'] },
-            { groupKey: 'aqours', label: 'Aqours（サンシャイン!!）', keys: ['chika', 'riko', 'kanan', 'dia', 'you', 'yoshiko', 'hanamaru', 'mari', 'ruby'] },
-            { groupKey: 'niji', label: '虹ヶ咲学園スクールアイドル同好会', keys: ['ayumu', 'kasumi', 'shizuku', 'karin', 'ai', 'kanata', 'setsuna', 'emma', 'rina', 'shioriko', 'mia', 'lanzhu', 'yu'] },
-            { groupKey: 'liella', label: 'Liella!（スーパースター!!）', keys: ['kanon', 'keke', 'chisato', 'sumire', 'ren', 'kinako', 'mei', 'shiki', 'natsumi', 'wien', 'tomari'] },
-            { groupKey: 'hasu', label: '蓮ノ空女学院スクールアイドルクラブ', keys: ['kaho', 'sayaka', 'kozue', 'tsuzuri', 'rurino', 'megumi', 'ginko', 'kosuzu', 'hime', 'ceras', 'izumi', 'maika', 'aoi', 'mion'] },
-            { groupKey: 'musical', label: 'スクールアイドルミュージカル', keys: ['rurika', 'yuzuha', 'yukino', 'hikaru', 'maya', 'anzu', 'misuzu', 'toa', 'rena', 'sayaka_m'] },
-            { groupKey: 'ikizulive', label: 'イキヅライブ！ LOVELIVE! BLUEBIRD', keys: ['polka', 'mai', 'akira', 'hanabi', 'miracle', 'noriko', 'yukuri', 'aurora', 'midori', 'shion'] }
+            { label: "μ's", keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico'] },
+            { label: 'Aqours', keys: ['chika', 'riko', 'kanan', 'dia', 'you', 'yoshiko', 'hanamaru', 'mari', 'ruby'] },
+            { label: '虹ヶ咲', keys: ['ayumu', 'kasumi', 'shizuku', 'karin', 'ai', 'kanata', 'setsuna', 'emma', 'rina', 'shioriko', 'mia', 'lanzhu', 'yu'] },
+            { label: 'Liella!', keys: ['kanon', 'keke', 'chisato', 'sumire', 'ren', 'kinako', 'mei', 'shiki', 'natsumi', 'wien', 'tomari'] },
+            { label: '蓮ノ空', keys: ['kaho', 'sayaka', 'kozue', 'tsuzuri', 'rurino', 'megumi', 'ginko', 'kosuzu', 'hime', 'ceras', 'izumi', 'maika', 'aoi', 'mion'] },
+            { label: 'スクールアイドルミュージカル', keys: ['rurika', 'yuzuha', 'yukino', 'hikaru', 'maya', 'anzu', 'misuzu', 'toa', 'rena', 'sayaka_m'] },
+            { label: 'イキヅライブ！', keys: ['polka', 'mai', 'akira', 'hanabi', 'miracle', 'noriko', 'yukuri', 'aurora', 'midori', 'shion'] }
         ];
 
         const MEMBERS = {
-            none: { name: '選択なし（シリーズ全体箱推し・DD）', bg: '#e0e0e0', color: '#333333', group: 'all' },
-            hako_muse: { name: "μ's箱推し", badgeLabel: "μ's箱推し", bg: '#e4007f', color: '#ffffff', group: 'muse', isGroup: true },
-            hako_aqours: { name: 'Aqours箱推し', badgeLabel: 'Aqours箱推し', bg: '#00a0e9', color: '#ffffff', group: 'aqours', isGroup: true },
-            hako_niji: { name: '虹ヶ咲箱推し', badgeLabel: '虹ヶ咲箱推し', bg: '#f5c400', color: '#333333', group: 'niji', isGroup: true },
-            hako_liella: { name: 'Liella!箱推し', badgeLabel: 'Liella!箱推し', bg: '#9b51e0', color: '#ffffff', group: 'liella', isGroup: true },
-            hako_hasu: { name: '蓮ノ空箱推し', badgeLabel: '蓮ノ空箱推し', bg: '#e84a7f', color: '#ffffff', group: 'hasu', isGroup: true },
-            hako_musical: { name: 'ミュージカル箱推し', badgeLabel: 'ミュージカル箱推し', bg: '#e91e63', color: '#ffffff', group: 'musical', isGroup: true },
-            hako_ikizulive: { name: 'イキヅライブ箱推し', badgeLabel: 'イキヅライブ箱推し', bg: '#ff7a00', color: '#ffffff', group: 'ikizulive', isGroup: true },
-            honoka: { name: '高坂 穂乃果', bg: '#f38500', color: '#ffffff', group: 'muse' },
-            eli: { name: '絢瀬 絵里', bg: '#7aeeff', color: '#333333', group: 'muse' },
-            kotori: { name: '南 ことり', bg: '#cebfbf', color: '#333333', group: 'muse' },
-            umi: { name: '園田 海未', bg: '#1769ff', color: '#ffffff', group: 'muse' },
-            rin: { name: '星空 凛', bg: '#fff832', color: '#333333', group: 'muse' },
-            maki: { name: '西木野 真姫', bg: '#ff503e', color: '#ffffff', group: 'muse' },
-            nozomi: { name: '東條 希', bg: '#c455f6', color: '#ffffff', group: 'muse' },
-            hanayo: { name: '小泉 花陽', bg: '#6ae673', color: '#333333', group: 'muse' },
-            nico: { name: '矢澤 にこ', bg: '#ff4f91', color: '#ffffff', group: 'muse' },
-            chika: { name: '高海 千歌', bg: '#ff9547', color: '#ffffff', group: 'aqours' },
+            none: { name: '指定なし（箱推し・全体）', bg: '#eeeeee', color: '#333333', group: 'all', badgeLabel: '指定なし' },
+            box_muse: { name: "μ's 箱推し", bg: '#e4007f', color: '#ffffff', group: 'muse', isGroup: true, badgeLabel: "μ's箱推し" },
+            box_aqours: { name: 'Aqours 箱推し', bg: '#00a0e9', color: '#ffffff', group: 'aqours', isGroup: true, badgeLabel: 'Aqours箱推し' },
+            box_niji: { name: '虹ヶ咲 箱推し', bg: '#f8b62d', color: '#333333', group: 'niji', isGroup: true, badgeLabel: '虹ヶ咲箱推し' },
+            box_liella: { name: 'Liella! 箱推し', bg: '#a857a8', color: '#ffffff', group: 'liella', isGroup: true, badgeLabel: 'Liella!箱推し' },
+            box_hasu: { name: '蓮ノ空 箱推し', bg: '#e85298', color: '#ffffff', group: 'hasu', isGroup: true, badgeLabel: '蓮ノ空箱推し' },
+            box_musical: { name: 'ミュージカル 箱推し', bg: '#d81f35', color: '#ffffff', group: 'musical', isGroup: true, badgeLabel: 'ミュージカル箱推し' },
+            box_ikizulive: { name: 'イキヅライブ！ 箱推し', bg: '#1e90ff', color: '#ffffff', group: 'ikizulive', isGroup: true, badgeLabel: 'イキヅライブ箱推し' },
+            honoka: { name: '高坂 穂乃果', bg: '#ffa500', color: '#ffffff', group: 'muse' },
+            eli: { name: '絢瀬 絵里', bg: '#36b5ff', color: '#ffffff', group: 'muse' },
+            kotori: { name: '南 ことり', bg: '#9e9e9e', color: '#ffffff', group: 'muse' },
+            umi: { name: '園田 海未', bg: '#1e50a2', color: '#ffffff', group: 'muse' },
+            rin: { name: '星空 凛', bg: '#f1c40f', color: '#333333', group: 'muse' },
+            maki: { name: '西木野 真姫', bg: '#e60033', color: '#ffffff', group: 'muse' },
+            nozomi: { name: '東條 希', bg: '#8e44ad', color: '#ffffff', group: 'muse' },
+            hanayo: { name: '小泉 花陽', bg: '#2ecc71', color: '#ffffff', group: 'muse' },
+            nico: { name: '矢澤 にこ', bg: '#ff69b4', color: '#ffffff', group: 'muse' },
+            chika: { name: '高海 千歌', bg: '#ff791b', color: '#ffffff', group: 'aqours' },
             riko: { name: '桜内 梨子', bg: '#ff9eac', color: '#333333', group: 'aqours' },
-            kanan: { name: '松浦 果南', bg: '#27c1b7', color: '#333333', group: 'aqours' },
-            dia: { name: '黒澤 ダイヤ', bg: '#db0839', color: '#ffffff', group: 'aqours' },
-            you: { name: '渡辺 曜', bg: '#66c0ff', color: '#333333', group: 'aqours' },
+            kanan: { name: '松浦 果南', bg: '#13e8ae', color: '#333333', group: 'aqours' },
+            dia: { name: '黒澤 ダイヤ', bg: '#f23b4c', color: '#ffffff', group: 'aqours' },
+            you: { name: '渡辺 曜', bg: '#49b9f9', color: '#ffffff', group: 'aqours' },
             yoshiko: { name: '津島 善子', bg: '#c1cad4', color: '#333333', group: 'aqours' },
             hanamaru: { name: '国木田 花丸', bg: '#ffd010', color: '#333333', group: 'aqours' },
             mari: { name: '小原 鞠莉', bg: '#c252c6', color: '#ffffff', group: 'aqours' },
@@ -1367,7 +1368,7 @@
             const preview = String(post.comment || '').replace(/\s+/g, ' ').trim().slice(0, 70);
             const suffix = String(post.comment || '').trim().length > 70 ? '…' : '';
             const text = `【ラブライバー集会場】No.${post.id} ${post.name}：${preview}${suffix} #ラブライブ`;
-            return `[https://twitter.com/intent/tweet?text=$](https://twitter.com/intent/tweet?text=$){encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
+            return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
         }
 
         function toggleGuideBox(boxId, iconId, openLabel, closedLabel, btnId) {
