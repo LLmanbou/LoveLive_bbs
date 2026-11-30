@@ -260,11 +260,11 @@
         <div id="pinned_list"></div>
     </div>
 
-    <!-- 🔥 直近で急上昇中の投稿ピックアップ -->
-    <div id="trending_section" class="pickup-box" style="display: none; border-color: #ffbb96;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <h3 class="pickup-title" style="margin:0;color:#fa541c;">🔥 直近で急上昇中の投稿 TOP3</h3>
-            <div id="trending_window_tabs" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    <!-- 🔥 直近急上昇ピックアップ -->
+    <div id="trending_section" class="pickup-box" style="display: none; border-color: #fa541c;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h3 class="pickup-title" style="color: #fa541c; margin: 0;">🔥 直近急上昇中の投稿 TOP3</h3>
+            <div class="sort-tabs" id="trending_window_tabs"></div>
         </div>
         <div id="trending_list"></div>
     </div>
@@ -326,8 +326,12 @@
                 JSON読み込み
                 <input type="file" id="import_json_input" accept=".json,application/json" style="display: none;">
             </label>
-            <button type="button" id="back_to_top_btn" class="btn btn-sub" style="font-size: 0.85em; padding: 6px 12px;">▲ 上へ戻る</button>
         </div>
+    </div>
+
+    <!-- ⬆️ 上へ戻るボタン -->
+    <div style="text-align: center; margin: 16px 0;">
+        <button type="button" id="back_to_top_btn" class="btn btn-sub" style="padding: 8px 18px; font-size: 0.9em;">⬆️ ページの先頭へ戻る</button>
     </div>
 
     <div id="reply_preview_tooltip" class="reply-preview-tooltip"></div>
@@ -338,7 +342,6 @@
         <img id="lightbox_img" src="" alt="拡大画像">
     </div>
 
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app_2.js"></script>
 </body>
 </html>
-```[cite: 6]
