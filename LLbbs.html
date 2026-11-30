@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" id="meta_theme_color" content="#e4007f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ライバー集会場">
-    <meta id="meta_theme_color" name="theme-color" content="#e4007f">
-    <link id="apple_touch_icon" rel="apple-touch-icon" href="">
-    <link id="pwa_manifest" rel="manifest" href="">
+    <link rel="manifest" id="pwa_manifest" href="">
+    <link rel="apple-touch-icon" id="apple_touch_icon" href="">
     <title>ラブライバー集会場！掲示板</title>
     <style>
         :root {
@@ -18,209 +18,215 @@
             --theme-border: #f3c6d8;
             --theme-badge-bg: #ffe0ef;
             --theme-badge-text: #c2006b;
-            --surface-bg: #ffffff;
-            --surface-sub: #fafafa;
-            --surface-soft: #f5f5f5;
+            --card-bg: #ffffff;
             --text-main: #333333;
             --text-sub: #666666;
+            --input-bg: #ffffff;
             --input-border: #cccccc;
+            --sub-panel-bg: #fafafa;
         }
-
         body.dark-mode {
-            --surface-bg: #1c1d24;
-            --surface-sub: #242630;
-            --surface-soft: #2b2e3b;
-            --text-main: #eef0f6;
-            --text-sub: #b5bac9;
-            --input-border: #44495e;
+            --theme-bg: #16151d;
+            --card-bg: #22202b;
+            --text-main: #f0eef6;
+            --text-sub: #b0acc0;
+            --input-bg: #2b2936;
+            --input-border: #4a465c;
+            --sub-panel-bg: #292734;
+            --theme-border: #4c3b4d;
         }
-
         body {
             font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-            max-width: 820px;
-            margin: 24px auto;
-            padding: 0 16px 48px;
             background-color: var(--theme-bg);
             color: var(--text-main);
+            max-width: 840px;
+            margin: 0 auto;
+            padding: 15px;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
-
-        body.dark-mode {
-            background-color: #13141a;
-        }
-
-        h1 {
-            color: var(--theme-color);
+        header {
+            text-align: center;
             border-bottom: 3px solid var(--theme-color);
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            transition: border-color 0.25s ease;
         }
+        h1 { color: var(--theme-color); font-size: 1.8em; margin-bottom: 5px; transition: color 0.25s ease; }
+        .subtitle { font-size: 0.9em; color: var(--text-sub); margin-top: 0; }
 
-        .header-controls {
+        .header-status-row {
             display: flex;
+            justify-content: center;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
-            font-size: 0.42em;
-            font-weight: normal;
+            margin-top: 8px;
         }
-
         .sync-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.85em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78em;
             font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 12px;
             background: #e6f7ed;
-            color: #137a3a;
-            border: 1px solid #9be0b5;
+            color: #1e7e34;
+            border: 1px solid #b7eb8f;
         }
-        .sync-badge.offline {
-            background: #fff7e6;
-            color: #ad6800;
-            border-color: #ffd591;
-        }
-        .sync-badge.error {
-            background: #fff1f0;
-            color: #cf1322;
-            border-color: #ffa39e;
-        }
+        .sync-badge.offline { background: #fff7e6; color: #d46b08; border-color: #ffd591; }
+        .sync-badge.error { background: #fff1f0; color: #cf1322; border-color: #ffa39e; }
 
         .admin-mode-btn {
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 0.85em;
-            font-weight: bold;
-            cursor: pointer;
-            border: 1px solid var(--theme-color);
-            background: var(--surface-bg);
-            color: var(--theme-color);
-        }
-        .admin-mode-btn.admin-active {
-            background: #cf1322;
-            border-color: #cf1322;
-            color: #ffffff;
-        }
-
-        .dark-toggle-btn {
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 0.85em;
-            font-weight: bold;
-            cursor: pointer;
-            border: 1px solid var(--input-border);
-            background: var(--surface-bg);
+            background: var(--card-bg);
             color: var(--text-main);
+            border: 1px solid var(--theme-border);
+            border-radius: 14px;
+            padding: 3px 11px;
+            font-size: 0.78em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
         }
+        .admin-mode-btn:hover { border-color: var(--theme-color); }
+        .admin-mode-btn.admin-active { background: #1890ff; color: #ffffff; border-color: #1890ff; }
 
         .admin-login-bar {
+            margin-top: 10px;
+            background: var(--sub-panel-bg);
+            border: 1px dashed #1890ff;
+            border-radius: 8px;
+            padding: 10px 12px;
             display: none;
-            margin-bottom: 14px;
+            text-align: center;
+        }
+        .admin-login-inner {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .admin-login-inner input { width: auto; min-width: 210px; padding: 6px 10px; font-size: 0.85em; }
+
+        .unread-banner {
+            background: linear-gradient(135deg, #e6f7ff, #f0f5ff);
+            border: 1px solid #91caff;
+            color: #0958d9;
             padding: 10px 14px;
             border-radius: 8px;
-            background: #fff1f0;
-            border: 1px solid #ffa39e;
-            color: #a8071a;
+            margin-bottom: 14px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             font-size: 0.9em;
+            font-weight: bold;
         }
-        body.dark-mode .admin-login-bar {
-            background: #33191c;
-            border-color: #7a292e;
-            color: #ffccc7;
+        body.dark-mode .unread-banner {
+            background: linear-gradient(135deg, #1b2838, #1f2336);
+            border-color: #3c5a82;
+            color: #85c1ff;
         }
+        .unread-banner-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .unread-btn {
+            background: #1677ff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .unread-btn.secondary { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--input-border); }
 
         .theme-bar {
-            display: flex;
+            margin-top: 12px;
+            display: inline-flex;
             align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
+            justify-content: center;
             gap: 8px;
-            background: var(--surface-bg);
+            background: var(--card-bg);
+            padding: 7px 14px;
+            border-radius: 20px;
             border: 1px solid var(--theme-border);
-            border-radius: 8px;
-            padding: 8px 12px;
-            margin-bottom: 14px;
-            font-size: 0.9em;
+            font-size: 0.85em;
+            flex-wrap: wrap;
         }
-        .theme-bar select {
-            padding: 5px 8px;
-            border-radius: 4px;
-            border: 1px solid var(--input-border);
-            background: var(--surface-bg);
+        .theme-bar label { font-weight: bold; color: var(--theme-color); margin: 0; }
+        .theme-bar select { width: auto; padding: 4px 10px; font-size: 0.95em; border-radius: 12px; border: 1px solid var(--theme-border); }
+
+        .dark-toggle-btn {
+            background: var(--sub-panel-bg);
             color: var(--text-main);
-            font-size: 0.95em;
+            border: 1px solid var(--input-border);
+            border-radius: 14px;
+            padding: 4px 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
         }
 
-        /* ガイド・話題ガチャ・集計バー */
-        .utility-bar {
-            display: flex;
-            flex-wrap: wrap;
+        .utility-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 8px;
             margin-bottom: 12px;
         }
-        .utility-btn {
-            padding: 7px 12px;
+
+        .accordion-btn {
+            width: 100%;
+            background: var(--card-bg);
+            color: var(--theme-color);
+            border: 2px solid var(--theme-color);
+            padding: 10px 14px;
             border-radius: 8px;
-            border: 1px solid var(--theme-border);
-            background: var(--surface-bg);
-            color: var(--text-main);
-            font-size: 0.88em;
+            font-size: 0.93em;
             font-weight: bold;
             cursor: pointer;
-            display: inline-flex;
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 6px;
+            margin-bottom: 10px;
+            transition: 0.2s;
+            box-sizing: border-box;
         }
-        .utility-btn:hover {
-            border-color: var(--theme-color);
-            color: var(--theme-color);
-        }
+        .accordion-btn:hover { background: var(--theme-badge-bg); }
+        .accordion-btn.sub-accordion { border-color: var(--input-border); color: var(--text-main); font-size: 0.88em; padding: 8px 12px; }
+        .accordion-btn.sub-accordion:hover { background: var(--sub-panel-bg); }
+        .accordion-btn.compact-btn { margin-bottom: 0; font-size: 0.85em; padding: 8px 11px; }
 
-        .guide-panel {
-            display: none;
-            background: var(--surface-bg);
+        .guide-box {
+            background: var(--card-bg);
             border: 1px solid var(--theme-border);
             border-radius: 8px;
             padding: 14px 16px;
             margin-bottom: 14px;
-            font-size: 0.9em;
+            font-size: 0.88em;
             line-height: 1.65;
         }
-        .guide-panel h4 {
-            margin: 0 0 8px 0;
-            color: var(--theme-color);
-        }
-        .guide-panel ul {
-            margin: 4px 0 0 18px;
-            padding: 0;
-        }
+        .guide-box h4 { margin: 0 0 8px 0; color: var(--theme-color); font-size: 1.02em; }
+        .guide-box ul { margin: 0; padding-left: 20px; }
+        .guide-box li { margin-bottom: 5px; }
 
-        .topic-gacha-box {
-            background: var(--surface-bg);
-            border: 1px dashed var(--theme-color);
+        .gacha-bar {
+            background: var(--card-bg);
+            border: 1px solid var(--theme-border);
             border-radius: 8px;
             padding: 10px 14px;
             margin-bottom: 14px;
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             gap: 10px;
-            font-size: 0.9em;
+            flex-wrap: wrap;
         }
-        .topic-gacha-result {
-            flex: 1;
-            min-width: 220px;
-        }
+        .gacha-result { font-size: 0.88em; color: var(--text-main); flex: 1; min-width: 200px; }
 
-        .stats-section {
-            display: none;
-            background: var(--surface-bg);
+        .stats-box {
+            background: var(--card-bg);
             border: 1px solid var(--theme-border);
             border-radius: 8px;
             padding: 14px 16px;
@@ -228,1067 +234,707 @@
         }
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
             margin-top: 10px;
         }
         .stats-panel {
-            background: var(--surface-sub);
+            background: var(--sub-panel-bg);
             border: 1px solid var(--theme-border);
-            border-radius: 8px;
+            border-radius: 6px;
             padding: 10px 12px;
-            font-size: 0.88em;
+            font-size: 0.85em;
         }
-        .stats-panel h4 {
-            margin: 0 0 8px 0;
-            color: var(--theme-color);
-            font-size: 0.95em;
-        }
-        .stats-bar-row {
-            margin-bottom: 7px;
-        }
-        .stats-bar-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.84em;
-            margin-bottom: 2px;
-        }
-        .stats-bar-track {
-            height: 7px;
-            border-radius: 999px;
-            background: var(--surface-soft);
-            overflow: hidden;
-        }
-        .stats-bar-fill {
-            height: 100%;
-            background: var(--theme-color);
-            border-radius: 999px;
-        }
-
-        .unread-banner {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #fff0f7;
-            border: 1px solid var(--theme-color);
-            color: var(--theme-color);
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            font-size: 0.92em;
-            font-weight: bold;
-        }
-        body.dark-mode .unread-banner {
-            background: #331928;
-        }
-
-        .accordion-toggle-btn {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 16px;
-            font-size: 1.02em;
-            font-weight: bold;
-            color: var(--theme-text);
-            background-color: var(--theme-color);
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-        }
-        .accordion-toggle-btn:hover {
-            opacity: 0.94;
-        }
-        .accordion-toggle-btn.sub-toggle {
-            background-color: var(--surface-soft);
-            color: var(--text-main);
-            border: 1px solid var(--input-border);
-            box-shadow: none;
-            font-size: 0.95em;
-        }
+        .stats-panel h4 { margin: 0 0 8px 0; color: var(--theme-color); font-size: 0.96em; }
+        .stats-bar-row { margin-bottom: 7px; }
+        .stats-bar-label { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 2px; }
+        .stats-bar-track { background: var(--input-border); height: 7px; border-radius: 4px; overflow: hidden; }
+        .stats-bar-fill { background: var(--theme-color); height: 100%; border-radius: 4px; }
 
         .box {
-            background: var(--surface-bg);
-            padding: 16px;
+            background: var(--card-bg);
+            padding: 18px;
             border-radius: 8px;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            margin-bottom: 18px;
             border: 1px solid var(--theme-border);
+            transition: border-color 0.25s ease, background-color 0.25s ease;
         }
-        .form-row {
-            margin-bottom: 10px;
-        }
-        .form-row label {
-            display: inline-block;
-            min-width: 110px;
-            font-weight: bold;
-            font-size: 0.92em;
-        }
+        .form-row { margin-bottom: 12px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; font-size: 0.9em; }
         input[type="text"], input[type="password"], input[type="number"], select, textarea {
-            padding: 7px 9px;
-            border: 1px solid var(--input-border);
-            border-radius: 4px;
-            font-size: 0.95em;
-            background: var(--surface-bg);
-            color: var(--text-main);
-        }
-        textarea {
             width: 100%;
+            padding: 8px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            border-radius: 4px;
             box-sizing: border-box;
-            min-height: 90px;
-            resize: vertical;
+            font-family: inherit;
         }
+        input[type="file"] { font-size: 0.9em; }
 
         .oshi-picker-area {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            vertical-align: middle;
+            background: var(--sub-panel-bg);
+            border: 1px solid var(--theme-border);
+            border-radius: 6px;
+            padding: 10px;
         }
         .selected-oshi-chips {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
             margin-top: 8px;
-            margin-left: 114px;
-        }
-        @media (max-width: 600px) {
-            .selected-oshi-chips {
-                margin-left: 0;
-            }
+            min-height: 28px;
+            align-items: center;
         }
         .oshi-chip-item {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.82em;
+            padding: 3px 9px;
+            border-radius: 14px;
+            font-size: 0.8em;
             font-weight: bold;
             box-shadow: 0 1px 2px rgba(0,0,0,0.12);
         }
         .oshi-chip-remove {
+            background: rgba(0,0,0,0.2);
+            color: inherit;
             border: none;
-            background: rgba(0, 0, 0, 0.25);
-            color: #ffffff;
             border-radius: 50%;
             width: 16px;
             height: 16px;
             line-height: 14px;
             text-align: center;
-            font-size: 12px;
+            font-size: 11px;
             cursor: pointer;
             padding: 0;
         }
-        .oshi-chip-remove:hover {
-            background: rgba(0, 0, 0, 0.45);
+        .oshi-picker-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            font-size: 0.78em;
+            color: var(--text-sub);
         }
 
-        .tag-picker-chips {
-            display: inline-flex;
+        .tag-chips-picker {
+            display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            vertical-align: middle;
-            max-width: 640px;
+            margin-top: 4px;
         }
         .tag-select-chip {
-            padding: 4px 10px;
-            border-radius: 999px;
-            border: 1px solid var(--input-border);
-            background: var(--surface-sub);
+            background: var(--sub-panel-bg);
             color: var(--text-main);
-            font-size: 0.82em;
+            border: 1px solid var(--input-border);
+            border-radius: 14px;
+            padding: 4px 10px;
+            font-size: 0.8em;
             cursor: pointer;
-            font-weight: bold;
+            transition: 0.15s;
         }
         .tag-select-chip.selected {
             background: var(--theme-color);
             color: var(--theme-text);
             border-color: var(--theme-color);
-        }
-
-        .btn {
-            background: var(--theme-color);
-            color: var(--theme-text);
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.95em;
-        }
-        .btn:hover:not(:disabled) {
-            opacity: 0.9;
-        }
-        .btn:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-        .btn-sub {
-            background: #666666;
-            color: #ffffff;
-        }
-        .btn-outline {
-            background: transparent;
-            color: var(--theme-color);
-            border: 1px solid var(--theme-color);
-        }
-
-        .msg {
-            padding: 10px 14px;
-            border-radius: 4px;
-            margin-bottom: 14px;
-            background: #e6f7ed;
-            border: 1px solid #8fd1a8;
-            color: #155724;
-            font-weight: bold;
-        }
-        .msg.error {
-            background: #fdecea;
-            border-color: #f5c2c7;
-            color: #842029;
-        }
-
-        .cooldown-hint {
-            margin-top: 8px;
-            padding: 7px 10px;
-            border-radius: 4px;
-            background: #fff7e6;
-            border: 1px solid #ffd591;
-            color: #ad6800;
-            font-size: 0.86em;
-            display: none;
-        }
-
-        .draft-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
-            font-size: 0.82em;
-            color: var(--text-sub);
-        }
-
-        .tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-        .tab {
-            padding: 6px 12px;
-            border-radius: 20px;
-            border: 1px solid var(--theme-color);
-            background: var(--surface-bg);
-            color: var(--theme-color);
-            font-size: 0.88em;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .tab.active {
-            background: var(--theme-color);
-            color: var(--theme-text);
-        }
-
-        .search-box {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            background: var(--surface-bg);
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--theme-border);
-            margin-bottom: 10px;
-        }
-        .search-box input[type="text"] {
-            flex: 1;
-            min-width: 180px;
-        }
-        .search-actions {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .quick-filter-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-        .toggle-pill-btn {
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.86em;
-            font-weight: bold;
-            cursor: pointer;
-            border: 1px solid var(--input-border);
-            background: var(--surface-bg);
-            color: var(--text-main);
-            transition: all 0.15s ease;
-        }
-        .toggle-pill-btn.spoiler-toggle-btn.active {
-            background: #2b2d42;
-            color: #ffffff;
-            border-color: #2b2d42;
-        }
-        .toggle-pill-btn.image-toggle-btn.active {
-            background: #137a3a;
-            color: #ffffff;
-            border-color: #137a3a;
-        }
-        .spoiler-hidden-note {
-            font-size: 0.84em;
-            color: var(--text-sub);
             font-weight: bold;
         }
 
-        .pickup-box {
-            background: var(--surface-bg);
-            border: 2px solid var(--theme-color);
-            border-radius: 8px;
-            padding: 12px 14px;
-            margin-bottom: 18px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-        }
-        .pickup-title {
-            margin: 0 0 10px 0;
-            color: var(--theme-color);
-            font-size: 1.05em;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .pickup-card {
-            background: var(--surface-sub);
-            border: 1px solid var(--theme-border);
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-        }
-        .pickup-card:last-child {
-            margin-bottom: 0;
-        }
-        .rank-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.8em;
-            font-weight: bold;
-            background: #ffd700;
-            color: #333333;
-            margin-right: 4px;
-        }
-        .pinned-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.78em;
-            font-weight: bold;
-            background: #e6f4ff;
-            color: #0958d9;
-            border: 1px solid #91caff;
-            margin-right: 4px;
-        }
-        .new-badge {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-size: 0.74em;
-            font-weight: bold;
-            background: #ff4d4f;
-            color: #ffffff;
-            margin-right: 4px;
-        }
-        .jump-link {
-            font-size: 0.82em;
-            color: var(--theme-color);
-            text-decoration: underline;
-            cursor: pointer;
-            margin-left: auto;
-        }
-
-        .list-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 0.9em;
-            color: var(--text-sub);
-            margin-bottom: 10px;
-        }
-        .search-status {
-            color: var(--theme-color);
-            font-weight: bold;
-        }
-
-        .post-card {
-            background: var(--surface-bg);
-            border-left: 5px solid var(--theme-color);
-            border-top: 1px solid var(--theme-border);
-            border-right: 1px solid var(--theme-border);
-            border-bottom: 1px solid var(--theme-border);
-            padding: 12px 14px;
-            margin-bottom: 12px;
-            border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        }
-        .post-header {
-            font-size: 0.9em;
-            color: var(--text-sub);
-            margin-bottom: 6px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
-        .badge {
-            display: inline-block;
-            background: var(--theme-badge-bg);
-            color: var(--theme-badge-text);
-            font-size: 0.78em;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-weight: bold;
-        }
-        .oshi-badges-group {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 4px;
-        }
-        .oshi-badge {
-            display: inline-block;
-            font-size: 0.78em;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-weight: bold;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-        }
-        .w-oshi-tag {
-            display: inline-block;
-            font-size: 0.72em;
-            padding: 1px 6px;
-            border-radius: 6px;
-            font-weight: bold;
-            background: #222222;
-            color: #ffd700;
-        }
         .post-tags-row {
             display: flex;
             flex-wrap: wrap;
             gap: 5px;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
         .post-tag-pill {
             display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
             font-size: 0.76em;
             font-weight: bold;
-            background: var(--surface-soft);
-            color: var(--text-main);
-            border: 1px solid var(--input-border);
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--sub-panel-bg);
+            color: var(--theme-color);
+            border: 1px solid var(--theme-border);
             cursor: pointer;
         }
-        .post-tag-pill:hover {
-            border-color: var(--theme-color);
+        .post-tag-pill:hover { background: var(--theme-badge-bg); }
+
+        .btn {
+            background-color: var(--theme-color);
+            color: var(--theme-text);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn:hover:not(:disabled) { opacity: 0.88; }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-sub { background-color: #666; color: #fff; }
+        .btn-sub:hover:not(:disabled) { background-color: #444; }
+        .btn-cancel { background-color: #999; color: #fff; text-decoration: none; display: inline-block; padding: 10px 15px; border-radius: 4px; font-size: 0.9em; border: none; cursor: pointer; }
+        .btn-small { background: var(--sub-panel-bg); border: 1px solid var(--input-border); color: var(--text-main); padding: 4px 10px; border-radius: 4px; font-size: 0.82em; cursor: pointer; margin-bottom: 5px; }
+
+        .cooldown-hint {
+            font-size: 0.82em;
+            color: #d46b08;
+            background: #fff7e6;
+            border: 1px solid #ffd591;
+            padding: 6px 10px;
+            border-radius: 4px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .msg { padding: 10px; background: #e0f7fa; border-left: 5px solid #00acc1; color: #222; margin-bottom: 15px; font-size: 0.9em; border-radius: 4px; }
+        .msg.error { background: #ffebee; border-left-color: #e53935; color: #b71c1c; }
+
+        .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; }
+        .tab {
+            padding: 7px 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--theme-color);
             color: var(--theme-color);
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab:hover { background: var(--theme-badge-bg); }
+        .tab.active { background: var(--theme-color); color: var(--theme-text); }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--theme-border);
+            align-items: center;
+        }
+        .search-box input[type="text"] { flex: 1 1 200px; }
+        .search-box select { flex: 1 1 160px; }
+        .search-actions { display: flex; gap: 6px; }
+        .search-box .btn { padding: 8px 16px; font-size: 0.9em; }
+
+        .quick-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .toggle-pill-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .spoiler-toggle-btn.active { background: #2b3a4a; color: #fff; border-color: #2b3a4a; }
+        .image-toggle-btn.active { background: var(--theme-color); color: var(--theme-text); border-color: var(--theme-color); }
+        .spoiler-hidden-note { font-size: 0.82em; color: var(--text-sub); }
+
+        .pickup-box {
+            background: linear-gradient(135deg, var(--card-bg), var(--theme-bg));
+            border: 2px solid #ffd54f;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 20px;
+        }
+        .pickup-title {
+            margin: 0 0 10px 0;
+            color: #d48806;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pickup-card {
+            background: var(--card-bg);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border: 1px solid #ffe58f;
+            font-size: 0.92em;
+        }
+        .pickup-card:last-child { margin-bottom: 0; }
+        .rank-badge {
+            display: inline-block;
+            background: #faad14;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.78em;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+        .pinned-badge {
+            display: inline-block;
+            background: #1890ff;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.75em;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        .post-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            border-left: 6px solid var(--theme-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            scroll-margin-top: 20px;
+        }
+        .post-header { font-size: 0.85em; color: var(--text-sub); margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .new-badge {
+            background: #ff4d4f;
+            color: #fff;
+            font-size: 0.72em;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+        .badge { background: var(--theme-badge-bg); color: var(--theme-badge-text); padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+        .oshi-badges-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .oshi-badge { padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 0.82em; display: inline-block; }
+        .w-oshi-tag {
+            font-size: 0.72em;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: var(--theme-badge-bg);
+            color: var(--theme-badge-text);
+            border: 1px solid var(--theme-border);
         }
 
         .reply-badge {
             display: inline-block;
-            background: #eef6ff;
-            color: #1d6fa5;
-            border: 1px solid #b8dcff;
-            font-size: 0.8em;
+            background: #e8f4fd;
+            color: #0077cc;
             padding: 2px 8px;
             border-radius: 4px;
-            margin-bottom: 6px;
-            text-decoration: none;
+            font-size: 0.85em;
             font-weight: bold;
-            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 6px;
+            position: relative;
         }
-        body.dark-mode .reply-badge {
-            background: #1b2c42;
-            color: #8cc5ff;
-            border-color: #2f4d73;
-        }
-        .reply-link {
-            font-size: 0.82em;
-            color: var(--text-sub);
-            text-decoration: underline;
-            cursor: pointer;
-            margin-left: auto;
-        }
-        .reply-link:hover {
-            color: var(--theme-color);
-        }
-        .post-comment {
-            white-space: pre-wrap;
-            word-break: break-word;
-            line-height: 1.55;
-        }
+        .reply-badge:hover { background: #d0e8fa; }
+        .reply-link { color: var(--theme-color); cursor: pointer; font-size: 0.85em; text-decoration: underline; margin-left: auto; }
+        .jump-link { color: #0077cc; cursor: pointer; font-size: 0.82em; text-decoration: underline; margin-left: auto; }
 
+        .post-comment { line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
         mark.search-hl {
-            background: #fff066;
-            color: #111111;
+            background: #ffe58f;
+            color: #222222;
             padding: 0 2px;
             border-radius: 2px;
             font-weight: bold;
         }
+        .post-image-wrap { margin-top: 10px; }
+        .post-image-wrap img { max-width: 100%; max-height: 360px; border-radius: 6px; border: 1px solid var(--theme-border); cursor: zoom-in; }
+
+        .spoiler-box {
+            background: var(--sub-panel-bg);
+            border: 1px dashed #999;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 6px;
+        }
+        .spoiler-box summary { cursor: pointer; font-weight: bold; color: var(--text-sub); font-size: 0.9em; user-select: none; }
+        .spoiler-box[open] summary { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--theme-border); }
+
+        .reported-box {
+            background: #fff2f0;
+            border: 1px dashed #ffccc7;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 6px;
+            color: #cf1322;
+        }
+        body.dark-mode .reported-box { background: #2c1618; border-color: #5c2b2e; color: #ff8589; }
+        .reported-box summary { cursor: pointer; font-weight: bold; font-size: 0.86em; }
 
         .inline-spoiler {
-            background: #444444;
-            color: #444444;
+            background-color: #333;
+            color: transparent;
             border-radius: 3px;
             padding: 0 4px;
             cursor: pointer;
-            transition: background 0.15s ease, color 0.15s ease;
-        }
-        .inline-spoiler.revealed {
-            background: rgba(228, 0, 127, 0.14);
-            color: var(--text-main);
-        }
-        .inline-spoiler-locked {
-            display: inline-block;
-            background: var(--surface-soft);
-            color: var(--text-sub);
-            border: 1px dashed var(--input-border);
-            border-radius: 4px;
-            padding: 0 6px;
-            font-size: 0.84em;
-            font-weight: bold;
-        }
-
-        details.spoiler-box {
-            background: var(--surface-sub);
-            border: 1px dashed var(--theme-color);
-            border-radius: 6px;
-            padding: 8px 10px;
-            margin-top: 6px;
-        }
-        details.spoiler-box summary {
-            cursor: pointer;
-            font-weight: bold;
-            color: var(--theme-color);
-            font-size: 0.9em;
+            transition: 0.2s;
             user-select: none;
         }
-        details.spoiler-box[open] summary {
-            margin-bottom: 8px;
-            border-bottom: 1px solid var(--theme-border);
-            padding-bottom: 4px;
-        }
-
-        details.reported-box {
-            background: #fff2f0;
-            border: 1px solid #ffccc7;
-            border-radius: 6px;
-            padding: 8px 10px;
-            margin-top: 6px;
-        }
-        body.dark-mode details.reported-box {
-            background: #33191c;
-            border-color: #7a292e;
-        }
-        details.reported-box summary {
-            cursor: pointer;
-            font-weight: bold;
-            color: #cf1322;
-            font-size: 0.88em;
-        }
-
-        .post-image-wrap {
-            margin-top: 8px;
-        }
-        .post-image-wrap img {
-            max-width: 100%;
-            max-height: 360px;
-            border-radius: 6px;
-            border: 1px solid var(--input-border);
-            cursor: zoom-in;
-        }
-        .post-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
-        }
-        .post-footer-left {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        .post-footer-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-left: auto;
-        }
-        .replies-toggle-btn {
-            background: var(--surface-sub);
+        .inline-spoiler.revealed {
+            background-color: var(--theme-badge-bg);
             color: var(--text-main);
-            border: 1px solid var(--input-border);
-            border-radius: 999px;
-            padding: 3px 10px;
-            font-size: 0.8em;
-            font-weight: bold;
-            cursor: pointer;
+            user-select: auto;
         }
-        .replies-toggle-btn:hover {
-            border-color: var(--theme-color);
-            color: var(--theme-color);
-        }
-        .replies-thread-box {
-            margin-top: 8px;
-            padding-left: 12px;
-            border-left: 3px solid var(--theme-border);
-            display: none;
-        }
-        .reply-tree-item {
-            background: var(--surface-sub);
-            border: 1px solid var(--theme-border);
-            border-radius: 6px;
-            padding: 8px 10px;
-            margin-bottom: 6px;
-            font-size: 0.9em;
-        }
-        .reply-tree-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .share-btn {
-            background: var(--surface-sub);
-            color: var(--text-main);
-            border: 1px solid var(--input-border);
-            border-radius: 999px;
-            padding: 3px 9px;
-            font-size: 0.78em;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-        .share-btn:hover {
-            border-color: var(--theme-color);
-            color: var(--theme-color);
-        }
-
-        .like-btn {
-            background: var(--surface-bg);
-            color: var(--theme-color);
-            border: 1px solid var(--theme-color);
-            border-radius: 999px;
-            padding: 4px 12px;
+        .inline-spoiler-locked {
+            background-color: #555;
+            color: #fff;
+            border-radius: 3px;
+            padding: 1px 6px;
             font-size: 0.85em;
-            font-weight: bold;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: all 0.15s ease;
-        }
-        .like-btn:hover {
-            background: var(--theme-badge-bg);
-        }
-        .like-btn.liked {
-            background: var(--theme-color);
-            color: var(--theme-text);
+            cursor: not-allowed;
         }
 
-        .report-btn {
-            background: transparent;
-            color: var(--text-sub);
-            border: 1px solid var(--input-border);
-            border-radius: 999px;
-            padding: 3px 9px;
-            font-size: 0.78em;
-            cursor: pointer;
-        }
-        .report-btn.reported {
-            color: #cf1322;
-            border-color: #ffa39e;
-        }
+        .post-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .post-footer-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .post-footer-right { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
 
         .admin-card-actions {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            margin-right: 4px;
+            background: #e6f7ff;
+            border: 1px solid #91caff;
+            padding: 2px 6px;
+            border-radius: 14px;
         }
+        body.dark-mode .admin-card-actions { background: #172738; border-color: #2f547a; }
         .admin-card-btn {
-            background: #fff1f0;
-            color: #cf1322;
-            border: 1px solid #ffa39e;
-            border-radius: 6px;
-            padding: 3px 8px;
+            background: transparent;
+            border: none;
+            color: #0958d9;
             font-size: 0.78em;
             font-weight: bold;
             cursor: pointer;
-        }
-        .admin-card-btn:hover {
-            background: #cf1322;
-            color: #ffffff;
-        }
-        .admin-card-btn.danger {
-            background: #cf1322;
-            color: #ffffff;
-            border-color: #cf1322;
-        }
-        .admin-card-btn.danger:hover {
-            opacity: 0.88;
-        }
-
-        .pagination {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 6px;
-            margin: 18px 0;
-        }
-        .page-link {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 4px;
-            border: 1px solid var(--theme-color);
-            background: var(--surface-bg);
-            color: var(--theme-color);
-            text-decoration: none;
-            font-size: 0.9em;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .page-link.active {
-            background: var(--theme-color);
-            color: var(--theme-text);
-        }
-        .page-link.disabled {
-            opacity: 0.4;
-            pointer-events: none;
-        }
-
-        .flex-forms {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
-            margin-bottom: 16px;
-        }
-        .flex-forms .box {
-            margin-bottom: 0;
-        }
-        .admin-hint {
-            font-size: 0.78em;
-            color: var(--text-sub);
-            margin-top: 6px;
-        }
-
-        .backup-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            background: var(--surface-soft);
-            border: 1px solid var(--input-border);
+            padding: 2px 5px;
             border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 0.88em;
         }
+        body.dark-mode .admin-card-btn { color: #85c1ff; }
+        .admin-card-btn:hover { background: rgba(24, 144, 255, 0.15); }
+        .admin-card-btn.danger { color: #cf1322; }
+        body.dark-mode .admin-card-btn.danger { color: #ff7875; }
+
+        .share-btn {
+            background: var(--sub-panel-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-sub);
+            padding: 4px 9px;
+            border-radius: 16px;
+            font-size: 0.78em;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            transition: 0.15s;
+        }
+        .share-btn:hover { border-color: var(--theme-color); color: var(--theme-color); }
+
+        .like-btn {
+            background: var(--theme-bg);
+            border: 1px solid var(--theme-color);
+            color: var(--theme-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .like-btn:hover, .like-btn.liked { background: var(--theme-color); color: var(--theme-text); }
+
+        .report-btn {
+            background: transparent;
+            border: 1px solid var(--input-border);
+            color: var(--text-sub);
+            padding: 4px 9px;
+            border-radius: 16px;
+            font-size: 0.78em;
+            cursor: pointer;
+        }
+        .report-btn:hover { border-color: #e53935; color: #e53935; }
+        .report-btn.reported { border-color: #e53935; color: #e53935; opacity: 0.7; }
+
+        .replies-toggle-btn {
+            background: var(--sub-panel-bg);
+            border: 1px solid var(--theme-border);
+            color: var(--theme-color);
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.82em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .replies-thread-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: var(--sub-panel-bg);
+            border-left: 3px solid var(--theme-color);
+            border-radius: 0 6px 6px 0;
+            display: none;
+        }
+        .reply-tree-item {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--theme-border);
+            font-size: 0.9em;
+        }
+        .reply-tree-item:last-child { border-bottom: none; padding-bottom: 0; }
 
         .reply-preview-tooltip {
             position: fixed;
             z-index: 9999;
             max-width: 340px;
-            background: var(--surface-bg);
+            background: var(--card-bg);
             color: var(--text-main);
             border: 2px solid var(--theme-color);
             border-radius: 8px;
             padding: 10px 12px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-            font-size: 0.84em;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+            font-size: 0.85em;
             pointer-events: none;
             display: none;
+        }
+
+        .list-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.9em; color: var(--text-sub); flex-wrap: wrap; gap: 8px; }
+        .search-status { color: var(--theme-color); font-weight: bold; }
+
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 22px 0; flex-wrap: wrap; }
+        .page-link { padding: 7px 13px; background: var(--card-bg); border: 1px solid var(--theme-color); color: var(--theme-color); text-decoration: none; border-radius: 6px; font-size: 0.9em; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .page-link:hover { background: var(--theme-badge-bg); }
+        .page-link.active { background: var(--theme-color); color: var(--theme-text); }
+        .page-link.disabled { border-color: #ccc; color: #aaa; background: var(--sub-panel-bg); pointer-events: none; }
+
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+        .admin-hint { font-size: 0.8em; color: var(--text-sub); margin-top: 6px; }
+        .preview-box { margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+        .preview-box img { max-height: 80px; border-radius: 4px; border: 1px solid var(--input-border); }
+
+        .backup-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--card-bg);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--theme-border);
+            font-size: 0.85em;
+            margin-top: 10px;
         }
     </style>
 </head>
 <body>
-    <h1>
-        <span>🎀 ラブライバー集会場！掲示板</span>
-        <span class="header-controls">
-            <span id="sync_status_badge" class="sync-badge offline">初期化中...</span>
-            <button type="button" id="dark_mode_btn" class="dark-toggle-btn">🌙 ダーク</button>
-            <button type="button" id="admin_mode_btn" class="admin-mode-btn">🛡️ 管理者モード</button>
-        </span>
-    </h1>
 
-    <!-- 管理者モードログインバー -->
-    <div id="admin_login_bar" class="admin-login-bar">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-            <strong>🛡️ 管理者マスターパスワード入力：</strong>
-            <input type="password" id="admin_mode_pass_input" placeholder="マスターパスワード" style="width:180px;">
-            <button type="button" id="admin_login_confirm_btn" class="btn" style="background:#cf1322;color:#fff;padding:6px 12px;font-size:0.88em;">ログイン</button>
-            <button type="button" id="admin_login_cancel_btn" class="btn btn-sub" style="padding:6px 10px;font-size:0.88em;">キャンセル</button>
+    <header>
+        <h1>🎀 ラブライバー集会場！掲示板 🎀</h1>
+        <p class="subtitle">μ's / Aqours / 虹ヶ咲 / Liella! / 蓮ノ空 / ミュージカル / イキヅライブ！ 全シリーズ対応</p>
+        <div class="header-status-row">
+            <span id="sync_status_badge" class="sync-badge">🔄 接続準備中...</span>
+            <button type="button" id="admin_mode_btn" class="admin-mode-btn">🛡️ 管理者モード</button>
+        </div>
+
+        <div id="admin_login_bar" class="admin-login-bar">
+            <div class="admin-login-inner">
+                <input type="password" id="admin_mode_pass_input" placeholder="管理者マスターパスワードを入力">
+                <button type="button" id="admin_login_confirm_btn" class="btn" style="padding: 6px 14px; font-size: 0.85em;">認証してON</button>
+                <button type="button" id="admin_login_cancel_btn" class="btn-cancel" style="padding: 6px 12px; font-size: 0.85em;">閉じる</button>
+            </div>
+        </div>
+
+        <div class="theme-bar">
+            <label for="theme_oshi_select">🎨 画面テーマカラー：</label>
+            <select id="theme_oshi_select"></select>
+            <button type="button" id="dark_mode_btn" class="dark-toggle-btn">🌙 ダーク</button>
+        </div>
+    </header>
+
+    <div id="unread_banner" class="unread-banner">
+        <span id="unread_banner_text">✨ 前回のアクセス以降に新しい投稿があります！</span>
+        <div class="unread-banner-actions">
+            <button type="button" id="jump_unread_btn" class="unread-btn">未読の先頭へ移動</button>
+            <button type="button" id="mark_read_btn" class="unread-btn secondary">すべて既読にする</button>
         </div>
     </div>
 
-    <!-- 推しテーマカラー切替バー -->
-    <div class="theme-bar">
-        <label for="theme_oshi_select" style="font-weight:bold;">🎨 推しテーマカラー＆アプリアイコン切替：</label>
-        <select id="theme_oshi_select"></select>
-    </div>
-
-    <!-- ガイド・話題ガチャ・投稿集計ボタンバー -->
-    <div class="utility-bar">
-        <button type="button" id="toggle_rule_guide_btn" class="utility-btn">
+    <div class="utility-row">
+        <button type="button" id="toggle_rule_guide_btn" class="accordion-btn sub-accordion compact-btn">
             <span>📖 ルール＆使い方ガイド</span>
             <span id="toggle_rule_guide_icon">▼</span>
         </button>
-        <button type="button" id="toggle_pwa_guide_btn" class="utility-btn">
+        <button type="button" id="toggle_pwa_guide_btn" class="accordion-btn sub-accordion compact-btn">
             <span>📱 ホーム画面アプリ化（PWA）ガイド</span>
             <span id="toggle_pwa_guide_icon">▼</span>
         </button>
-        <button type="button" id="toggle_stats_btn" class="utility-btn">
-            📊 投稿集計を表示
+        <button type="button" id="toggle_stats_btn" class="accordion-btn sub-accordion compact-btn">
+            <span>📊 投稿集計を表示</span>
+            <span id="toggle_stats_icon">▼</span>
         </button>
     </div>
 
-    <!-- ルール＆使い方ガイドパネル -->
-    <div id="rule_guide_box" class="guide-panel">
-        <h4>📖 ルール＆使い方ガイド</h4>
+    <div id="rule_guide_box" class="guide-box" style="display: none;">
+        <h4>📖 ルール＆便利な使い方ガイド</h4>
         <ul>
-            <li><strong>マナー・禁止事項：</strong>他メンバーや他ライバーへの誹謗中傷、チケットの転売・高額取引の勧誘、外部誘導やスパムは禁止です（一部ワードは自動チェックされます）。</li>
-            <li><strong>ネタバレ配慮：</strong>最新話・ライブセトリ・ストーリー展開を書くときは「ネタバレを含む」にチェックを入れるか、<code>[spoiler]伏せたい部分[/spoiler]</code> で囲んでください。</li>
-            <li><strong>推しバッジ・タグ：</strong>推しバッジは最大2つまで選択可能（2つで「W推し」表示）。話題タグも複数選べ、クリックで絞り込みできます。</li>
-            <li><strong>編集・削除・番号振り直し：</strong>投稿時に設定したパスワードで編集・削除が可能です。削除時は残りの投稿番号が1から自動的に振り直されます。</li>
+            <li><strong>みんなで楽しく推し活トーク：</strong>どのシリーズ・メンバー・ユニットへの愛も大歓迎です！他者の推しや作品を否定・攻撃する書き込みは禁止です。</li>
+            <li><strong>ネタバレ配慮機能：</strong>最新話・ライブセトリ・ストーリーの話題には「ネタバレ注意として隠す」または本文中の <code>[spoiler]〜[/spoiler]</code> 機能をご活用ください。</li>
+            <li><strong>W推し・話題タグ：</strong>推しバッジは最大2つまで同時設定でき、投稿内タグ（<code>#ライブ感想</code> など）をクリックすると同じ話題の投稿をすぐ絞り込めます。</li>
+            <li><strong>編集・削除と番号振り直し：</strong>投稿時に任意のパスワードを設定すると後から編集・削除が可能です。投稿が削除されると投稿番号は自動的に1から連番で振り直されます。</li>
         </ul>
     </div>
 
-    <!-- PWAガイドパネル -->
-    <div id="pwa_guide_box" class="guide-panel">
-        <h4>📱 ホーム画面アプリ化（PWA）ガイド</h4>
+    <div id="pwa_guide_box" class="guide-box" style="display: none;">
+        <h4>📱 スマホのホーム画面に追加（アプリ化）する方法</h4>
         <ul>
-            <li><strong>iPhone / iPad（Safari）：</strong>画面下の共有ボタン（□に↑）から「ホーム画面に追加」を選ぶと、選んだ推しカラーのアイコンで起動できます。</li>
-            <li><strong>Android（Chrome）：</strong>右上のメニュー（⋮）から「ホーム画面に追加」または「アプリをインストール」を選択してください。</li>
-            <li><strong>テーマ連動：</strong>上部の「推しテーマカラー＆アプリアイコン切替」を変更すると、テーマカラーやアイコン表示も連動します。</li>
+            <li><strong>iPhone（Safari）：</strong>画面下部の共有ボタン（四角から上矢印）をタップ →「ホーム画面に追加」を選択すると、推しテーマカラーのアイコンでアプリのように起動できます。</li>
+            <li><strong>Android（Chrome）：</strong>右上の「⋮」メニューをタップ →「ホーム画面に追加」または「アプリをインストール」を選択してください。</li>
+            <li>画面上部の「🎨 画面テーマカラー」を切り替えると、ホーム画面アイコンの配色とラベルも自動で推し仕様に変化します！</li>
         </ul>
     </div>
 
-    <!-- 話題ガチャ -->
-    <div class="topic-gacha-box">
-        <div class="topic-gacha-result" id="topic_gacha_result">
-            🎲 <strong>今日の話題ガチャ：</strong>ボタンを押してトークテーマを引いてみよう！
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="draw_topic_gacha_btn" class="btn" style="padding:6px 12px;font-size:0.86em;">🎲 ガチャを引く</button>
-            <button type="button" id="apply_topic_gacha_btn" class="btn btn-outline" style="padding:6px 12px;font-size:0.86em;display:none;">✍️ 投稿フォームに反映</button>
-        </div>
-    </div>
-
-    <!-- 投稿集計ダッシュボード -->
-    <section id="stats_section" class="stats-section">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <h3 style="margin:0;color:var(--theme-color);font-size:1.05em;">📊 投稿集計ダッシュボード</h3>
-            <span style="font-size:0.8em;color:var(--text-sub);">※ 現在の全投稿データからリアルタイム集計</span>
-        </div>
+    <div id="stats_section" class="stats-box" style="display: none;">
+        <h3 style="margin: 0; font-size: 1.05em; color: var(--theme-color);">📊 掲示板投稿集計ダッシュボード</h3>
         <div id="stats_grid" class="stats-grid"></div>
-    </section>
+    </div>
 
-    <!-- 新着通知バナー -->
-    <div id="unread_banner" class="unread-banner">
-        <span id="unread_banner_text">✨ 新着投稿があります！</span>
-        <div style="display:flex;gap:8px;">
-            <button type="button" id="jump_unread_btn" class="btn" style="padding:5px 10px;font-size:0.85em;">新着へ移動 ↓</button>
-            <button type="button" id="mark_read_btn" class="btn btn-sub" style="padding:5px 10px;font-size:0.85em;">既読にする</button>
+    <div class="gacha-bar">
+        <div class="gacha-result" id="topic_gacha_result">🎲 <strong>今日の推し語り話題ガチャ：</strong>ボタンを押すと語りたいテーマがランダムで出ます！</div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="draw_topic_gacha_btn" class="btn" style="padding: 6px 12px; font-size: 0.85em;">🎲 話題を引く</button>
+            <button type="button" id="apply_topic_gacha_btn" class="btn btn-sub" style="padding: 6px 12px; font-size: 0.85em; display: none;">この話題で書く</button>
         </div>
     </div>
 
-    <!-- メッセージ表示 -->
     <div id="msg_box" class="msg" style="display: none;"></div>
 
-    <!-- 新規投稿 / 編集フォーム（折りたたみ式） -->
-    <button type="button" id="toggle_post_form_btn" class="accordion-toggle-btn">
+    <button type="button" id="toggle_post_form_btn" class="accordion-btn">
         <span>📝 新規投稿フォームを開く</span>
         <span id="toggle_post_form_icon">▼</span>
     </button>
 
     <div id="post_form_wrapper" class="box" style="display: none;">
-        <h3 id="form_title" style="margin-top: 0;">📝 新規投稿 / リプライ</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h3 id="form_title" style="margin: 0;">📝 新規投稿 / リプライ</h3>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="draft_status_text" style="font-size: 0.78em; color: var(--text-sub);"></span>
+                <button type="button" id="clear_draft_btn" class="btn-small" style="margin: 0;">下書きクリア</button>
+            </div>
+        </div>
         <form id="post_form">
             <input type="hidden" id="edit_target_id" value="">
 
             <div class="form-row">
-                <label for="category_select">シリーズ：</label>
+                <label>シリーズ・カテゴリ：</label>
                 <select id="category_select"></select>
             </div>
 
             <div class="form-row">
-                <label for="oshi_select">推しバッジ：</label>
+                <label>推しバッジ（最大2つまで選択可・W推し対応）：</label>
                 <div class="oshi-picker-area">
                     <select id="oshi_select"></select>
-                    <span id="oshi_selection_count" style="font-size:0.85em;color:var(--text-sub);font-weight:bold;">選択中：0 / 2 個</span>
-                    <button type="button" id="clear_oshi_btn" class="btn btn-sub" style="padding:4px 10px;font-size:0.8em;display:none;">全解除</button>
-                </div>
-                <div id="selected_oshi_chips" class="selected-oshi-chips"></div>
-            </div>
-
-            <div class="form-row">
-                <label>話題タグ：</label>
-                <div id="preset_tag_chips" class="tag-picker-chips"></div>
-            </div>
-
-            <div class="form-row">
-                <label for="name_input">名前：</label>
-                <input type="text" id="name_input" maxlength="40" placeholder="例：穂乃果推しライバー" required>
-                <label for="reply_to_input" style="min-width: auto; margin-left: 12px;">返信先No.：</label>
-                <input type="number" id="reply_to_input" min="1" placeholder="任意（例: 3）" style="width: 110px;">
-            </div>
-
-            <div class="form-row">
-                <label for="comment_input">コメント：</label>
-                <textarea id="comment_input" maxlength="2000" placeholder="ライブ感想、推し語り、聖地巡礼レポなどを自由にどうぞ！" required></textarea>
-            </div>
-
-            <div class="form-row">
-                <label>ネタバレ配慮：</label>
-                <label style="min-width:auto;font-weight:normal;cursor:pointer;">
-                    <input type="checkbox" id="is_spoiler_cb"> 投稿全体をネタバレとして折りたたむ
-                </label>
-                <button type="button" id="wrap_spoiler_btn" class="btn btn-sub" style="padding:4px 10px;font-size:0.82em;margin-left:8px;">
-                    選択範囲を [spoiler] 伏せ字にする
-                </button>
-                <div id="spoiler_label_box" style="display:none;margin-top:6px;margin-left:114px;">
-                    <input type="text" id="spoiler_label_input" maxlength="100" placeholder="ネタバレ注意書き（任意・例：最新話の感想注意）" style="width:100%;max-width:420px;">
+                    <div id="selected_oshi_chips" class="selected-oshi-chips"></div>
+                    <div class="oshi-picker-meta">
+                        <span id="oshi_selection_count">選択中：0 / 2 個</span>
+                        <button type="button" id="clear_oshi_btn" class="btn-small" style="display: none; margin: 0;">選択をすべて解除</button>
+                    </div>
                 </div>
             </div>
 
             <div class="form-row">
-                <label for="image_input">画像添付：</label>
-                <input type="file" id="image_input" accept="image/*">
-                <div id="image_preview_wrap" style="display:none;margin-top:8px;align-items:center;gap:10px;">
-                    <img id="image_preview_img" src="" alt="プレビュー" style="max-height:120px;border-radius:6px;border:1px solid var(--input-border);">
-                    <button type="button" id="clear_image_btn" class="btn btn-sub" style="padding:4px 10px;font-size:0.82em;">画像を取消</button>
+                <label>話題タグ（複数選択可）：</label>
+                <div id="preset_tag_chips" class="tag-chips-picker"></div>
+            </div>
+
+            <div class="form-row">
+                <label>名前（ハンドルネーム）：</label>
+                <input type="text" id="name_input" placeholder="例：μ'sic Forever" maxlength="40" required>
+            </div>
+
+            <div class="form-row">
+                <label>返信先（リプライ先の投稿番号 ※任意）：</label>
+                <input type="number" id="reply_to_input" placeholder="例：15（空欄なら通常の投稿）">
+            </div>
+
+            <div class="form-row">
+                <label>画像添付（ライブグッズ、聖地巡礼の写真など ※任意）：</label>
+                <input type="file" id="image_input" accept="image/jpeg,image/png,image/gif,image/webp">
+                <div id="image_preview_wrap" class="preview-box" style="display: none;">
+                    <img id="image_preview_img" src="" alt="プレビュー">
+                    <button type="button" id="clear_image_btn" class="btn-small">選択解除</button>
                 </div>
-                <div id="existing_image_wrap" style="display:none;margin-top:8px;">
-                    <img id="existing_image_img" src="" alt="現在の画像" style="max-height:100px;border-radius:6px;border:1px solid var(--input-border);display:block;margin-bottom:4px;">
-                    <label style="min-width:auto;font-weight:normal;font-size:0.88em;">
-                        <input type="checkbox" id="remove_image_cb"> 現在の画像を削除する
+                <div id="existing_image_wrap" style="margin-top: 8px; display: none;">
+                    <div style="font-size: 0.85em; color: var(--text-sub); margin-bottom: 4px;">現在の添付画像：</div>
+                    <img id="existing_image_img" src="" alt="現在の画像" style="max-height: 90px; border-radius: 4px; border: 1px solid var(--input-border);">
+                    <label style="font-weight: normal; font-size: 0.85em; margin-top: 4px;">
+                        <input type="checkbox" id="remove_image_cb"> この画像を削除する
                     </label>
                 </div>
             </div>
 
             <div class="form-row">
-                <label for="pass_input">編集・削除パス：</label>
-                <input type="password" id="pass_input" placeholder="編集・削除用パスワード（任意）">
+                <label>コメント：</label>
+                <button type="button" id="wrap_spoiler_btn" class="btn-small">🙈 選択範囲をネタバレ隠しにする</button>
+                <textarea id="comment_input" rows="4" placeholder="推しへの愛やライブの感想を自由に語ろう！" maxlength="2000" required></textarea>
             </div>
 
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="form-row" style="background: var(--sub-panel-bg); padding: 10px; border-radius: 6px; border: 1px solid var(--theme-border);">
+                <label style="font-weight: bold; font-size: 0.9em; display: flex; align-items: center; gap: 6px; margin-bottom: 0; cursor: pointer;">
+                    <input type="checkbox" id="is_spoiler_cb"> ⚠️ この投稿全体を「ネタバレ注意」として隠す
+                </label>
+                <div id="spoiler_label_box" style="display: none; margin-top: 8px;">
+                    <input type="text" id="spoiler_label_input" placeholder="警告ラベル（例：蓮ノ空 最新話ネタバレ、ライブセトリバレなど）" maxlength="100">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label>編集・削除用パスワード（任意）：</label>
+                <input type="password" id="pass_input" placeholder="後から自分の投稿を編集・削除したい場合に設定">
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                 <button type="submit" id="submit_btn" class="btn">投稿する</button>
-                <button type="button" id="cancel_edit_btn" class="btn btn-sub" style="display:none;">編集キャンセル</button>
-                <button type="button" id="clear_draft_btn" class="btn btn-outline" style="padding:7px 12px;font-size:0.86em;">下書きクリア</button>
-            </div>
-
-            <div class="draft-bar">
-                <span id="draft_status_text">💾 入力内容は自動下書き保存されます</span>
-                <span>最大2,000文字・連投制限30秒</span>
+                <button type="button" id="cancel_edit_btn" class="btn-cancel" style="display: none;">編集をキャンセル</button>
             </div>
             <div id="cooldown_hint" class="cooldown-hint"></div>
         </form>
     </div>
 
-    <!-- 管理者ピン留め（固定表示）エリア -->
-    <div id="pinned_section" class="pickup-box" style="display: none; border-color: #1890ff;">
-        <h3 class="pickup-title" style="color: #1890ff;">📌 運営・注目ピン留め投稿</h3>
-        <div id="pinned_list"></div>
-    </div>
-
-    <!-- 尊い！TOP3 ピックアップエリア -->
-    <div id="pickup_section" class="pickup-box" style="display: none;">
-        <h3 class="pickup-title">👑 人気の投稿ピックアップ（尊い！TOP3）</h3>
-        <div id="pickup_list"></div>
-    </div>
-
-    <!-- カテゴリ絞り込みタブ -->
-    <h2 id="list-top">💬 投稿一覧（新着順）</h2>
-    <div id="category_tabs" class="tabs"></div>
-
-    <!-- キーワード・推しメンバー・タグ検索フォーム -->
-    <form id="search_form" class="search-box">
-        <input type="text" id="search_q_input" placeholder="🔍 キーワード検索（名前・本文・推し名）">
-        <select id="search_oshi_select"></select>
-        <select id="search_tag_select"></select>
-        <div class="search-actions">
-            <button type="submit" class="btn">検索</button>
-            <button type="button" id="clear_search_btn" class="btn btn-sub" style="display: none;">解除</button>
-        </div>
-    </form>
-
-    <!-- クイックトグルフィルターバー -->
-    <div class="quick-filter-bar">
-        <button type="button" id="spoiler_toggle_btn" class="toggle-pill-btn spoiler-toggle-btn">
-            🛡️ ネタバレ回避モード：OFF（隠す）
-        </button>
-        <button type="button" id="image_toggle_btn" class="toggle-pill-btn image-toggle-btn">
-            📷 画像付き投稿のみ：OFF（写真だけ表示）
-        </button>
-        <span id="spoiler_hidden_note" class="spoiler-hidden-note" style="display: none;"></span>
-    </div>
-
-    <!-- 件数・ページ情報 -->
-    <div class="list-meta">
-        <div id="list_count_info">読み込み中...</div>
-        <div id="search_status_info" class="search-status"></div>
-    </div>
-
-    <!-- 投稿リスト -->
-    <div id="posts_container"></div>
-
-    <!-- ページネーション -->
-    <nav id="pagination_nav" class="pagination" aria-label="ページ送り"></nav>
-
-    <hr style="border: 0; border-top: 1px solid var(--theme-border); margin: 20px 0;">
-
-    <!-- 削除・編集・ピン留め指定フォーム（折りたたみ式） -->
-    <button type="button" id="toggle_manage_form_btn" class="accordion-toggle-btn sub-toggle">
-        <span>🗑️ 投稿の削除・🔧 編集・📌 ピン留めメニューを開く</span>
+    <button type="button" id="toggle_manage_form_btn" class="accordion-btn sub-accordion">
+        <span>🔧 投稿の編集・🗑️ 削除・📌 ピン留めメニューを開く</span>
         <span id="toggle_manage_form_icon">▼</span>
     </button>
 
-    <div id="manage_form_wrapper" class="flex-forms" style="display: none;">
+    <div id="manage_form_wrapper" class="admin-grid" style="display: none;">
         <div class="box">
-            <h4 style="margin-top: 0;">🗑️ 投稿削除</h4>
-            <form id="delete_form">
-                <div class="form-row"><input type="number" id="delete_id_input" placeholder="削除対象番号" required></div>
-                <div class="form-row"><input type="password" id="delete_pass_input" placeholder="投稿パスワード / 管理者パス" required></div>
-                <button type="submit" class="btn btn-sub">削除</button>
+            <h4 style="margin-top: 0;">✏️ 投稿の編集</h4>
+            <form id="edit_load_form">
+                <div class="form-row"><input type="number" id="edit_id_input" placeholder="編集する投稿番号" required></div>
+                <div class="form-row"><input type="password" id="edit_pass_input" placeholder="投稿パスワード" required></div>
+                <button type="submit" class="btn btn-sub">編集画面へ</button>
             </form>
-            <div id="delete_mode_hint" class="admin-hint">※ 投稿時のパスワードで削除可（管理者パスは管理者モードON時のみ有効）。</div>
+            <div id="edit_mode_hint" class="admin-hint">※ 投稿時のパスワードで編集可（管理者パスは管理者モードON時のみ有効）。</div>
         </div>
 
         <div class="box">
-            <h4 style="margin-top: 0;">🔧 投稿編集</h4>
-            <form id="edit_load_form">
-                <div class="form-row"><input type="number" id="edit_id_input" placeholder="編集対象番号" required></div>
-                <div class="form-row"><input type="password" id="edit_pass_input" placeholder="投稿パスワード / 管理者パス" required></div>
-                <button type="submit" class="btn btn-sub">編集呼出</button>
+            <h4 style="margin-top: 0;">🗑️ 投稿の削除</h4>
+            <form id="delete_form">
+                <div class="form-row"><input type="number" id="delete_id_input" placeholder="削除する投稿番号" required></div>
+                <div class="form-row"><input type="password" id="delete_pass_input" placeholder="投稿パスワード" required></div>
+                <button type="submit" class="btn btn-sub">削除実行</button>
             </form>
-            <div id="edit_mode_hint" class="admin-hint">※ 投稿時のパスワードで編集可（管理者パスは管理者モードON時のみ有効）。</div>
+            <div id="delete_mode_hint" class="admin-hint">※ 投稿時のパスワードで削除可（管理者パスは管理者モードON時のみ有効）。</div>
         </div>
 
         <div id="pin_manage_box" class="box" style="display: none;">
@@ -1302,7 +948,50 @@
         </div>
     </div>
 
-    <!-- データバックアップ・復元バー -->
+    <div id="pinned_section" class="pickup-box" style="display: none; border-color: #1890ff;">
+        <h3 class="pickup-title" style="color: #1890ff;">📌 運営・注目ピン留め投稿</h3>
+        <div id="pinned_list"></div>
+    </div>
+
+    <div id="pickup_section" class="pickup-box" style="display: none;">
+        <h3 class="pickup-title">👑 人気の投稿ピックアップ（尊い！TOP3）</h3>
+        <div id="pickup_list"></div>
+    </div>
+
+    <h2 id="list-top">💬 投稿一覧（新着順）</h2>
+    <div id="category_tabs" class="tabs"></div>
+
+    <form id="search_form" class="search-box">
+        <input type="text" id="search_q_input" placeholder="🔍 キーワード検索（名前・本文・推し名）">
+        <select id="search_oshi_select"></select>
+        <select id="search_tag_select"></select>
+        <div class="search-actions">
+            <button type="submit" class="btn">検索</button>
+            <button type="button" id="clear_search_btn" class="btn btn-sub" style="display: none;">解除</button>
+        </div>
+    </form>
+
+    <div class="quick-filter-bar">
+        <button type="button" id="spoiler_toggle_btn" class="toggle-pill-btn spoiler-toggle-btn">
+            🛡️ ネタバレ回避モード：OFF（隠す）
+        </button>
+        <button type="button" id="image_toggle_btn" class="toggle-pill-btn image-toggle-btn">
+            📷 画像付き投稿のみ：OFF（写真だけ表示）
+        </button>
+        <span id="spoiler_hidden_note" class="spoiler-hidden-note" style="display: none;"></span>
+    </div>
+
+    <div class="list-meta">
+        <div id="list_count_info">読み込み中...</div>
+        <div id="search_status_info" class="search-status"></div>
+    </div>
+
+    <div id="posts_container"></div>
+
+    <nav id="pagination_nav" class="pagination" aria-label="ページ送り"></nav>
+
+    <hr style="border: 0; border-top: 1px solid var(--theme-border); margin: 20px 0;">
+
     <div class="backup-bar">
         <span>💾 データ管理（JSONバックアップ・一括復元）</span>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1314,31 +1003,17 @@
         </div>
     </div>
 
-    <!-- リプライ先プレビュー用ツールチップ -->
     <div id="reply_preview_tooltip" class="reply-preview-tooltip"></div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import {
-            getDatabase,
-            ref,
-            onValue,
-            set,
-            update,
-            runTransaction
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-        import {
-            initializeAppCheck,
-            ReCaptchaEnterpriseProvider
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
+        import { initializeApp } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js)";
+        import { getDatabase, ref, onValue, set, update, runTransaction } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js)";
+        import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "[https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js](https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js)";
 
-        // ============================================================
-        // Firebase プロジェクト設定（lovelivebbs-90ccf）
-        // ============================================================
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyAZPVdKRc7GhNt7BXa3EKFZa2QE2PCqCv8",
             authDomain: "lovelivebbs-90ccf.firebaseapp.com",
-            databaseURL: "https://lovelivebbs-90ccf-default-rtdb.firebaseio.com",
+            databaseURL: "[https://lovelivebbs-90ccf-default-rtdb.firebaseio.com](https://lovelivebbs-90ccf-default-rtdb.firebaseio.com)",
             projectId: "lovelivebbs-90ccf",
             storageBucket: "lovelivebbs-90ccf.firebasestorage.app",
             messagingSenderId: "519653772130",
@@ -1346,14 +1021,7 @@
             measurementId: "G-X1WQFHC7LY"
         };
 
-        // ============================================================
-        // App Check（Fraud Defense / reCAPTCHA Enterprise）サイトキー
-        // ============================================================
         const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LdNlzQuAAAAALpxMezdmxuQBIrMx0E5ZJEHqJZm";
-
-        // ============================================================
-        // 管理者用マスターパスワード設定（K_5298）
-        // ============================================================
         const ADMIN_MASTER_PASSWORD_PLAIN = "K_5298";
         const ADMIN_SESSION_KEY = 'lovelive_bbs_admin_mode_v1';
         let adminMasterPasswordHash = "";
@@ -1378,16 +1046,7 @@
         const MAX_COMMENT_LEN = 2000;
         const MAX_IMAGE_DATA_URL_LEN = 900000;
 
-        const PRESET_TAGS = [
-            'ライブ感想',
-            '聖地巡礼',
-            'ガチャ報告',
-            'グッズ・痛バ',
-            '楽曲語り',
-            '生配信・ラジオ',
-            'イラスト・創作',
-            '雑談・交流'
-        ];
+        const PRESET_TAGS = ['ライブ感想', '聖地巡礼', 'ガチャ報告', 'グッズ・痛バ', '楽曲語り', '生配信・ラジオ', 'イラスト・創作', '雑談・交流'];
 
         const TOPIC_GACHA_ITEMS = [
             { tag: '楽曲語り', text: '一番最初に心を掴まれたラブライブ！シリーズの楽曲とその思い出を語ろう！' },
@@ -1425,41 +1084,13 @@
         };
 
         const GROUP_MEMBER_ORDER = [
-            {
-                groupKey: 'muse',
-                label: "μ's（無印）",
-                keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico']
-            },
-            {
-                groupKey: 'aqours',
-                label: 'Aqours（サンシャイン!!）',
-                keys: ['chika', 'riko', 'kanan', 'dia', 'you', 'yoshiko', 'hanamaru', 'mari', 'ruby']
-            },
-            {
-                groupKey: 'niji',
-                label: '虹ヶ咲学園スクールアイドル同好会',
-                keys: ['ayumu', 'kasumi', 'shizuku', 'karin', 'ai', 'kanata', 'setsuna', 'emma', 'rina', 'shioriko', 'mia', 'lanzhu', 'yu']
-            },
-            {
-                groupKey: 'liella',
-                label: 'Liella!（スーパースター!!）',
-                keys: ['kanon', 'keke', 'chisato', 'sumire', 'ren', 'kinako', 'mei', 'shiki', 'natsumi', 'wien', 'tomari']
-            },
-            {
-                groupKey: 'hasu',
-                label: '蓮ノ空女学院スクールアイドルクラブ',
-                keys: ['kaho', 'sayaka', 'kozue', 'tsuzuri', 'rurino', 'megumi', 'ginko', 'kosuzu', 'hime', 'ceras', 'izumi', 'maika', 'aoi', 'mion']
-            },
-            {
-                groupKey: 'musical',
-                label: 'スクールアイドルミュージカル',
-                keys: ['rurika', 'yuzuha', 'yukino', 'hikaru', 'maya', 'anzu', 'misuzu', 'toa', 'rena', 'sayaka_m']
-            },
-            {
-                groupKey: 'ikizulive',
-                label: 'イキヅライブ！ LOVELIVE! BLUEBIRD',
-                keys: ['polka', 'mai', 'akira', 'hanabi', 'miracle', 'noriko', 'yukuri', 'aurora', 'midori', 'shion']
-            }
+            { groupKey: 'muse', label: "μ's（無印）", keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico'] },
+            { groupKey: 'aqours', label: 'Aqours（サンシャイン!!）', keys: ['chika', 'riko', 'kanan', 'dia', 'you', 'yoshiko', 'hanamaru', 'mari', 'ruby'] },
+            { groupKey: 'niji', label: '虹ヶ咲学園スクールアイドル同好会', keys: ['ayumu', 'kasumi', 'shizuku', 'karin', 'ai', 'kanata', 'setsuna', 'emma', 'rina', 'shioriko', 'mia', 'lanzhu', 'yu'] },
+            { groupKey: 'liella', label: 'Liella!（スーパースター!!）', keys: ['kanon', 'keke', 'chisato', 'sumire', 'ren', 'kinako', 'mei', 'shiki', 'natsumi', 'wien', 'tomari'] },
+            { groupKey: 'hasu', label: '蓮ノ空女学院スクールアイドルクラブ', keys: ['kaho', 'sayaka', 'kozue', 'tsuzuri', 'rurino', 'megumi', 'ginko', 'kosuzu', 'hime', 'ceras', 'izumi', 'maika', 'aoi', 'mion'] },
+            { groupKey: 'musical', label: 'スクールアイドルミュージカル', keys: ['rurika', 'yuzuha', 'yukino', 'hikaru', 'maya', 'anzu', 'misuzu', 'toa', 'rena', 'sayaka_m'] },
+            { groupKey: 'ikizulive', label: 'イキヅライブ！ LOVELIVE! BLUEBIRD', keys: ['polka', 'mai', 'akira', 'hanabi', 'miracle', 'noriko', 'yukuri', 'aurora', 'midori', 'shion'] }
         ];
 
         const MEMBERS = {
@@ -1549,16 +1180,10 @@
             shion: { name: '佐々木 翔音', bg: '#f2f2f2', color: '#333333', group: 'ikizulive' }
         };
 
-        // ============================================================
-        // NGワード・セーフワード（誤検知防止リスト）設定
-        // ============================================================
         const NG_WORDS = [
-            '死ね', 'しね', '殺す', 'ころす', '消えろ',
-            'キモい', 'きもい', 'バカすぎ', '馬鹿すぎ', 'アホすぎ',
-            'クズすぎ', 'ゴミすぎ', 'カスすぎ', 'ブスすぎ', 'デブ',
-            'ガイジ', '池沼', '障害者',
-            'チケット転売', '高額転売', 'LINE追加',
-            '副業紹介', '稼げる副業', '投資詐欺', 'オンラインカジノ'
+            '死ね', 'しね', '殺す', 'ころす', '消えろ', 'キモい', 'きもい', 'バカすぎ', '馬鹿すぎ', 'アホすぎ',
+            'クズすぎ', 'ゴミすぎ', 'カスすぎ', 'ブスすぎ', 'デブ', 'ガイジ', '池沼', '障害者',
+            'チケット転売', '高額転売', 'LINE追加', '副業紹介', '稼げる副業', '投資詐欺', 'オンラインカジノ'
         ];
 
         const SAFE_WORDS = [
@@ -1567,101 +1192,46 @@
             'スクールアイドルミュージカル', 'イキヅライブ', 'lovelive', 'bluebird',
             '虹ヶ咲学園スクールアイドル同好会', '蓮ノ空女学院スクールアイドルクラブ',
             'ライブステージ', 'ライブビューイング',
-
-            'printemps', 'lilywhite', 'bibi', 'arise',
-            'cyaron', 'azalea', 'guiltykiss', 'saintsnow',
-            'diverdiva', 'azuna', 'qu4rtz', 'r3birth',
-            'catchu', 'kaleidoscore', '5yncri5e', 'sunnypassion',
+            'printemps', 'lilywhite', 'bibi', 'arise', 'cyaron', 'azalea', 'guiltykiss', 'saintsnow',
+            'diverdiva', 'azuna', 'qu4rtz', 'r3birth', 'catchu', 'kaleidoscore', '5yncri5e', 'sunnypassion',
             'スリーズブーケ', 'dollchestra', 'ドルケストラ', 'みらくらぱーく', 'edelnote',
-
             '高坂穂乃果', '穂乃果', 'ほのか', '高坂雪穂', '雪穂', 'ゆきほ',
             '絢瀬絵里', '絵里', 'えり', 'えりち', '絢瀬亜里沙', '亜里沙', 'ありさ',
-            '南ことり', 'ことり', '南日和子',
-            '園田海未', '海未', 'うみ',
-            '星空凛', '凛', 'りん',
-            '西木野真姫', '真姫', 'まき',
-            '東條希', '希', 'のぞみ', 'のんたん',
-            '小泉花陽', '花陽', 'はなよ', 'かよちん',
-            '矢澤にこ', 'にこ', 'にっこにー', '矢澤こころ', '矢澤ここあ', '矢澤虎太郎',
-            '綺羅ツバサ', 'ツバサ', '統堂英玲奈', '英玲奈', '優木あんじゅ', 'あんじゅ',
-            'ヒデコ', 'フミコ', 'ミカ', 'アルパカ',
-
-            '高海千歌', '千歌', 'ちか', '高海志満', '高海美渡',
-            '桜内梨子', '梨子', 'りこ', 'りこっち',
-            '松浦果南', '果南', 'かなん',
-            '黒澤ダイヤ', 'ダイヤ', 'だいや',
-            '渡辺曜', '曜', 'よう', '渡辺月',
-            '津島善子', '善子', 'よしこ', 'ヨハネ',
-            '国木田花丸', '花丸', 'はなまる', 'ずら丸',
-            '小原鞠莉', '鞠莉', 'まり',
-            '黒澤ルビィ', 'ルビィ', 'るびぃ',
-            '鹿角聖良', '聖良', 'せいら', '鹿角理亞', '理亞', 'りあ',
+            '南ことり', 'ことり', '南日和子', '園田海未', '海未', 'うみ', '星空凛', '凛', 'りん',
+            '西木野真姫', '真姫', 'まき', '東條希', '希', 'のぞみ', 'のんたん',
+            '小泉花陽', '花陽', 'はなよ', 'かよちん', '矢澤にこ', 'にこ', 'にっこにー', '矢澤こころ', '矢澤ここあ', '矢澤虎太郎',
+            '綺羅ツバサ', 'ツバサ', '統堂英玲奈', '英玲奈', '優木あんじゅ', 'あんじゅ', 'ヒデコ', 'フミコ', 'ミカ', 'アルパカ',
+            '高海千歌', '千歌', 'ちか', '高海志満', '高海美渡', '桜内梨子', '梨子', 'りこ', 'りこっち',
+            '松浦果南', '果南', 'かなん', '黒澤ダイヤ', 'ダイヤ', 'だいや', '渡辺曜', '曜', 'よう', '渡辺月',
+            '津島善子', '善子', 'よしこ', 'ヨハネ', '国木田花丸', '花丸', 'はなまる', 'ずら丸',
+            '小原鞠莉', '鞠莉', 'まり', '黒澤ルビィ', 'ルビィ', 'るびぃ', '鹿角聖良', '聖良', 'せいら', '鹿角理亞', '理亞', 'りあ',
             'よしみ', 'いつき', 'むつ', 'しいたけ', 'うちっちー',
-
-            '上原歩夢', '歩夢', 'あゆむ', 'あゆぴょん',
-            '中須かすみ', 'なかすかすみ', 'かすみ', 'かすみん',
-            '桜坂しずく', 'しずく',
-            '朝香果林', '果林', 'かりん',
-            '宮下愛', 'あい', '愛さん',
-            '近江彼方', '彼方', 'かなた', '近江遥', '遥', 'はるか',
-            '優木せつ菜', 'せつ菜', 'せつな', '中川菜々', '菜々',
-            'エマヴェルデ', 'エマ',
-            '天王寺璃奈', '璃奈', 'りな', 'りなりー',
-            '三船栞子', '栞子', 'しおりこ', '三船薫子', '薫子',
-            'ミアテイラー', 'ミア',
-            '鐘嵐珠', '嵐珠', 'ランジュ', 'らんじゅ',
-            '高咲侑', 'ゆう', 'はんぺん', 'サスケ',
-
-            '澁谷かのん', '渋谷かのん', 'かのん', '澁谷ありあ', 'ありあ',
-            '唐可可', '可可', 'クゥクゥ', 'くぅくぅ',
-            '嵐千砂都', '千砂都', 'ちさと', 'ちぃちゃん',
-            '平安名すみれ', 'すみれ',
-            '葉月恋', 'れん', '葉月花',
-            '桜小路きな子', 'きな子', 'きなこ',
-            '米女メイ', 'メイ',
-            '若菜四季', '四季', 'しき',
-            '鬼塚夏美', '夏美', 'なつみ', 'オニナッツ',
-            'ウィーンマルガレーテ', 'マルガレーテ',
-            '鬼塚冬毬', '冬毬', 'とまり',
-            '柊摩央', '摩央', 'まお', '聖澤悠奈', '悠奈', 'ゆうな',
-            'マンマル', 'チビ',
-
-            '日野下花帆', '花帆', 'かほ',
-            '村野さやか', 'さやか', 'さや',
-            '乙宗梢', '梢', 'こずえ',
-            '夕霧綴理', '綴理', 'つづり',
-            '大沢瑠璃乃', '瑠璃乃', 'るりの', 'るりちゃん',
-            '藤島慈', 'めぐみ', 'めぐちゃん',
-            '百生吟子', '吟子', 'ぎんこ',
-            '徒町小鈴', '小鈴', 'こすず',
-            '安養寺姫芽', '姫芽', 'ひめ',
-            'セラス柳田リリエンフェルト', 'セラス',
-            '桂城泉', 'いずみ',
-            '大賀美沙知', '沙知', 'さち',
+            '上原歩夢', '歩夢', 'あゆむ', 'あゆぴょん', '中須かすみ', 'なかすかすみ', 'かすみ', 'かすみん',
+            '桜坂しずく', 'しずく', '朝香果林', '果林', 'かりん', '宮下愛', 'あい', '愛さん',
+            '近江彼方', '彼方', 'かなた', '近江遥', '遥', 'はるか', '優木せつ菜', 'せつ菜', 'せつな', '中川菜々', '菜々',
+            'エマヴェルデ', 'エマ', '天王寺璃奈', '璃奈', 'りな', 'りなりー', '三船栞子', '栞子', 'しおりこ', '三船薫子', '薫子',
+            'ミアテイラー', 'ミア', '鐘嵐珠', '嵐珠', 'ランジュ', 'らんじゅ', '高咲侑', 'ゆう', 'はんぺん', 'サスケ',
+            '澁谷かのん', '渋谷かのん', 'かのん', '澁谷ありあ', 'ありあ', '唐可可', '可可', 'クゥクゥ', 'くぅくぅ',
+            '嵐千砂都', '千砂都', 'ちさと', 'ちぃちゃん', '平安名すみれ', 'すみれ', '葉月恋', 'れん', '葉月花',
+            '桜小路きな子', 'きな子', 'きなこ', '米女メイ', 'メイ', '若菜四季', '四季', 'しき',
+            '鬼塚夏美', '夏美', 'なつみ', 'オニナッツ', 'ウィーンマルガレーテ', 'マルガレーテ', '鬼塚冬毬', '冬毬', 'とまり',
+            '柊摩央', '摩央', 'まお', '聖澤悠奈', '悠奈', 'ゆうな', 'マンマル', 'チビ',
+            '日野下花帆', '花帆', 'かほ', '村野さやか', 'さやか', 'さや', '乙宗梢', '梢', 'こずえ',
+            '夕霧綴理', '綴理', 'つづり', '大沢瑠璃乃', '瑠璃乃', 'るりの', 'るりちゃん',
+            '藤島慈', 'めぐみ', 'めぐちゃん', '百生吟子', '吟子', 'ぎんこ', '徒町小鈴', '小鈴', 'こすず',
+            '安養寺姫芽', '姫芽', 'ひめ', 'セラス柳田リリエンフェルト', 'セラス', '桂城泉', 'いずみ', '大賀美沙知', '沙知', 'さち',
             'マイカ', '葵', 'あおい', 'みおん',
-
-            '椿ルリカ', 'ルリカ', '皇ユズハ', 'ユズハ',
-            '北条ユキノ', 'ユキノ', '天草ヒカル', 'ヒカル',
-            '三笠マーヤ', 'マーヤ', '滝沢アンズ', 'アンズ',
-            '若槻ミスズ', 'ミスズ', '来栖トア', 'トア',
-            '鈴賀レナ', 'レナ', '晴風サヤカ', 'サヤカ',
-            '椿マドカ', 'マドカ', '皇ユリカ', 'ユリカ',
-
-            '高橋ポルカ', 'ポルカ', '麻布麻衣', '麻衣',
-            '五桐玲', '駒形花火', '花火',
-            '金澤奇跡', '奇跡', '調布のりこ', 'のりこ',
-            '春宮ゆくり', 'ゆくり', '此花輝夜', '輝夜',
+            '椿ルリカ', 'ルリカ', '皇ユズハ', 'ユズハ', '北条ユキノ', 'ユキノ', '天草ヒカル', 'ヒカル',
+            '三笠マーヤ', 'マーヤ', '滝沢アンズ', 'アンズ', '若槻ミスズ', 'ミスズ', '来栖トア', 'トア',
+            '鈴賀レナ', 'レナ', '晴風サヤカ', 'サヤカ', '椿マドカ', 'マドカ', '皇ユリカ', 'ユリカ',
+            '高橋ポルカ', 'ポルカ', '麻布麻衣', '麻衣', '五桐玲', '駒形花火', '花火',
+            '金澤奇跡', '奇跡', '調布のりこ', 'のりこ', '春宮ゆくり', 'ゆくり', '此花輝夜', '輝夜',
             '山田真緑', '真緑', '佐々木翔音', '翔音',
-
-            'ドライブスルー', 'バカンス', 'サーカス', 'フォーカス',
-            'シネマ', '人ごみ', 'いきごみ', 'ほしくず'
+            'ドライブスルー', 'バカンス', 'サーカス', 'フォーカス', 'シネマ', '人ごみ', 'いきごみ', 'ほしくず'
         ];
 
         function normalizeForNgCheck(str) {
-            return String(str ?? '')
-                .normalize('NFKC')
-                .toLowerCase()
-                .replace(/[\s\u3000・。、．,.!！?？\-_―ー~～]+/g, '');
+            return String(str ?? '').normalize('NFKC').toLowerCase().replace(/[\s\u3000・。、．,.!！?？\-_―ー~～]+/g, '');
         }
 
         const NORMALIZED_SAFE_WORDS = [...new Set([
@@ -1671,18 +1241,12 @@
 
         function findMatchedNgWord(...texts) {
             let combined = texts.map(t => normalizeForNgCheck(t)).join('\n');
-
             for (const normSafe of NORMALIZED_SAFE_WORDS) {
-                if (combined.includes(normSafe)) {
-                    combined = combined.split(normSafe).join('□');
-                }
+                if (combined.includes(normSafe)) combined = combined.split(normSafe).join('□');
             }
-
             for (const word of NG_WORDS) {
                 const normWord = normalizeForNgCheck(word);
-                if (normWord && combined.includes(normWord)) {
-                    return word;
-                }
+                if (normWord && combined.includes(normWord)) return word;
             }
             return null;
         }
@@ -1692,15 +1256,11 @@
                 const raw = localStorage.getItem(storageKey);
                 const arr = raw ? JSON.parse(raw) : [];
                 return new Set(Array.isArray(arr) ? arr.map(Number) : []);
-            } catch (e) {
-                return new Set();
-            }
+            } catch (e) { return new Set(); }
         }
 
         function saveIdSet(storageKey, setObj) {
-            try {
-                localStorage.setItem(storageKey, JSON.stringify([...setObj]));
-            } catch (e) {}
+            try { localStorage.setItem(storageKey, JSON.stringify([...setObj])); } catch (e) {}
         }
 
         function loadStringSet(storageKey) {
@@ -1708,15 +1268,11 @@
                 const raw = localStorage.getItem(storageKey);
                 const arr = raw ? JSON.parse(raw) : [];
                 return new Set(Array.isArray(arr) ? arr.map(String) : []);
-            } catch (e) {
-                return new Set();
-            }
+            } catch (e) { return new Set(); }
         }
 
         function saveStringSet(storageKey, setObj) {
-            try {
-                localStorage.setItem(storageKey, JSON.stringify([...setObj]));
-            } catch (e) {}
+            try { localStorage.setItem(storageKey, JSON.stringify([...setObj])); } catch (e) {}
         }
 
         let likedKeysSet = loadStringSet(LIKED_KEYS_STORAGE_KEY);
@@ -1736,17 +1292,11 @@
         }
 
         function loadLastSeenId() {
-            try {
-                return Number(localStorage.getItem(LAST_SEEN_ID_STORAGE_KEY) || 0);
-            } catch (e) {
-                return 0;
-            }
+            try { return Number(localStorage.getItem(LAST_SEEN_ID_STORAGE_KEY) || 0); } catch (e) { return 0; }
         }
 
         function saveLastSeenId(maxId) {
-            try {
-                localStorage.setItem(LAST_SEEN_ID_STORAGE_KEY, String(Math.max(0, Number(maxId) || 0)));
-            } catch (e) {}
+            try { localStorage.setItem(LAST_SEEN_ID_STORAGE_KEY, String(Math.max(0, Number(maxId) || 0))); } catch (e) {}
         }
 
         let db = null;
@@ -1817,7 +1367,7 @@
             const preview = String(post.comment || '').replace(/\s+/g, ' ').trim().slice(0, 70);
             const suffix = String(post.comment || '').trim().length > 70 ? '…' : '';
             const text = `【ラブライバー集会場】No.${post.id} ${post.name}：${preview}${suffix} #ラブライブ`;
-            return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
+            return `[https://twitter.com/intent/tweet?text=$](https://twitter.com/intent/tweet?text=$){encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
         }
 
         function toggleGuideBox(boxId, iconId, openLabel, closedLabel, btnId) {
@@ -1870,10 +1420,8 @@
         function renderStats() {
             const grid = document.getElementById('stats_grid');
             if (!grid) return;
-
             const totalPosts = postsCache.length;
             const totalLikes = postsCache.reduce((sum, p) => sum + (Number(p.likes) || 0), 0);
-
             const catCounts = new Map();
             const oshiCounts = new Map();
             const tagCounts = new Map();
@@ -1881,46 +1429,26 @@
             for (const p of postsCache) {
                 const catKey = p.category || 'other';
                 catCounts.set(catKey, (catCounts.get(catKey) || 0) + 1);
-
-                for (const ok of getPostOshiKeys(p)) {
-                    oshiCounts.set(ok, (oshiCounts.get(ok) || 0) + 1);
-                }
-                for (const tg of getPostTags(p)) {
-                    tagCounts.set(tg, (tagCounts.get(tg) || 0) + 1);
-                }
+                for (const ok of getPostOshiKeys(p)) oshiCounts.set(ok, (oshiCounts.get(ok) || 0) + 1);
+                for (const tg of getPostTags(p)) tagCounts.set(tg, (tagCounts.get(tg) || 0) + 1);
             }
 
-            const topCats = [...catCounts.entries()]
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 5)
+            const topCats = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
                 .map(([k, cnt]) => ({ label: CATEGORIES[k] || 'その他', count: cnt }));
-
-            const topOshis = [...oshiCounts.entries()]
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 5)
+            const topOshis = [...oshiCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
                 .map(([k, cnt]) => ({ label: MEMBERS[k] ? getOshiBadgeText(MEMBERS[k]) : k, count: cnt }));
-
-            const topTags = [...tagCounts.entries()]
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 5)
+            const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
                 .map(([tg, cnt]) => ({ label: `#${tg}`, count: cnt }));
 
             const renderBars = (items) => {
-                if (items.length === 0) {
-                    return '<div style="color:var(--text-sub);font-size:0.84em;">集計データはまだありません。</div>';
-                }
+                if (items.length === 0) return '<div style="color:var(--text-sub);font-size:0.84em;">集計データはまだありません。</div>';
                 const maxVal = Math.max(...items.map(i => i.count), 1);
                 return items.map(item => {
                     const pct = Math.round((item.count / maxVal) * 100);
                     return `
                         <div class="stats-bar-row">
-                            <div class="stats-bar-label">
-                                <span>${escapeHtml(item.label)}</span>
-                                <strong>${item.count}件</strong>
-                            </div>
-                            <div class="stats-bar-track">
-                                <div class="stats-bar-fill" style="width:${pct}%;"></div>
-                            </div>
+                            <div class="stats-bar-label"><span>${escapeHtml(item.label)}</span><strong>${item.count}件</strong></div>
+                            <div class="stats-bar-track"><div class="stats-bar-fill" style="width:${pct}%;"></div></div>
                         </div>
                     `;
                 }).join('');
@@ -1935,25 +1463,15 @@
                         <div>画像付き投稿：<strong>${postsCache.filter(p => Boolean(p.image)).length}</strong> 件</div>
                     </div>
                 </div>
-                <div class="stats-panel">
-                    <h4>🎬 シリーズ別 TOP5</h4>
-                    ${renderBars(topCats)}
-                </div>
-                <div class="stats-panel">
-                    <h4>💖 推しバッジ別 TOP5</h4>
-                    ${renderBars(topOshis)}
-                </div>
-                <div class="stats-panel">
-                    <h4>🏷️ 話題タグ別 TOP5</h4>
-                    ${renderBars(topTags)}
-                </div>
+                <div class="stats-panel"><h4>🎬 シリーズ別 TOP5</h4>${renderBars(topCats)}</div>
+                <div class="stats-panel"><h4>💖 推しバッジ別 TOP5</h4>${renderBars(topOshis)}</div>
+                <div class="stats-panel"><h4>🏷️ 話題タグ別 TOP5</h4>${renderBars(topTags)}</div>
             `;
         }
 
         function syncEditingTargetWithPosts() {
             const editInput = document.getElementById('edit_target_id');
             if (!editInput || !editInput.value) return;
-
             const currentId = Number(editInput.value);
             const originalDate = editInput.dataset.originalDate || '';
             const formTitleEl = document.getElementById('form_title');
@@ -1963,13 +1481,11 @@
             if (!matched || (originalDate && matched.date !== originalDate)) {
                 matched = postsCache.find(p => originalDate && p.date === originalDate);
             }
-
             if (!matched) {
                 resetForm();
                 showMessage('⚠️ 編集中の投稿が削除されたため、編集モードを解除しました。', true);
                 return;
             }
-
             if (Number(matched.id) !== currentId) {
                 editInput.value = matched.id;
                 if (formTitleEl) {
@@ -1995,9 +1511,7 @@
                 btn.classList.toggle('admin-active', isAdminMode);
                 btn.textContent = isAdminMode ? '🛡️ 管理者モード：ON（解除）' : '🛡️ 管理者モード';
             }
-            if (pinBox) {
-                pinBox.style.display = isAdminMode ? 'block' : 'none';
-            }
+            if (pinBox) pinBox.style.display = isAdminMode ? 'block' : 'none';
             if (delHint) {
                 delHint.textContent = isAdminMode
                     ? '※ 管理者モードON：投稿パスワードまたは管理者マスターパスで削除・番号振り直し可。'
@@ -2013,22 +1527,15 @@
         function setAdminMode(active) {
             isAdminMode = Boolean(active);
             try {
-                if (isAdminMode) {
-                    sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-                } else {
-                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-                }
+                if (isAdminMode) sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                else sessionStorage.removeItem(ADMIN_SESSION_KEY);
             } catch (e) {}
             syncAdminModeUI();
             render();
         }
 
         function loadAdminMode() {
-            try {
-                isAdminMode = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
-            } catch (e) {
-                isAdminMode = false;
-            }
+            try { isAdminMode = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) { isAdminMode = false; }
             syncAdminModeUI();
         }
 
@@ -2043,17 +1550,13 @@
             const input = document.getElementById('admin_mode_pass_input');
             const nextOpen = bar.style.display === 'none';
             bar.style.display = nextOpen ? 'block' : 'none';
-            if (nextOpen) {
-                input.value = '';
-                input.focus();
-            }
+            if (nextOpen) { input.value = ''; input.focus(); }
         }
 
         async function confirmAdminLogin() {
             const input = document.getElementById('admin_mode_pass_input');
             const inputHash = await hashPassword(input.value);
             const masterHash = await ensureAdminHash();
-
             if (masterHash && inputHash === masterHash) {
                 document.getElementById('admin_login_bar').style.display = 'none';
                 input.value = '';
@@ -2066,14 +1569,9 @@
 
         async function removeAndReindexPosts(deleteId) {
             const numId = Number(deleteId);
-            const remaining = postsCache
-                .filter(p => Number(p.id) !== numId)
-                .sort((a, b) => Number(a.id) - Number(b.id));
-
+            const remaining = postsCache.filter(p => Number(p.id) !== numId).sort((a, b) => Number(a.id) - Number(b.id));
             const idMap = new Map();
-            remaining.forEach((post, index) => {
-                idMap.set(Number(post.id), index + 1);
-            });
+            remaining.forEach((post, index) => idMap.set(Number(post.id), index + 1));
 
             const newPostsMap = {};
             const reindexedPosts = remaining.map((post, index) => {
@@ -2099,14 +1597,9 @@
             });
 
             const newMaxId = reindexedPosts.length;
-
             const remapSet = (oldSet) => {
                 const nextSet = new Set();
-                for (const oldId of oldSet) {
-                    if (idMap.has(Number(oldId))) {
-                        nextSet.add(idMap.get(Number(oldId)));
-                    }
-                }
+                for (const oldId of oldSet) if (idMap.has(Number(oldId))) nextSet.add(idMap.get(Number(oldId)));
                 return nextSet;
             };
             state.likedIds = remapSet(state.likedIds);
@@ -2142,19 +1635,11 @@
                 showMessage('指定された投稿番号が見つかりません。', true);
                 return;
             }
-
             const nextPinned = !Boolean(target.pinned);
             try {
-                if (useFirebase) {
-                    await update(ref(db, `bbs_posts/${numId}`), { pinned: nextPinned });
-                } else {
-                    target.pinned = nextPinned;
-                    saveLocalPosts(postsCache);
-                    render();
-                }
-                showMessage(nextPinned
-                    ? `📌 投稿 No.${numId} を最上部にピン留め（固定表示）しました！`
-                    : `📌 投稿 No.${numId} のピン留めを解除しました。`);
+                if (useFirebase) await update(ref(db, `bbs_posts/${numId}`), { pinned: nextPinned });
+                else { target.pinned = nextPinned; saveLocalPosts(postsCache); render(); }
+                showMessage(nextPinned ? `📌 投稿 No.${numId} を最上部にピン留め（固定表示）しました！` : `📌 投稿 No.${numId} のピン留めを解除しました。`);
             } catch (err) {
                 console.error(err);
                 showMessage('ピン留め更新中にエラーが発生しました。', true);
@@ -2166,9 +1651,7 @@
             editInput.value = target.id;
             editInput.dataset.originalDate = target.date || '';
 
-            document.getElementById('form_title').textContent = isAdminEdit
-                ? `🛡️ 投稿 No.${target.id} を管理者編集中`
-                : `✏️ 投稿 No.${target.id} を編集中`;
+            document.getElementById('form_title').textContent = isAdminEdit ? `🛡️ 投稿 No.${target.id} を管理者編集中` : `✏️ 投稿 No.${target.id} を編集中`;
             document.getElementById('cancel_edit_btn').style.display = 'inline-block';
 
             document.getElementById('category_select').value = target.category || 'other';
@@ -2212,10 +1695,7 @@
                 return;
             }
             const target = postsCache.find(p => Number(p.id) === numId);
-            if (!target) {
-                showMessage('指定された投稿番号が見つかりません。', true);
-                return;
-            }
+            if (!target) { showMessage('指定された投稿番号が見つかりません。', true); return; }
             populateEditForm(target, true);
         }
 
@@ -2230,13 +1710,8 @@
                 return;
             }
             const idx = postsCache.findIndex(p => Number(p.id) === numId);
-            if (idx === -1) {
-                showMessage('指定された投稿番号が見つかりません。', true);
-                return;
-            }
-            if (!confirm(`🛡️ 【管理者権限】投稿 No.${numId} を削除し、番号を1から振り直しますか？`)) {
-                return;
-            }
+            if (idx === -1) { showMessage('指定された投稿番号が見つかりません。', true); return; }
+            if (!confirm(`🛡️ 【管理者権限】投稿 No.${numId} を削除し、番号を1から振り直しますか？`)) return;
 
             try {
                 await removeAndReindexPosts(numId);
@@ -2248,19 +1723,13 @@
             }
         }
 
-        function getOshiBadgeText(info) {
-            return info.badgeLabel || `${info.name}推し`;
-        }
+        function getOshiBadgeText(info) { return info.badgeLabel || `${info.name}推し`; }
 
         function getPostOshiKeys(post) {
             let rawList = [];
-            if (Array.isArray(post?.oshis)) {
-                rawList = post.oshis;
-            } else if (typeof post?.oshis === 'string' && post.oshis) {
-                rawList = post.oshis.split(',');
-            } else if (typeof post?.oshi === 'string' && post.oshi) {
-                rawList = [post.oshi];
-            }
+            if (Array.isArray(post?.oshis)) rawList = post.oshis;
+            else if (typeof post?.oshis === 'string' && post.oshis) rawList = post.oshis.split(',');
+            else if (typeof post?.oshi === 'string' && post.oshi) rawList = [post.oshi];
             const uniqueValid = [];
             for (const key of rawList) {
                 if (key && key !== 'none' && MEMBERS[key] && !uniqueValid.includes(key)) {
@@ -2272,9 +1741,7 @@
         }
 
         function getPostTags(post) {
-            if (Array.isArray(post?.tags)) {
-                return post.tags.filter(t => typeof t === 'string' && PRESET_TAGS.includes(t));
-            }
+            if (Array.isArray(post?.tags)) return post.tags.filter(t => typeof t === 'string' && PRESET_TAGS.includes(t));
             return [];
         }
 
@@ -2297,14 +1764,8 @@
 
         function buildPostBorderStyle(post) {
             const keys = getPostOshiKeys(post);
-            if (keys.length >= 2) {
-                const c1 = MEMBERS[keys[0]].bg;
-                const c2 = MEMBERS[keys[1]].bg;
-                return `border-image: linear-gradient(180deg, ${c1} 50%, ${c2} 50%) 1;`;
-            }
-            if (keys.length === 1) {
-                return `border-left-color:${MEMBERS[keys[0]].bg};`;
-            }
+            if (keys.length >= 2) return `border-image: linear-gradient(180deg, ${MEMBERS[keys[0]].bg} 50%, ${MEMBERS[keys[1]].bg} 50%) 1;`;
+            if (keys.length === 1) return `border-left-color:${MEMBERS[keys[0]].bg};`;
             return '';
         }
 
@@ -2318,11 +1779,7 @@
 
         function togglePresetTag(tag) {
             if (!PRESET_TAGS.includes(tag)) return;
-            if (state.selectedTags.includes(tag)) {
-                state.selectedTags = state.selectedTags.filter(t => t !== tag);
-            } else {
-                state.selectedTags.push(tag);
-            }
+            state.selectedTags = state.selectedTags.includes(tag) ? state.selectedTags.filter(t => t !== tag) : [...state.selectedTags, tag];
             renderPresetTagChips();
             saveDraft();
         }
@@ -2343,7 +1800,6 @@
                 chipsBox.innerHTML = '<span style="font-size:0.78em;color:var(--text-sub);">※ プルダウンから1つまたは2つ選ぶとバッジが追加されます（未選択でも投稿可）。</span>';
                 return;
             }
-
             chipsBox.innerHTML = state.selectedOshis.map(key => {
                 const info = MEMBERS[key];
                 if (!info) return '';
@@ -2360,16 +1816,8 @@
             const val = e.target.value;
             e.target.value = 'none';
             if (!val || val === 'none' || !MEMBERS[val]) return;
-
-            if (state.selectedOshis.includes(val)) {
-                showMessage('その推しバッジはすでに選択されています。', true);
-                return;
-            }
-            if (state.selectedOshis.length >= MAX_OSHI_BADGES) {
-                showMessage(`推しバッジは最大 ${MAX_OSHI_BADGES} つまで選べます。外したいバッジの × を押してください。`, true);
-                return;
-            }
-
+            if (state.selectedOshis.includes(val)) { showMessage('その推しバッジはすでに選択されています。', true); return; }
+            if (state.selectedOshis.length >= MAX_OSHI_BADGES) { showMessage(`推しバッジは最大 ${MAX_OSHI_BADGES} つまで選べます。外したいバッジの × を押してください。`, true); return; }
             state.selectedOshis.push(val);
             renderSelectedOshiChips();
             saveDraft();
@@ -2407,9 +1855,7 @@
         }
 
         function clearDraft(alsoResetInputs = false) {
-            try {
-                localStorage.removeItem(DRAFT_STORAGE_KEY);
-            } catch (e) {}
+            try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
             if (alsoResetInputs) {
                 document.getElementById('comment_input').value = '';
                 document.getElementById('reply_to_input').value = '';
@@ -2436,12 +1882,8 @@
                         if (d.name) document.getElementById('name_input').value = String(d.name).slice(0, MAX_NAME_LEN);
                         if (d.replyTo) document.getElementById('reply_to_input').value = d.replyTo;
                         if (d.comment) document.getElementById('comment_input').value = String(d.comment).slice(0, MAX_COMMENT_LEN);
-                        if (Array.isArray(d.oshis)) {
-                            state.selectedOshis = d.oshis.filter(k => MEMBERS[k] && k !== 'none').slice(0, MAX_OSHI_BADGES);
-                        }
-                        if (Array.isArray(d.tags)) {
-                            state.selectedTags = d.tags.filter(t => PRESET_TAGS.includes(t));
-                        }
+                        if (Array.isArray(d.oshis)) state.selectedOshis = d.oshis.filter(k => MEMBERS[k] && k !== 'none').slice(0, MAX_OSHI_BADGES);
+                        if (Array.isArray(d.tags)) state.selectedTags = d.tags.filter(t => PRESET_TAGS.includes(t));
                         document.getElementById('is_spoiler_cb').checked = Boolean(d.isSpoiler);
                         document.getElementById('spoiler_label_input').value = String(d.spoilerLabel || '').slice(0, 100);
                         toggleSpoilerLabelInput();
@@ -2481,27 +1923,18 @@
         }
 
         function loadUserProfile() {
-            try {
-                const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
+            try { const raw = localStorage.getItem(PROFILE_STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
         }
 
         function applyDarkMode(isDark) {
             document.body.classList.toggle('dark-mode', isDark);
             const btn = document.getElementById('dark_mode_btn');
-            if (btn) {
-                btn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
-            }
+            if (btn) btn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
         }
 
         function toggleDarkMode() {
             const next = !document.body.classList.contains('dark-mode');
-            try {
-                localStorage.setItem(DARK_MODE_STORAGE_KEY, next ? '1' : '0');
-            } catch (e) {}
+            try { localStorage.setItem(DARK_MODE_STORAGE_KEY, next ? '1' : '0'); } catch (e) {}
             applyDarkMode(next);
         }
 
@@ -2511,15 +1944,11 @@
                 if (!lastTs) return 0;
                 const elapsedSec = (Date.now() - lastTs) / 1000;
                 return Math.max(0, Math.ceil(POST_COOLDOWN_SEC - elapsedSec));
-            } catch (e) {
-                return 0;
-            }
+            } catch (e) { return 0; }
         }
 
         function recordPostTimestamp() {
-            try {
-                localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now()));
-            } catch (e) {}
+            try { localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now())); } catch (e) {}
             startCooldownWatcher();
         }
 
@@ -2527,14 +1956,12 @@
             const submitBtn = document.getElementById('submit_btn');
             const hintBox = document.getElementById('cooldown_hint');
             const isEditing = isCurrentlyEditingAnyPost();
-
             if (isEditing) {
                 hintBox.style.display = 'none';
                 submitBtn.disabled = false;
                 submitBtn.textContent = '更新する';
                 return;
             }
-
             const remain = getRemainingCooldownSec();
             if (remain > 0) {
                 submitBtn.disabled = true;
@@ -2545,19 +1972,14 @@
                 submitBtn.disabled = false;
                 submitBtn.textContent = '投稿する';
                 hintBox.style.display = 'none';
-                if (cooldownTimerId) {
-                    clearInterval(cooldownTimerId);
-                    cooldownTimerId = null;
-                }
+                if (cooldownTimerId) { clearInterval(cooldownTimerId); cooldownTimerId = null; }
             }
         }
 
         function startCooldownWatcher() {
             updateCooldownUI();
             if (cooldownTimerId) clearInterval(cooldownTimerId);
-            if (getRemainingCooldownSec() > 0) {
-                cooldownTimerId = setInterval(updateCooldownUI, 500);
-            }
+            if (getRemainingCooldownSec() > 0) cooldownTimerId = setInterval(updateCooldownUI, 500);
         }
 
         function updateSyncBadge(status, text) {
@@ -2595,27 +2017,21 @@
 
             try {
                 const app = initializeApp(FIREBASE_CONFIG);
-
                 if (RECAPTCHA_ENTERPRISE_SITE_KEY && !RECAPTCHA_ENTERPRISE_SITE_KEY.startsWith('YOUR_')) {
                     initializeAppCheck(app, {
                         provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
                         isTokenAutoRefreshEnabled: true
                     });
                 }
-
                 db = getDatabase(app);
                 useFirebase = true;
 
                 const postsRef = ref(db, 'bbs_posts');
                 onValue(postsRef, (snapshot) => {
                     const val = snapshot.val();
-                    if (!val) {
-                        postsCache = [];
-                    } else if (Array.isArray(val)) {
-                        postsCache = val.filter(Boolean);
-                    } else {
-                        postsCache = Object.values(val).filter(Boolean);
-                    }
+                    if (!val) postsCache = [];
+                    else if (Array.isArray(val)) postsCache = val.filter(Boolean);
+                    else postsCache = Object.values(val).filter(Boolean);
                     updateSyncBadge('online', '🟢 リアルタイム同期中');
                     handlePostsLoaded();
                 }, (error) => {
@@ -2636,25 +2052,16 @@
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
                 return Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                return [];
-            }
+            } catch (e) { return []; }
         }
 
         function saveLocalPosts(posts) {
-            try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(posts));
-                return true;
-            } catch (e) {
-                alert('ブラウザの保存容量上限に達しました。');
-                return false;
-            }
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(posts)); return true; }
+            catch (e) { alert('ブラウザの保存容量上限に達しました。'); return false; }
         }
 
         async function getNextPostId() {
-            if (!useFirebase) {
-                return postsCache.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
-            }
+            if (!useFirebase) return postsCache.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
             const counterRef = ref(db, 'bbs_meta/last_id');
             const result = await runTransaction(counterRef, (current) => {
                 const fallbackMax = postsCache.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0);
@@ -2669,26 +2076,20 @@
             const btn = document.getElementById('toggle_post_form_btn');
             const icon = document.getElementById('toggle_post_form_icon');
             const isEditing = isCurrentlyEditingAnyPost();
-
             if (isOpen) {
                 wrapper.style.display = 'block';
-                btn.firstElementChild.textContent = isEditing
-                    ? '✏️ 編集フォームを閉じる'
-                    : '📝 新規投稿フォームを閉じる';
+                btn.firstElementChild.textContent = isEditing ? '✏️ 編集フォームを閉じる' : '📝 新規投稿フォームを閉じる';
                 icon.textContent = '▲';
                 updateCooldownUI();
             } else {
                 wrapper.style.display = 'none';
-                btn.firstElementChild.textContent = isEditing
-                    ? '✏️ 編集フォームを開く（編集中）'
-                    : '📝 新規投稿フォームを開く';
+                btn.firstElementChild.textContent = isEditing ? '✏️ 編集フォームを開く（編集中）' : '📝 新規投稿フォームを開く';
                 icon.textContent = '▼';
             }
         }
 
         function togglePostForm() {
-            const wrapper = document.getElementById('post_form_wrapper');
-            setPostFormOpen(wrapper.style.display === 'none');
+            setPostFormOpen(document.getElementById('post_form_wrapper').style.display === 'none');
         }
 
         function toggleManageForm() {
@@ -2696,14 +2097,13 @@
             const btn = document.getElementById('toggle_manage_form_btn');
             const icon = document.getElementById('toggle_manage_form_icon');
             const isHidden = wrapper.style.display === 'none';
-
             if (isHidden) {
                 wrapper.style.display = 'grid';
-                btn.firstElementChild.textContent = '🗑️ 投稿の削除・🔧 編集・📌 ピン留めメニューを閉じる';
+                btn.firstElementChild.textContent = '🔧 投稿の編集・🗑️ 削除・📌 ピン留めメニューを閉じる';
                 icon.textContent = '▲';
             } else {
                 wrapper.style.display = 'none';
-                btn.firstElementChild.textContent = '🗑️ 投稿の削除・🔧 編集・📌 ピン留めメニューを開く';
+                btn.firstElementChild.textContent = '🔧 投稿の編集・🗑️ 削除・📌 ピン留めメニューを開く';
                 icon.textContent = '▼';
             }
         }
@@ -2719,18 +2119,12 @@
 
         function mixWithWhite(hex, whiteRatio) {
             const { r, g, b } = hexToRgb(hex);
-            const nr = Math.round(r + (255 - r) * whiteRatio);
-            const ng = Math.round(g + (255 - g) * whiteRatio);
-            const nb = Math.round(b + (255 - b) * whiteRatio);
-            return `rgb(${nr}, ${ng}, ${nb})`;
+            return `rgb(${Math.round(r + (255 - r) * whiteRatio)}, ${Math.round(g + (255 - g) * whiteRatio)}, ${Math.round(b + (255 - b) * whiteRatio)})`;
         }
 
         function darkenHex(hex, factor) {
             const { r, g, b } = hexToRgb(hex);
-            const nr = Math.round(r * factor);
-            const ng = Math.round(g * factor);
-            const nb = Math.round(b * factor);
-            return `rgb(${nr}, ${ng}, ${nb})`;
+            return `rgb(${Math.round(r * factor)}, ${Math.round(g * factor)}, ${Math.round(b * factor)})`;
         }
 
         function updatePWATheme(themeColor, bgColor, iconLabel) {
@@ -2773,14 +2167,7 @@
                 display: 'standalone',
                 background_color: bgColor,
                 theme_color: themeColor,
-                icons: [
-                    {
-                        src: iconDataUrl,
-                        sizes: '512x512',
-                        type: 'image/png',
-                        purpose: 'any maskable'
-                    }
-                ]
+                icons: [{ src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
             };
             const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
             const manifestLink = document.getElementById('pwa_manifest');
@@ -2790,7 +2177,6 @@
         function applyOshiTheme(themeKey) {
             const root = document.documentElement;
             const targetTheme = GROUP_THEMES[themeKey] || (themeKey && themeKey !== 'none' ? MEMBERS[themeKey] : null);
-
             if (!themeKey || themeKey === 'default' || !targetTheme) {
                 root.style.setProperty('--theme-color', '#e4007f');
                 root.style.setProperty('--theme-text', '#ffffff');
@@ -2801,7 +2187,6 @@
                 updatePWATheme('#e4007f', '#fff5f8', 'ライバー集会場');
                 return;
             }
-
             const mainColor = targetTheme.bg;
             const textColor = targetTheme.color;
             const bgColor = mixWithWhite(mainColor, 0.94);
@@ -2821,9 +2206,7 @@
         }
 
         function changeThemeOshi(themeKey) {
-            try {
-                localStorage.setItem(THEME_STORAGE_KEY, themeKey);
-            } catch (e) {}
+            try { localStorage.setItem(THEME_STORAGE_KEY, themeKey); } catch (e) {}
             applyOshiTheme(themeKey);
         }
 
@@ -2845,18 +2228,11 @@
 
         async function verifyPostOrAdminPassword(inputPlain, storedPass) {
             if (!inputPlain) return null;
-
             const inputHash = await hashPassword(inputPlain);
             const masterHash = await ensureAdminHash();
-
-            if (isAdminMode && masterHash && inputHash === masterHash) {
-                return 'admin';
-            }
-
+            if (isAdminMode && masterHash && inputHash === masterHash) return 'admin';
             if (!storedPass) return null;
-            if (storedPass.startsWith('sha256:')) {
-                return inputHash === storedPass ? 'user' : null;
-            }
+            if (storedPass.startsWith('sha256:')) return inputHash === storedPass ? 'user' : null;
             return inputPlain === storedPass ? 'user' : null;
         }
 
@@ -2870,22 +2246,15 @@
 
         function escapeHtml(str) {
             return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function formatComment(text, hideSpoilers, highlightQuery = '') {
             if (hideSpoilers) {
                 const escaped = escapeHtml(text);
-                return escaped.replace(
-                    /\[spoiler\]([\s\S]*?)\[\/spoiler\]/g,
-                    '<span class="inline-spoiler-locked" title="ネタバレ回避モードONのためロックされています">🙈 ネタバレ回避中</span>'
-                );
+                return escaped.replace(/\[spoiler\]([\s\S]*?)\[\/spoiler\]/g, '<span class="inline-spoiler-locked" title="ネタバレ回避モードONのためロックされています">🙈 ネタバレ回避中</span>');
             }
-
             const tokenRegex = /(\[spoiler\][\s\S]*?\[\/spoiler\])/g;
             const parts = String(text ?? '').split(tokenRegex);
             return parts.map(part => {
@@ -2911,36 +2280,26 @@
             const searchTagSelect = document.getElementById('search_tag_select');
             const themeOshiSelect = document.getElementById('theme_oshi_select');
 
-            catSelect.innerHTML = Object.entries(CATEGORIES)
-                .filter(([k]) => k !== 'all')
-                .map(([k, label]) => `<option value="${k}">${escapeHtml(label)}</option>`)
-                .join('');
+            catSelect.innerHTML = Object.entries(CATEGORIES).filter(([k]) => k !== 'all')
+                .map(([k, label]) => `<option value="${k}">${escapeHtml(label)}</option>`).join('');
 
             oshiSelect.innerHTML = Object.entries(MEMBERS)
-                .map(([k, info]) => `<option value="${k}" data-group="${info.group}">${escapeHtml(info.name)}</option>`)
-                .join('');
+                .map(([k, info]) => `<option value="${k}" data-group="${info.group}">${escapeHtml(info.name)}</option>`).join('');
 
             const groupThemeOptionsHtml = Object.entries(GROUP_THEMES)
-                .map(([k, info]) => `<option value="${k}">${escapeHtml(info.name)}</option>`)
-                .join('');
+                .map(([k, info]) => `<option value="${k}">${escapeHtml(info.name)}</option>`).join('');
 
             const groupedMemberThemeOptionsHtml = GROUP_MEMBER_ORDER.map(grp => {
-                const itemsHtml = grp.keys
-                    .filter(k => MEMBERS[k] && !MEMBERS[k].isGroup)
-                    .map(k => `<option value="${k}">${escapeHtml(MEMBERS[k].name)}</option>`)
-                    .join('');
+                const itemsHtml = grp.keys.filter(k => MEMBERS[k] && !MEMBERS[k].isGroup)
+                    .map(k => `<option value="${k}">${escapeHtml(MEMBERS[k].name)}</option>`).join('');
                 return `<optgroup label="${escapeHtml(grp.label)}">${itemsHtml}</optgroup>`;
             }).join('');
 
-            const searchGroupOshiHtml = Object.entries(MEMBERS)
-                .filter(([k, info]) => info.isGroup)
-                .map(([k, info]) => `<option value="${k}">${escapeHtml(getOshiBadgeText(info))}</option>`)
-                .join('');
+            const searchGroupOshiHtml = Object.entries(MEMBERS).filter(([k, info]) => info.isGroup)
+                .map(([k, info]) => `<option value="${k}">${escapeHtml(getOshiBadgeText(info))}</option>`).join('');
 
-            const searchMemberOshiHtml = Object.entries(MEMBERS)
-                .filter(([k, info]) => k !== 'none' && !info.isGroup)
-                .map(([k, info]) => `<option value="${k}">${escapeHtml(getOshiBadgeText(info))}</option>`)
-                .join('');
+            const searchMemberOshiHtml = Object.entries(MEMBERS).filter(([k, info]) => k !== 'none' && !info.isGroup)
+                .map(([k, info]) => `<option value="${k}">${escapeHtml(getOshiBadgeText(info))}</option>`).join('');
 
             searchOshiSelect.innerHTML = '<option value="all">すべての推し・箱推し</option>' +
                 `<optgroup label="🌈 グループ箱推し">${searchGroupOshiHtml}</optgroup>` +
@@ -2949,8 +2308,7 @@
             searchTagSelect.innerHTML = '<option value="all">すべての話題タグ</option>' +
                 PRESET_TAGS.map(t => `<option value="${escapeHtml(t)}">#${escapeHtml(t)}</option>`).join('');
 
-            themeOshiSelect.innerHTML =
-                '<option value="default">デフォルト（ラブライブピンク）</option>' +
+            themeOshiSelect.innerHTML = '<option value="default">デフォルト（ラブライブピンク）</option>' +
                 `<optgroup label="🌈 グループカラー">${groupThemeOptionsHtml}</optgroup>` +
                 groupedMemberThemeOptionsHtml;
         }
@@ -2961,19 +2319,16 @@
             for (const opt of oshiSelect.options) {
                 const group = opt.getAttribute('data-group');
                 if (group === 'all' || selectedCat === 'other' || group === selectedCat) {
-                    opt.style.display = '';
-                    opt.disabled = false;
+                    opt.style.display = ''; opt.disabled = false;
                 } else {
-                    opt.style.display = 'none';
-                    opt.disabled = true;
+                    opt.style.display = 'none'; opt.disabled = true;
                 }
             }
             oshiSelect.value = 'none';
         }
 
         function toggleSpoilerLabelInput() {
-            const cb = document.getElementById('is_spoiler_cb');
-            document.getElementById('spoiler_label_box').style.display = cb.checked ? 'block' : 'none';
+            document.getElementById('spoiler_label_box').style.display = document.getElementById('is_spoiler_cb').checked ? 'block' : 'none';
         }
 
         function wrapWithSpoiler() {
@@ -2992,47 +2347,31 @@
         function previewImage(input) {
             const wrap = document.getElementById('image_preview_wrap');
             const img = document.getElementById('image_preview_img');
-            if (!input.files || !input.files[0]) {
-                state.selectedImageDataUrl = null;
-                wrap.style.display = 'none';
-                return;
-            }
-            const file = input.files[0];
+            if (!input.files || !input.files[0]) { state.selectedImageDataUrl = null; wrap.style.display = 'none'; return; }
             const reader = new FileReader();
             reader.onload = function(e) {
                 const tempImg = new Image();
                 tempImg.onload = function() {
                     const maxDim = 900;
-                    let w = tempImg.width;
-                    let h = tempImg.height;
+                    let w = tempImg.width, h = tempImg.height;
                     if (w > maxDim || h > maxDim) {
-                        if (w > h) {
-                            h = Math.round(h * maxDim / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round(w * maxDim / h);
-                            h = maxDim;
-                        }
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
                     }
                     const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
+                    canvas.width = w; canvas.height = h;
                     canvas.getContext('2d').drawImage(tempImg, 0, 0, w, h);
                     const compressed = canvas.toDataURL('image/jpeg', 0.78);
                     if (compressed.length > MAX_IMAGE_DATA_URL_LEN) {
-                        state.selectedImageDataUrl = null;
-                        wrap.style.display = 'none';
-                        input.value = '';
+                        state.selectedImageDataUrl = null; wrap.style.display = 'none'; input.value = '';
                         showMessage('画像サイズが大きすぎるため添付できません。別の画像をお試しください。', true);
                         return;
                     }
-                    state.selectedImageDataUrl = compressed;
-                    img.src = compressed;
-                    wrap.style.display = 'flex';
+                    state.selectedImageDataUrl = compressed; img.src = compressed; wrap.style.display = 'flex';
                 };
                 tempImg.src = e.target.result;
             };
-            reader.readAsDataURL(file);
+            reader.readAsDataURL(input.files[0]);
         }
 
         function clearSelectedImage() {
@@ -3080,10 +2419,7 @@
             setPostFormOpen(false);
         }
 
-        function cancelEdit() {
-            resetForm();
-            showMessage('編集モードをキャンセルしました。');
-        }
+        function cancelEdit() { resetForm(); showMessage('編集モードをキャンセルしました。'); }
 
         async function handlePostSubmit(e) {
             e.preventDefault();
@@ -3093,11 +2429,7 @@
 
             if (!editTargetId) {
                 const remain = getRemainingCooldownSec();
-                if (remain > 0) {
-                    updateCooldownUI();
-                    showMessage(`連投防止のため、あと ${remain} 秒待ってから投稿してください。`, true);
-                    return;
-                }
+                if (remain > 0) { updateCooldownUI(); showMessage(`連投防止のため、あと ${remain} 秒待ってから投稿してください。`, true); return; }
             }
 
             const rawCategory = document.getElementById('category_select').value;
@@ -3115,24 +2447,12 @@
             const rawPass = document.getElementById('pass_input').value;
             const removeImage = document.getElementById('remove_image_cb').checked;
 
-            if (!name || !comment) {
-                showMessage('名前とコメントは必須です。', true);
-                return;
-            }
-            if (name.length > MAX_NAME_LEN) {
-                showMessage(`名前は ${MAX_NAME_LEN} 文字以内で入力してください。`, true);
-                return;
-            }
-            if (comment.length > MAX_COMMENT_LEN) {
-                showMessage(`コメントは ${MAX_COMMENT_LEN} 文字以内で入力してください。`, true);
-                return;
-            }
+            if (!name || !comment) { showMessage('名前とコメントは必須です。', true); return; }
+            if (name.length > MAX_NAME_LEN) { showMessage(`名前は ${MAX_NAME_LEN} 文字以内で入力してください。`, true); return; }
+            if (comment.length > MAX_COMMENT_LEN) { showMessage(`コメントは ${MAX_COMMENT_LEN} 文字以内で入力してください。`, true); return; }
 
             const matchedNg = findMatchedNgWord(name, comment, spoilerLabel);
-            if (matchedNg) {
-                showMessage(`🚫 不適切な表現・禁止ワード（「${matchedNg}」）が含まれているため投稿できません。内容を修正してください。`, true);
-                return;
-            }
+            if (matchedNg) { showMessage(`🚫 不適切な表現・禁止ワード（「${matchedNg}」）が含まれているため投稿できません。内容を修正してください。`, true); return; }
 
             submitBtn.disabled = true;
             try {
@@ -3140,37 +2460,18 @@
                     const newId = await getNextPostId();
                     const hashedPass = await hashPassword(rawPass);
                     const newPost = {
-                        id: newId,
-                        category,
-                        oshi: primaryOshi,
-                        oshis: oshisToSave,
-                        tags: tagsToSave,
-                        reply_to: replyTo,
-                        name,
-                        comment,
-                        image: state.selectedImageDataUrl || null,
-                        is_spoiler: isSpoiler,
-                        spoiler_label: spoilerLabel,
-                        date: nowFormatted(),
-                        pass: hashedPass,
-                        likes: 0,
-                        reports: 0,
-                        pinned: false
+                        id: newId, category, oshi: primaryOshi, oshis: oshisToSave, tags: tagsToSave,
+                        reply_to: replyTo, name, comment, image: state.selectedImageDataUrl || null,
+                        is_spoiler: isSpoiler, spoiler_label: spoilerLabel, date: nowFormatted(),
+                        pass: hashedPass, likes: 0, reports: 0, pinned: false
                     };
-
-                    if (useFirebase) {
-                        await set(ref(db, `bbs_posts/${newId}`), newPost);
-                    } else {
+                    if (useFirebase) await set(ref(db, `bbs_posts/${newId}`), newPost);
+                    else {
                         const nextPosts = [...postsCache, newPost];
-                        if (saveLocalPosts(nextPosts)) {
-                            postsCache = nextPosts;
-                            render();
-                        }
+                        if (saveLocalPosts(nextPosts)) { postsCache = nextPosts; render(); }
                     }
-
                     initialLastSeenId = Math.max(initialLastSeenId, newId);
                     saveLastSeenId(initialLastSeenId);
-
                     saveUserProfile(name, category, oshisToSave);
                     clearDraft(false);
                     recordPostTimestamp();
@@ -3184,45 +2485,21 @@
                     if (!target || (originalDate && target.date !== originalDate)) {
                         target = postsCache.find(p => originalDate && p.date === originalDate);
                     }
-                    if (!target) {
-                        showMessage('編集対象の投稿はすでに削除されたため、更新を中止しました。', true);
-                        resetForm();
-                        return;
-                    }
+                    if (!target) { showMessage('編集対象の投稿はすでに削除されたため、更新を中止しました。', true); resetForm(); return; }
                     const actualTargetId = Number(target.id);
-
                     let nextImage = target.image || null;
-                    if (state.selectedImageDataUrl) {
-                        nextImage = state.selectedImageDataUrl;
-                    } else if (removeImage) {
-                        nextImage = null;
-                    }
+                    if (state.selectedImageDataUrl) nextImage = state.selectedImageDataUrl;
+                    else if (removeImage) nextImage = null;
 
                     const nextPass = rawPass !== '' ? await hashPassword(rawPass) : (target.pass || '');
                     const updates = {
-                        category,
-                        oshi: primaryOshi,
-                        oshis: oshisToSave,
-                        tags: tagsToSave,
-                        reply_to: replyTo,
-                        name,
-                        comment,
-                        image: nextImage,
-                        is_spoiler: isSpoiler,
-                        spoiler_label: spoilerLabel,
-                        date: nowFormatted() + ' (編集済)',
-                        pass: nextPass
+                        category, oshi: primaryOshi, oshis: oshisToSave, tags: tagsToSave,
+                        reply_to: replyTo, name, comment, image: nextImage,
+                        is_spoiler: isSpoiler, spoiler_label: spoilerLabel,
+                        date: nowFormatted() + ' (編集済)', pass: nextPass
                     };
-
-                    if (useFirebase) {
-                        await update(ref(db, `bbs_posts/${actualTargetId}`), updates);
-                    } else {
-                        Object.assign(target, updates);
-                        if (saveLocalPosts(postsCache)) {
-                            render();
-                        }
-                    }
-
+                    if (useFirebase) await update(ref(db, `bbs_posts/${actualTargetId}`), updates);
+                    else { Object.assign(target, updates); if (saveLocalPosts(postsCache)) render(); }
                     resetForm();
                     showMessage(`投稿番号 ${actualTargetId} を編集しました！`);
                 }
@@ -3237,18 +2514,11 @@
 
         async function handleDeleteSubmit(e) {
             e.preventDefault();
-            if (isCurrentlyEditingAnyPost()) {
-                showMessage('⚠️ 投稿の編集中は削除操作を行えません。先に編集を完了またはキャンセルしてください。', true);
-                return;
-            }
+            if (isCurrentlyEditingAnyPost()) { showMessage('⚠️ 投稿の編集中は削除操作を行えません。先に編集を完了またはキャンセルしてください。', true); return; }
             const deleteId = parseInt(document.getElementById('delete_id_input').value, 10);
             const deletePass = document.getElementById('delete_pass_input').value;
             const target = postsCache.find(p => Number(p.id) === deleteId);
-
-            if (!target) {
-                showMessage('指定された投稿番号が見つかりません。', true);
-                return;
-            }
+            if (!target) { showMessage('指定された投稿番号が見つかりません。', true); return; }
 
             const role = await verifyPostOrAdminPassword(deletePass, target.pass);
             if (role) {
@@ -3273,11 +2543,7 @@
             const editId = parseInt(document.getElementById('edit_id_input').value, 10);
             const editPass = document.getElementById('edit_pass_input').value;
             const target = postsCache.find(p => Number(p.id) === editId);
-
-            if (!target) {
-                showMessage('指定された投稿番号が見つかりません。', true);
-                return;
-            }
+            if (!target) { showMessage('指定された投稿番号が見つかりません。', true); return; }
 
             const role = await verifyPostOrAdminPassword(editPass, target.pass);
             if (role) {
@@ -3291,19 +2557,11 @@
 
         async function handlePinSubmit(e) {
             e.preventDefault();
-            if (!isAdminMode) {
-                showMessage('ピン留め操作には「管理者モード」をONにする必要があります。', true);
-                return;
-            }
+            if (!isAdminMode) { showMessage('ピン留め操作には「管理者モード」をONにする必要があります。', true); return; }
             const pinId = parseInt(document.getElementById('pin_id_input').value, 10);
             const pinPass = document.getElementById('pin_pass_input').value;
-
             const role = await verifyPostOrAdminPassword(pinPass, null);
-            if (role !== 'admin') {
-                showMessage('管理者マスターパスワードが一致しません。', true);
-                return;
-            }
-
+            if (role !== 'admin') { showMessage('管理者マスターパスワードが一致しません。', true); return; }
             document.getElementById('pin_id_input').value = '';
             document.getElementById('pin_pass_input').value = '';
             await togglePinById(pinId);
@@ -3312,7 +2570,6 @@
         async function toggleLike(id) {
             const numId = Number(id);
             if (!Number.isFinite(numId)) return;
-
             const target = postsCache.find(p => Number(p.id) === numId);
             const uniqueKey = target ? getPostUniqueKey(target) : '';
             const alreadyLiked = target ? isPostLiked(target) : state.likedIds.has(numId);
@@ -3325,24 +2582,17 @@
                 state.likedIds.add(numId);
                 if (uniqueKey) likedKeysSet.add(uniqueKey);
             }
-
             saveIdSet(LIKED_IDS_STORAGE_KEY, state.likedIds);
             saveStringSet(LIKED_KEYS_STORAGE_KEY, likedKeysSet);
 
-            if (target) {
-                target.likes = Math.max(0, (Number(target.likes) || 0) + delta);
-            }
+            if (target) target.likes = Math.max(0, (Number(target.likes) || 0) + delta);
             render();
 
             if (useFirebase) {
                 try {
                     const likesRef = ref(db, `bbs_posts/${numId}/likes`);
-                    await runTransaction(likesRef, (currentLikes) => {
-                        return Math.max(0, (Number(currentLikes) || 0) + delta);
-                    });
-                } catch (err) {
-                    console.error(err);
-                }
+                    await runTransaction(likesRef, (currentLikes) => Math.max(0, (Number(currentLikes) || 0) + delta));
+                } catch (err) { console.error(err); }
             } else if (target) {
                 saveLocalPosts(postsCache);
             }
@@ -3350,14 +2600,8 @@
 
         async function reportPost(id) {
             const numId = Number(id);
-            if (state.reportedIds.has(numId)) {
-                showMessage('この投稿はすでに通報済みです。', true);
-                return;
-            }
-            if (!confirm(`投稿 No.${numId} を不適切な投稿として通報しますか？`)) {
-                return;
-            }
-
+            if (state.reportedIds.has(numId)) { showMessage('この投稿はすでに通報済みです。', true); return; }
+            if (!confirm(`投稿 No.${numId} を不適切な投稿として通報しますか？`)) return;
             state.reportedIds.add(numId);
             saveIdSet(REPORTED_IDS_STORAGE_KEY, state.reportedIds);
 
@@ -3366,16 +2610,10 @@
                     const repRef = ref(db, `bbs_posts/${numId}/reports`);
                     await runTransaction(repRef, (cur) => (Number(cur) || 0) + 1);
                     showMessage(`🚩 投稿 No.${numId} の通報を受け付けました。ご協力ありがとうございます。`);
-                } catch (err) {
-                    console.error(err);
-                }
+                } catch (err) { console.error(err); }
             } else {
                 const target = postsCache.find(p => Number(p.id) === numId);
-                if (target) {
-                    target.reports = (Number(target.reports) || 0) + 1;
-                    saveLocalPosts(postsCache);
-                    render();
-                }
+                if (target) { target.reports = (Number(target.reports) || 0) + 1; saveLocalPosts(postsCache); render(); }
                 showMessage(`🚩 投稿 No.${numId} の通報を受け付けました。`);
             }
         }
@@ -3388,13 +2626,10 @@
             } else {
                 const snippet = String(targetPost.comment || '').slice(0, 120) + ((targetPost.comment || '').length > 120 ? '…' : '');
                 tooltip.innerHTML = `
-                    <div style="font-weight:bold;color:var(--theme-color);margin-bottom:4px;">
-                        ↩ No.${targetPost.id} ${escapeHtml(targetPost.name)}
-                    </div>
+                    <div style="font-weight:bold;color:var(--theme-color);margin-bottom:4px;">↩ No.${targetPost.id} ${escapeHtml(targetPost.name)}</div>
                     <div style="white-space:pre-wrap;line-height:1.4;">${escapeHtml(snippet)}</div>
                 `;
             }
-
             const rect = targetEl.getBoundingClientRect();
             tooltip.style.display = 'block';
             const top = Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.bottom + 6);
@@ -3410,11 +2645,8 @@
 
         function toggleReplyThread(postId) {
             const numId = Number(postId);
-            if (state.expandedReplyIds.has(numId)) {
-                state.expandedReplyIds.delete(numId);
-            } else {
-                state.expandedReplyIds.add(numId);
-            }
+            if (state.expandedReplyIds.has(numId)) state.expandedReplyIds.delete(numId);
+            else state.expandedReplyIds.add(numId);
             render();
         }
 
@@ -3451,49 +2683,25 @@
         }
 
         function clearSearch() {
-            state.q = '';
-            state.oshi = 'all';
-            state.tag = 'all';
-            state.page = 1;
+            state.q = ''; state.oshi = 'all'; state.tag = 'all'; state.page = 1;
             document.getElementById('search_q_input').value = '';
             document.getElementById('search_oshi_select').value = 'all';
             document.getElementById('search_tag_select').value = 'all';
             render();
         }
 
-        function toggleHideSpoiler() {
-            state.hideSpoiler = !state.hideSpoiler;
-            state.page = 1;
-            render();
-        }
-
-        function toggleOnlyImage() {
-            state.onlyImage = !state.onlyImage;
-            state.page = 1;
-            render();
-        }
-
-        function changePage(page) {
-            state.page = page;
-            render();
-            document.getElementById('list-top').scrollIntoView({ behavior: 'smooth' });
-        }
+        function toggleHideSpoiler() { state.hideSpoiler = !state.hideSpoiler; state.page = 1; render(); }
+        function toggleOnlyImage() { state.onlyImage = !state.onlyImage; state.page = 1; render(); }
+        function changePage(page) { state.page = page; render(); document.getElementById('list-top').scrollIntoView({ behavior: 'smooth' }); }
 
         function jumpToPost(id) {
             const el = document.getElementById('post-' + id);
             if (el) {
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             } else {
-                state.cat = 'all';
-                state.q = '';
-                state.oshi = 'all';
-                state.tag = 'all';
-                state.onlyImage = false;
-                state.page = 1;
+                state.cat = 'all'; state.q = ''; state.oshi = 'all'; state.tag = 'all'; state.onlyImage = false; state.page = 1;
                 render();
-                setTimeout(() => {
-                    document.getElementById('post-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }, 50);
+                setTimeout(() => { document.getElementById('post-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
             }
         }
 
@@ -3508,15 +2716,9 @@
             if (!isAdminMode) return '';
             return `
                 <span class="admin-card-actions">
-                    <button type="button" class="admin-card-btn" data-admin-pin-id="${row.id}">
-                        ${row.pinned ? '📌 固定解除' : '📌 ピン留め'}
-                    </button>
-                    <button type="button" class="admin-card-btn" data-admin-edit-id="${row.id}">
-                        ✏️ 編集
-                    </button>
-                    <button type="button" class="admin-card-btn danger" data-admin-del-id="${row.id}">
-                        🗑️ 削除
-                    </button>
+                    <button type="button" class="admin-card-btn" data-admin-pin-id="${row.id}">${row.pinned ? '📌 固定解除' : '📌 ピン留め'}</button>
+                    <button type="button" class="admin-card-btn" data-admin-edit-id="${row.id}">✏️ 編集</button>
+                    <button type="button" class="admin-card-btn danger" data-admin-del-id="${row.id}">🗑️ 削除</button>
                 </span>
             `;
         }
@@ -3532,31 +2734,20 @@
         function buildPostBodyHtml(row) {
             const isSpoiler = Boolean(row.is_spoiler);
             const isReported = (Number(row.reports) || 0) >= REPORT_HIDE_THRESHOLD;
-            const spoilerTitle = row.spoiler_label
-                ? highlightText(row.spoiler_label, state.q)
-                : 'ネタバレ注意！内容を表示する';
+            const spoilerTitle = row.spoiler_label ? highlightText(row.spoiler_label, state.q) : 'ネタバレ注意！内容を表示する';
             const tagsHtml = buildPostTagsHtml(row);
             const commentHtml = `<div class="post-comment">${formatComment(row.comment, state.hideSpoiler, state.q)}</div>`;
-            const imageHtml = row.image
-                ? `<div class="post-image-wrap"><img src="${escapeHtml(row.image)}" alt="添付画像" data-zoom-img="1"></div>`
-                : '';
-
+            const imageHtml = row.image ? `<div class="post-image-wrap"><img src="${escapeHtml(row.image)}" alt="添付画像" data-zoom-img="1"></div>` : '';
             const inner = tagsHtml + commentHtml + imageHtml;
 
-            if (isReported) {
-                return `<details class="reported-box"><summary>🚩 通報が一定数集まったため自動折りたたみ中です（クリックして内容を確認）</summary><div style="margin-top:8px;">${inner}</div></details>`;
-            }
-            if (isSpoiler) {
-                return `<details class="spoiler-box"><summary>⚠️ ${spoilerTitle}</summary>${inner}</details>`;
-            }
+            if (isReported) return `<details class="reported-box"><summary>🚩 通報が一定数集まったため自動折りたたみ中です（クリックして内容を確認）</summary><div style="margin-top:8px;">${inner}</div></details>`;
+            if (isSpoiler) return `<details class="spoiler-box"><summary>⚠️ ${spoilerTitle}</summary>${inner}</details>`;
             return inner;
         }
 
         function render() {
             const posts = postsCache;
-            if (state.showStats) {
-                renderStats();
-            }
+            if (state.showStats) renderStats();
 
             const repliesMap = new Map();
             for (const p of posts) {
@@ -3566,23 +2757,18 @@
                     repliesMap.get(parentId).push(p);
                 }
             }
-            for (const list of repliesMap.values()) {
-                list.sort((a, b) => Number(a.id) - Number(b.id));
-            }
+            for (const list of repliesMap.values()) list.sort((a, b) => Number(a.id) - Number(b.id));
 
             const unreadPosts = posts.filter(p => Number(p.id) > initialLastSeenId);
             const unreadBanner = document.getElementById('unread_banner');
             if (unreadPosts.length > 0) {
-                document.getElementById('unread_banner_text').textContent =
-                    `✨ 前回のアクセス以降に ${unreadPosts.length} 件の新しい投稿があります！`;
+                document.getElementById('unread_banner_text').textContent = `✨ 前回のアクセス以降に ${unreadPosts.length} 件の新しい投稿があります！`;
                 unreadBanner.style.display = 'flex';
             } else {
                 unreadBanner.style.display = 'none';
             }
 
-            const pinnedPosts = posts
-                .filter(p => Boolean(p.pinned))
-                .sort((a, b) => Number(b.id) - Number(a.id));
+            const pinnedPosts = posts.filter(p => Boolean(p.pinned)).sort((a, b) => Number(b.id) - Number(a.id));
             const pinnedSection = document.getElementById('pinned_section');
             const pinnedList = document.getElementById('pinned_list');
             if (pinnedPosts.length > 0) {
@@ -3600,12 +2786,7 @@
                                 <span class="jump-link" style="color:#1890ff;" data-jump-id="${row.id}">元の投稿へ移動 ↓</span>
                             </div>
                             ${buildPostBodyHtml(row)}
-                            <div class="post-footer">
-                                <div class="post-footer-right">
-                                    ${buildShareActionsHtml(row)}
-                                    ${buildAdminCardActionsHtml(row)}
-                                </div>
-                            </div>
+                            <div class="post-footer"><div class="post-footer-right">${buildShareActionsHtml(row)}${buildAdminCardActionsHtml(row)}</div></div>
                         </div>
                     `;
                 }).join('');
@@ -3642,9 +2823,7 @@
                                 <div class="post-footer-right">
                                     ${buildShareActionsHtml(row)}
                                     ${buildAdminCardActionsHtml(row)}
-                                    <button type="button" class="like-btn ${likedClass}" data-like-id="${row.id}">
-                                        🙏 尊い！ <span>${Number(row.likes) || 0}</span>
-                                    </button>
+                                    <button type="button" class="like-btn ${likedClass}" data-like-id="${row.id}">🙏 尊い！ <span>${Number(row.likes) || 0}</span></button>
                                 </div>
                             </div>
                         </div>
@@ -3656,9 +2835,7 @@
             }
 
             document.getElementById('category_tabs').innerHTML = Object.entries(CATEGORIES).map(([k, label]) => `
-                <button type="button" class="tab ${state.cat === k ? 'active' : ''}" data-cat="${k}">
-                    ${escapeHtml(label)}
-                </button>
+                <button type="button" class="tab ${state.cat === k ? 'active' : ''}" data-cat="${k}">${escapeHtml(label)}</button>
             `).join('');
 
             const qLower = state.q.toLowerCase();
@@ -3679,24 +2856,17 @@
 
             let hiddenSpoilerCount = 0;
             const filtered = baseFiltered.filter(p => {
-                if (state.hideSpoiler && p.is_spoiler) {
-                    hiddenSpoilerCount++;
-                    return false;
-                }
+                if (state.hideSpoiler && p.is_spoiler) { hiddenSpoilerCount++; return false; }
                 return true;
             }).sort((a, b) => Number(b.id) - Number(a.id));
 
             const spoilerBtn = document.getElementById('spoiler_toggle_btn');
             spoilerBtn.classList.toggle('active', state.hideSpoiler);
-            spoilerBtn.textContent = state.hideSpoiler
-                ? '🛡️ ネタバレ回避モード：ON（解除）'
-                : '🛡️ ネタバレ回避モード：OFF（隠す）';
+            spoilerBtn.textContent = state.hideSpoiler ? '🛡️ ネタバレ回避モード：ON（解除）' : '🛡️ ネタバレ回避モード：OFF（隠す）';
 
             const imageBtn = document.getElementById('image_toggle_btn');
             imageBtn.classList.toggle('active', state.onlyImage);
-            imageBtn.textContent = state.onlyImage
-                ? '📷 画像付き投稿のみ：ON（解除）'
-                : '📷 画像付き投稿のみ：OFF（写真だけ表示）';
+            imageBtn.textContent = state.onlyImage ? '📷 画像付き投稿のみ：ON（解除）' : '📷 画像付き投稿のみ：OFF（写真だけ表示）';
 
             const hiddenNote = document.getElementById('spoiler_hidden_note');
             if (state.hideSpoiler && hiddenSpoilerCount > 0) {
@@ -3706,8 +2876,7 @@
                 hiddenNote.style.display = 'none';
             }
 
-            document.getElementById('clear_search_btn').style.display =
-                (state.q !== '' || state.oshi !== 'all' || state.tag !== 'all') ? 'inline-block' : 'none';
+            document.getElementById('clear_search_btn').style.display = (state.q !== '' || state.oshi !== 'all' || state.tag !== 'all') ? 'inline-block' : 'none';
 
             const totalFiltered = filtered.length;
             const totalPages = Math.max(1, Math.ceil(totalFiltered / PER_PAGE));
@@ -3724,9 +2893,7 @@
             if (state.tag !== 'all') statusParts.push(`【#${escapeHtml(state.tag)}】`);
             if (state.q !== '') statusParts.push(`「${escapeHtml(state.q)}」`);
             if (state.oshi !== 'all' && MEMBERS[state.oshi]) statusParts.push(`【${escapeHtml(getOshiBadgeText(MEMBERS[state.oshi]))}】`);
-            document.getElementById('search_status_info').innerHTML = statusParts.length > 0
-                ? '絞り込み条件：' + statusParts.join(' ')
-                : '';
+            document.getElementById('search_status_info').innerHTML = statusParts.length > 0 ? '絞り込み条件：' + statusParts.join(' ') : '';
 
             const container = document.getElementById('posts_container');
             if (totalFiltered === 0) {
@@ -3786,18 +2953,12 @@
                             ${replyBadge}
                             ${buildPostBodyHtml(row)}
                             <div class="post-footer">
-                                <div class="post-footer-left">
-                                    ${repliesBtnHtml}
-                                </div>
+                                <div class="post-footer-left">${repliesBtnHtml}</div>
                                 <div class="post-footer-right">
                                     ${buildShareActionsHtml(row)}
                                     ${buildAdminCardActionsHtml(row)}
-                                    <button type="button" class="report-btn ${reportedClass}" data-report-id="${row.id}" title="不適切な投稿を通報">
-                                        🚩 ${state.reportedIds.has(numId) ? '通報済' : '通報'}
-                                    </button>
-                                    <button type="button" class="like-btn ${likedClass}" data-like-id="${row.id}">
-                                        🙏 尊い！ <span>${Number(row.likes) || 0}</span>
-                                    </button>
+                                    <button type="button" class="report-btn ${reportedClass}" data-report-id="${row.id}" title="不適切な投稿を通報">🚩 ${state.reportedIds.has(numId) ? '通報済' : '通報'}</button>
+                                    <button type="button" class="like-btn ${likedClass}" data-like-id="${row.id}">🙏 尊い！ <span>${Number(row.likes) || 0}</span></button>
                                 </div>
                             </div>
                             ${repliesThreadHtml}
@@ -3813,28 +2974,22 @@
                 let html = state.page > 1
                     ? `<button type="button" class="page-link" data-page="${state.page - 1}">« 前のページ</button>`
                     : `<span class="page-link disabled">« 前のページ</span>`;
-
                 const startPage = Math.max(1, state.page - 2);
                 const endPage = Math.min(totalPages, state.page + 2);
-
                 if (startPage > 1) {
                     html += `<button type="button" class="page-link" data-page="1">1</button>`;
                     if (startPage > 2) html += `<span style="color:#999;">…</span>`;
                 }
-
                 for (let p = startPage; p <= endPage; p++) {
                     html += `<button type="button" class="page-link ${p === state.page ? 'active' : ''}" data-page="${p}">${p}</button>`;
                 }
-
                 if (endPage < totalPages) {
                     if (endPage < totalPages - 1) html += `<span style="color:#999;">…</span>`;
                     html += `<button type="button" class="page-link" data-page="${totalPages}">${totalPages}</button>`;
                 }
-
                 html += state.page < totalPages
                     ? `<button type="button" class="page-link" data-page="${state.page + 1}">次のページ »</button>`
                     : `<span class="page-link disabled">次のページ »</span>`;
-
                 nav.innerHTML = html;
             }
         }
@@ -3857,26 +3012,19 @@
                 try {
                     const data = JSON.parse(e.target.result);
                     if (!Array.isArray(data)) throw new Error('Invalid format');
-
-                    const normalized = data
-                        .filter(Boolean)
-                        .sort((a, b) => Number(a.id) - Number(b.id))
-                        .map((item, idx) => ({
-                            ...item,
-                            id: idx + 1,
-                            name: String(item.name || '匿名ライバー').slice(0, MAX_NAME_LEN),
-                            comment: String(item.comment || '').slice(0, MAX_COMMENT_LEN),
-                            date: String(item.date || nowFormatted()),
-                            likes: Math.max(0, Number(item.likes) || 0),
-                            reports: Math.max(0, Number(item.reports) || 0),
-                            image: item.image && String(item.image).length <= MAX_IMAGE_DATA_URL_LEN ? item.image : null
-                        }));
-
+                    const normalized = data.filter(Boolean).sort((a, b) => Number(a.id) - Number(b.id)).map((item, idx) => ({
+                        ...item,
+                        id: idx + 1,
+                        name: String(item.name || '匿名ライバー').slice(0, MAX_NAME_LEN),
+                        comment: String(item.comment || '').slice(0, MAX_COMMENT_LEN),
+                        date: String(item.date || nowFormatted()),
+                        likes: Math.max(0, Number(item.likes) || 0),
+                        reports: Math.max(0, Number(item.reports) || 0),
+                        image: item.image && String(item.image).length <= MAX_IMAGE_DATA_URL_LEN ? item.image : null
+                    }));
                     if (useFirebase) {
                         const postsMap = {};
-                        for (const item of normalized) {
-                            postsMap[item.id] = item;
-                        }
+                        for (const item of normalized) postsMap[item.id] = item;
                         await set(ref(db, 'bbs_posts'), normalized.length > 0 ? postsMap : null);
                         await set(ref(db, 'bbs_meta/last_id'), normalized.length);
                         state.page = 1;
@@ -3887,9 +3035,7 @@
                         handlePostsLoaded();
                         showMessage(`${normalized.length} 件の投稿データを読み込みました！`);
                     }
-                } catch (err) {
-                    alert('JSONファイルの形式が正しくありません。');
-                }
+                } catch (err) { alert('JSONファイルの形式が正しくありません。'); }
                 input.value = '';
             };
             reader.readAsText(file);
@@ -3904,19 +3050,13 @@
             startCooldownWatcher();
 
             let savedDark = false;
-            try {
-                savedDark = localStorage.getItem(DARK_MODE_STORAGE_KEY) === '1';
-            } catch (e) {}
+            try { savedDark = localStorage.getItem(DARK_MODE_STORAGE_KEY) === '1'; } catch (e) {}
             applyDarkMode(savedDark);
 
             let savedTheme = 'default';
-            try {
-                savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'default';
-            } catch (e) {}
+            try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'default'; } catch (e) {}
             const themeSelect = document.getElementById('theme_oshi_select');
-            if (themeSelect && (GROUP_THEMES[savedTheme] || MEMBERS[savedTheme])) {
-                themeSelect.value = savedTheme;
-            }
+            if (themeSelect && (GROUP_THEMES[savedTheme] || MEMBERS[savedTheme])) themeSelect.value = savedTheme;
             applyOshiTheme(savedTheme);
 
             document.getElementById('admin_mode_btn').addEventListener('click', toggleAdminLoginBar);
@@ -3926,10 +3066,7 @@
                 document.getElementById('admin_mode_pass_input').value = '';
             });
             document.getElementById('admin_mode_pass_input').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    confirmAdminLogin();
-                }
+                if (e.key === 'Enter') { e.preventDefault(); confirmAdminLogin(); }
             });
 
             document.getElementById('toggle_rule_guide_btn').addEventListener('click', () => {
@@ -3948,20 +3085,14 @@
             document.getElementById('toggle_manage_form_btn').addEventListener('click', toggleManageForm);
             document.getElementById('category_select').addEventListener('change', () => {
                 filterOshiOptions();
-                if (state.selectedOshis.length > 0) {
-                    state.selectedOshis = [];
-                    renderSelectedOshiChips();
-                }
+                if (state.selectedOshis.length > 0) { state.selectedOshis = []; renderSelectedOshiChips(); }
                 saveDraft();
             });
             document.getElementById('oshi_select').addEventListener('change', handleOshiSelectChange);
             document.getElementById('clear_oshi_btn').addEventListener('click', clearSelectedOshis);
             document.getElementById('image_input').addEventListener('change', (e) => previewImage(e.target));
             document.getElementById('clear_image_btn').addEventListener('click', clearSelectedImage);
-            document.getElementById('is_spoiler_cb').addEventListener('change', () => {
-                toggleSpoilerLabelInput();
-                saveDraft();
-            });
+            document.getElementById('is_spoiler_cb').addEventListener('change', () => { toggleSpoilerLabelInput(); saveDraft(); });
             document.getElementById('wrap_spoiler_btn').addEventListener('click', wrapWithSpoiler);
             document.getElementById('cancel_edit_btn').addEventListener('click', cancelEdit);
             document.getElementById('clear_draft_btn').addEventListener('click', () => clearDraft(true));
@@ -3982,107 +3113,52 @@
             document.getElementById('import_json_input').addEventListener('change', (e) => importJson(e.target));
 
             document.getElementById('jump_unread_btn').addEventListener('click', () => {
-                const oldestUnread = postsCache
-                    .filter(p => Number(p.id) > initialLastSeenId)
-                    .sort((a, b) => Number(a.id) - Number(b.id))[0];
+                const oldestUnread = postsCache.filter(p => Number(p.id) > initialLastSeenId).sort((a, b) => Number(a.id) - Number(b.id))[0];
                 if (oldestUnread) jumpToPost(oldestUnread.id);
             });
             document.getElementById('mark_read_btn').addEventListener('click', markAllAsRead);
 
             document.body.addEventListener('mouseover', (e) => {
                 const previewTrigger = e.target.closest('[data-preview-reply-id]');
-                if (previewTrigger) {
-                    showReplyPreview(previewTrigger, previewTrigger.getAttribute('data-preview-reply-id'));
-                }
+                if (previewTrigger) showReplyPreview(previewTrigger, previewTrigger.getAttribute('data-preview-reply-id'));
             });
             document.body.addEventListener('mouseout', (e) => {
-                if (e.target.closest('[data-preview-reply-id]')) {
-                    hideReplyPreview();
-                }
+                if (e.target.closest('[data-preview-reply-id]')) hideReplyPreview();
             });
 
             document.body.addEventListener('click', (e) => {
                 const copyLinkBtn = e.target.closest('[data-copy-link-id]');
-                if (copyLinkBtn) {
-                    copyPostLink(copyLinkBtn.getAttribute('data-copy-link-id'));
-                    return;
-                }
+                if (copyLinkBtn) { copyPostLink(copyLinkBtn.getAttribute('data-copy-link-id')); return; }
                 const adminPinBtn = e.target.closest('[data-admin-pin-id]');
-                if (adminPinBtn) {
-                    togglePinById(adminPinBtn.getAttribute('data-admin-pin-id'));
-                    return;
-                }
+                if (adminPinBtn) { togglePinById(adminPinBtn.getAttribute('data-admin-pin-id')); return; }
                 const adminEditBtn = e.target.closest('[data-admin-edit-id]');
-                if (adminEditBtn) {
-                    quickEditPostById(adminEditBtn.getAttribute('data-admin-edit-id'));
-                    return;
-                }
+                if (adminEditBtn) { quickEditPostById(adminEditBtn.getAttribute('data-admin-edit-id')); return; }
                 const adminDelBtn = e.target.closest('[data-admin-del-id]');
-                if (adminDelBtn) {
-                    deletePostById(adminDelBtn.getAttribute('data-admin-del-id'));
-                    return;
-                }
+                if (adminDelBtn) { deletePostById(adminDelBtn.getAttribute('data-admin-del-id')); return; }
                 const toggleTagBtn = e.target.closest('[data-toggle-tag]');
-                if (toggleTagBtn) {
-                    togglePresetTag(toggleTagBtn.getAttribute('data-toggle-tag'));
-                    return;
-                }
+                if (toggleTagBtn) { togglePresetTag(toggleTagBtn.getAttribute('data-toggle-tag')); return; }
                 const filterTagBtn = e.target.closest('[data-filter-tag]');
-                if (filterTagBtn) {
-                    filterByTagPill(filterTagBtn.getAttribute('data-filter-tag'));
-                    return;
-                }
+                if (filterTagBtn) { filterByTagPill(filterTagBtn.getAttribute('data-filter-tag')); return; }
                 const removeOshiBtn = e.target.closest('[data-remove-oshi]');
-                if (removeOshiBtn) {
-                    removeSelectedOshi(removeOshiBtn.getAttribute('data-remove-oshi'));
-                    return;
-                }
+                if (removeOshiBtn) { removeSelectedOshi(removeOshiBtn.getAttribute('data-remove-oshi')); return; }
                 const likeBtn = e.target.closest('[data-like-id]');
-                if (likeBtn) {
-                    toggleLike(likeBtn.getAttribute('data-like-id'));
-                    return;
-                }
+                if (likeBtn) { toggleLike(likeBtn.getAttribute('data-like-id')); return; }
                 const reportBtn = e.target.closest('[data-report-id]');
-                if (reportBtn) {
-                    reportPost(reportBtn.getAttribute('data-report-id'));
-                    return;
-                }
+                if (reportBtn) { reportPost(reportBtn.getAttribute('data-report-id')); return; }
                 const toggleThreadBtn = e.target.closest('[data-toggle-thread-id]');
-                if (toggleThreadBtn) {
-                    toggleReplyThread(toggleThreadBtn.getAttribute('data-toggle-thread-id'));
-                    return;
-                }
+                if (toggleThreadBtn) { toggleReplyThread(toggleThreadBtn.getAttribute('data-toggle-thread-id')); return; }
                 const replyBtn = e.target.closest('[data-reply-id]');
-                if (replyBtn) {
-                    setReply(replyBtn.getAttribute('data-reply-id'));
-                    return;
-                }
+                if (replyBtn) { setReply(replyBtn.getAttribute('data-reply-id')); return; }
                 const jumpBtn = e.target.closest('[data-jump-id]');
-                if (jumpBtn) {
-                    e.preventDefault();
-                    hideReplyPreview();
-                    jumpToPost(jumpBtn.getAttribute('data-jump-id'));
-                    return;
-                }
+                if (jumpBtn) { e.preventDefault(); hideReplyPreview(); jumpToPost(jumpBtn.getAttribute('data-jump-id')); return; }
                 const catBtn = e.target.closest('[data-cat]');
-                if (catBtn) {
-                    selectCategory(catBtn.getAttribute('data-cat'));
-                    return;
-                }
+                if (catBtn) { selectCategory(catBtn.getAttribute('data-cat')); return; }
                 const pageBtn = e.target.closest('[data-page]');
-                if (pageBtn) {
-                    changePage(Number(pageBtn.getAttribute('data-page')));
-                    return;
-                }
+                if (pageBtn) { changePage(Number(pageBtn.getAttribute('data-page'))); return; }
                 const spoilerSpan = e.target.closest('[data-inline-spoiler]');
-                if (spoilerSpan) {
-                    spoilerSpan.classList.toggle('revealed');
-                    return;
-                }
+                if (spoilerSpan) { spoilerSpan.classList.toggle('revealed'); return; }
                 const zoomImg = e.target.closest('[data-zoom-img]');
-                if (zoomImg) {
-                    window.open(zoomImg.src, '_blank');
-                }
+                if (zoomImg) { window.open(zoomImg.src, '_blank'); }
             });
 
             if ('serviceWorker' in navigator && location.protocol === 'https:') {
