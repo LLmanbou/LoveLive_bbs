@@ -17,7 +17,7 @@ const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LdNlzQuAAAAALpxMezdmxuQBIrMx0E5ZJEHqJZm"
 
 // ★ 管理者権限を与えるGoogleアカウントのメールアドレスを設定してください
 const ADMIN_EMAILS = [
-    // "gakuinyarou@gmail.com"
+    "gakuinyarou@gmail.com"
 ];
 
 let auth = null;
@@ -671,6 +671,8 @@ function syncAdminModeUI(userEmail = '') {
     }
 }
 
+const GOOGLE_WEB_CLIENT_ID = "519653772130-v48a17htrhcuahi20hgchg1uf335g31v.apps.googleusercontent.com";
+
 async function handleAdminGoogleLogin() {
     if (!auth) {
         showMessage('Firebase Authentication が初期化されていません。', true);
@@ -680,25 +682,35 @@ async function handleAdminGoogleLogin() {
         await handleAdminLogout();
         return;
     }
-    try {
-        const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(auth, provider);
-        const email = result.user?.email || '';
-        if (ADMIN_EMAILS.includes(email)) {
-            isAdminMode = true;
-            syncAdminModeUI(email);
-            render();
-            showMessage(`🛡️ 管理者アカウント（${email}）で認証しました。`);
-        } else {
-            await signOut(auth);
-            isAdminMode = false;
-            syncAdminModeUI();
-            showMessage(`⚠️ このGoogleアカウント（${email}）には管理者権限がありません。app.js の ADMIN_EMAILS を確認してください。`, true);
-        }
-    } catch (err) {
-        console.error('Google login error:', err);
-        showMessage('Googleログインがキャンセルされたか、エラーが発生しました。', true);
+    if (!window.google || !google.accounts || !google.accounts.id) {
+        showMessage('Google認証スクリプトの読み込み中です。数秒後にもう一度お試しください。', true);
+        return;
     }
+    google.accounts.id.initialize({
+        client_id: GOOGLE_WEB_CLIENT_ID,
+        callback: async (response) => {
+            try {
+                const credential = GoogleAuthProvider.credential(response.credential);
+                const result = await signInWithCredential(auth, credential);
+                const email = result.user?.email || '';
+                if (ADMIN_EMAILS.includes(email)) {
+                    isAdminMode = true;
+                    syncAdminModeUI(email);
+                    render();
+                    showMessage(`🛡️ 管理者アカウント（${email}）で認証しました。`);
+                } else {
+                    await signOut(auth);
+                    isAdminMode = false;
+                    syncAdminModeUI();
+                    showMessage(`⚠️ このGoogleアカウント（${email}）には管理者権限がありません。`, true);
+                }
+            } catch (err) {
+                console.error('Credential login error:', err);
+                showMessage('Google認証の検証に失敗しました。', true);
+            }
+        }
+    });
+    google.accounts.id.prompt();
 }
 
 async function handleAdminLogout() {
@@ -2579,3 +2591,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
     initFirebaseOrLocal();
 });
+```[cite: 9]
+
+あわせて、`index.html` の `<head>` 内に以下の1行が入っていることも確認したうえで GitHub に反映してください。
+
+```html
+<script src="https://accounts.google.com/gsi/client" async defer></script>
