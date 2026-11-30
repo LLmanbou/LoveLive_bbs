@@ -95,7 +95,7 @@ const GROUP_THEMES = {
     group_musical: { name: 'スクールアイドルミュージカル（ルビーレッド）', shortName: 'ミュージカル', bg: '#ff0000', color: '#ffffff' },
     group_ikizulive: { name: 'イキヅライブ！（ブルーバード）', shortName: 'イキヅライブ', bg: '#ff5500', color: '#ffffff' }
 };
-};
+
 
 const GROUP_MEMBER_ORDER = [
     { label: "μ's", keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico'] },
