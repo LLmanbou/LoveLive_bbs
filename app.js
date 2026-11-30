@@ -2591,9 +2591,3 @@ window.addEventListener('DOMContentLoaded', () => {
 
     initFirebaseOrLocal();
 });
-```[cite: 9]
-
-あわせて、`index.html` の `<head>` 内に以下の1行が入っていることも確認したうえで GitHub に反映してください。
-
-```html
-<script src="https://accounts.google.com/gsi/client" async defer></script>
