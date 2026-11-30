@@ -42,7 +42,7 @@ const REPORTED_IDS_STORAGE_KEY = 'lovelive_bbs_reported_ids_v1';
 const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
 const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_mode_v1';
 const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
-const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
+
 
 const BOOKMARK_KEYS_STORAGE_KEY = 'lovelive_bbs_bookmark_keys_v1';
 const BOOKMARK_IDS_STORAGE_KEY = 'lovelive_bbs_bookmark_ids_v1';
