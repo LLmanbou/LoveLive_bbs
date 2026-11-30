@@ -45,6 +45,12 @@
         <div id="birthday_banner_actions" class="birthday-banner-actions"></div>
     </div>
 
+    <!-- 🎤 ライブ・イベントカウントダウンバナー -->
+    <div id="event_countdown_banner" class="birthday-banner" style="display: none;">
+        <div id="event_countdown_content" class="birthday-banner-text"></div>
+        <div id="event_countdown_actions" class="birthday-banner-actions"></div>
+    </div>
+
     <!-- 未読通知バナー -->
     <div id="unread_banner" class="unread-banner">
         <span id="unread_banner_text">✨ 前回のアクセス以降に新しい投稿があります！</span>
@@ -254,6 +260,15 @@
         <div id="pinned_list"></div>
     </div>
 
+    <!-- 🔥 直近で急上昇中の投稿ピックアップ -->
+    <div id="trending_section" class="pickup-box" style="display: none; border-color: #ffbb96;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h3 class="pickup-title" style="margin:0;color:#fa541c;">🔥 直近で急上昇中の投稿 TOP3</h3>
+            <div id="trending_window_tabs" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div id="trending_list"></div>
+    </div>
+
     <div id="pickup_section" class="pickup-box" style="display: none;">
         <h3 class="pickup-title">👑 人気の投稿ピックアップ（尊い！TOP3）</h3>
         <div id="pickup_list"></div>
@@ -263,8 +278,10 @@
         <h2 id="list-top" style="margin: 0;">💬 投稿一覧</h2>
         <div class="sort-tabs" id="sort_tabs">
             <button type="button" class="sort-tab active" data-sort="newest">🕒 新着順</button>
+            <button type="button" class="sort-tab" data-sort="trending">🔥 急上昇順</button>
             <button type="button" class="sort-tab" data-sort="likes">🙏 尊い！順</button>
             <button type="button" class="sort-tab" data-sort="replies">💬 返信が多い順</button>
+            <button type="button" class="sort-tab" data-sort="bookmarks">🔖 ブックマーク</button>
         </div>
     </div>
 
@@ -309,6 +326,7 @@
                 JSON読み込み
                 <input type="file" id="import_json_input" accept=".json,application/json" style="display: none;">
             </label>
+            <button type="button" id="back_to_top_btn" class="btn btn-sub" style="font-size: 0.85em; padding: 6px 12px;">▲ 上へ戻る</button>
         </div>
     </div>
 
@@ -323,3 +341,4 @@
     <script type="module" src="app.js"></script>
 </body>
 </html>
+```[cite: 6]
