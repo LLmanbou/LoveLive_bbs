@@ -660,7 +660,7 @@ function syncAdminModeUI(userEmail = '') {
 
     if (btn) {
         btn.classList.toggle('admin-active', isAdminMode);
-        btn.textContent = isAdminMode ? '🛡️ 管理者モード：ON' : '🛡️ 管理者Googleログイン';
+        btn.textContent = isAdminMode ? '🛡️ 管理者モード：ON' : '🛡️ 管理者ログイン';
     }
     if (statusBar && accountInfo) {
         if (isAdminMode) {
