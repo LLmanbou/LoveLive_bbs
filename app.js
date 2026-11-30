@@ -64,8 +64,8 @@ const UPCOMING_EVENTS = [
     // { name: 'イキヅライブ！ 関連イベント', date: '2027-02-14', group: 'ikizulive', tag: '雑談・質問', url: 'https://www.lovelive-anime.jp/' }
 ];
 
-// GitHub Actions 等で自動生成した events.json を読み込むURL
-const EVENTS_JSON_URL = './events.json';
+// GitHub Actions 等で自動生成した events.json を読み込むURL（ファイル配置後に './events.json' を設定）
+const EVENTS_JSON_URL = '';
 let dynamicUpcomingEvents = [];
 let selectedEventGroup = 'all';
 
@@ -510,7 +510,6 @@ async function loadExternalEventsJson() {
         // events.json が未配置・未更新でも UPCOMING_EVENTS で動作
     }
 }
-
 function normalizeEventGroup(rawGroup) {
     if (rawGroup && CATEGORIES[rawGroup] && rawGroup !== 'all') return rawGroup;
     return 'other';
