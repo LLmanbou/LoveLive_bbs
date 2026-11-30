@@ -43,7 +43,6 @@ const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
 const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_mode_v1';
 const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
 
-
 const BOOKMARK_KEYS_STORAGE_KEY = 'lovelive_bbs_bookmark_keys_v1';
 const BOOKMARK_IDS_STORAGE_KEY = 'lovelive_bbs_bookmark_ids_v1';
 
@@ -384,6 +383,8 @@ function saveVotedPollsMap(mapObj) {
 
 let likedKeysSet = loadStringSet(LIKED_KEYS_STORAGE_KEY);
 let votedPollsMap = loadVotedPollsMap();
+let bookmarkKeysSet = loadStringSet(BOOKMARK_KEYS_STORAGE_KEY);
+let bookmarkIdsSet = loadIdSet(BOOKMARK_IDS_STORAGE_KEY);
 
 function getPostUniqueKey(post) {
     if (!post) return '';
@@ -397,6 +398,56 @@ function isPostLiked(post) {
     if (!post) return false;
     const key = getPostUniqueKey(post);
     return (key && likedKeysSet.has(key)) || state.likedIds.has(Number(post.id));
+}
+
+function isPostBookmarked(post) {
+    if (!post) return false;
+    const key = getPostUniqueKey(post);
+    return (key && bookmarkKeysSet.has(key)) || bookmarkIdsSet.has(Number(post.id));
+}
+
+function toggleBookmark(postId) {
+    const numId = Number(postId);
+    const target = postsCache.find(p => Number(p.id) === numId);
+    const key = target ? getPostUniqueKey(target) : '';
+    const saved = target ? isPostBookmarked(target) : bookmarkIdsSet.has(numId);
+
+    if (saved) {
+        bookmarkIdsSet.delete(numId);
+        if (key) bookmarkKeysSet.delete(key);
+        showMessage(`⭐ 投稿 No.${numId} をブックマークから外しました。`);
+    } else {
+        bookmarkIdsSet.add(numId);
+        if (key) bookmarkKeysSet.add(key);
+        showMessage(`⭐ 投稿 No.${numId} をブックマークに保存しました！`);
+    }
+    saveIdSet(BOOKMARK_IDS_STORAGE_KEY, bookmarkIdsSet);
+    saveStringSet(BOOKMARK_KEYS_STORAGE_KEY, bookmarkKeysSet);
+    render();
+}
+
+async function resetReportsById(postId) {
+    const numId = Number(postId);
+    if (!isAdminMode) {
+        showMessage('通報リセットには管理者Googleログインが必要です。', true);
+        return;
+    }
+    const target = postsCache.find(p => Number(p.id) === numId);
+    if (!target) return;
+
+    try {
+        if (useFirebase) {
+            await update(ref(db, `bbs_posts/${numId}`), { reports: 0 });
+        } else {
+            target.reports = 0;
+            saveLocalPosts(postsCache);
+        }
+        render();
+        showMessage(`🛡️ 投稿 No.${numId} の通報カウントを 0 にリセットしました。`);
+    } catch (err) {
+        console.error(err);
+        showMessage('通報リセット中にエラーが発生しました。', true);
+    }
 }
 
 function loadLastSeenId() {
@@ -1004,7 +1055,7 @@ function buildOshiBadgesHtml(post) {
     if (keys.length === 0) return '';
     const badges = keys.map(k => {
         const info = MEMBERS[k];
-        return `<span class="oshi-badge" style="${getBadgeStyleAttr(info.bg)}">♥ ${escapeHtml(getOshiBadgeText(info))}</span>`;
+        return `<span class="oshi-badge" data-filter-oshi="${escapeHtml(k)}" style="${getBadgeStyleAttr(info.bg)}cursor:pointer;" title="この推しで絞り込む">♥ ${escapeHtml(getOshiBadgeText(info))}</span>`;
     }).join('');
     const wTag = keys.length >= 2 ? '<span class="w-oshi-tag">W推し</span>' : '';
     return `<span class="oshi-badges-group">${badges}${wTag}</span>`;
@@ -2144,6 +2195,17 @@ function filterByTagPill(tag) {
     render();
 }
 
+function filterByOshiKey(oshiKey) {
+    if (!oshiKey || !MEMBERS[oshiKey]) return;
+    state.oshi = oshiKey;
+    state.page = 1;
+    const sel = document.getElementById('search_oshi_select');
+    if (sel) sel.value = oshiKey;
+    document.getElementById('list-top')?.scrollIntoView({ behavior: 'smooth' });
+    render();
+    showMessage(`💖 「${getOshiBadgeText(MEMBERS[oshiKey])}」で絞り込みました。`);
+}
+
 function clearSearch() {
     state.q = ''; state.oshi = 'all'; state.tag = 'all'; state.page = 1;
     document.getElementById('search_q_input').value = '';
@@ -2176,8 +2238,13 @@ function markAllAsRead() {
 
 function buildAdminCardActionsHtml(row) {
     if (!isAdminMode) return '';
+    const repCount = Number(row.reports) || 0;
+    const resetBtnHtml = repCount > 0
+        ? `<button type="button" class="admin-card-btn" data-admin-reset-report-id="${row.id}">🚩 通報リセット (${repCount})</button>`
+        : '';
     return `
         <span class="admin-card-actions">
+            ${resetBtnHtml}
             <button type="button" class="admin-card-btn" data-admin-pin-id="${row.id}">${row.pinned ? '📌 固定解除' : '📌 ピン留め'}</button>
             <button type="button" class="admin-card-btn" data-admin-edit-id="${row.id}">✏️ 編集</button>
             <button type="button" class="admin-card-btn danger" data-admin-del-id="${row.id}">🗑️ 削除</button>
@@ -2191,6 +2258,11 @@ function buildShareActionsHtml(row) {
         <button type="button" class="share-btn" data-copy-link-id="${row.id}" title="この投稿へのリンクをコピー">🔗 リンク</button>
         <a href="${escapeHtml(xUrl)}" target="_blank" rel="noopener noreferrer" class="share-btn" title="Xでシェア">𝕏 シェア</a>
     `;
+}
+
+function buildBookmarkBtnHtml(row) {
+    const saved = isPostBookmarked(row);
+    return `<button type="button" class="bookmark-btn ${saved ? 'bookmarked' : ''}" data-bookmark-id="${row.id}" title="お気に入りに保存">${saved ? '⭐ 保存済' : '⭐ 保存'}</button>`;
 }
 
 function buildPostBodyHtml(row) {
@@ -2250,7 +2322,7 @@ function render() {
                         <span class="jump-link" style="color:#1890ff;" data-jump-id="${row.id}">元の投稿へ移動 ↓</span>
                     </div>
                     ${buildPostBodyHtml(row)}
-                    <div class="post-footer"><div class="post-footer-right">${buildShareActionsHtml(row)}${buildAdminCardActionsHtml(row)}</div></div>
+                    <div class="post-footer"><div class="post-footer-right">${buildBookmarkBtnHtml(row)}${buildShareActionsHtml(row)}${buildAdminCardActionsHtml(row)}</div></div>
                 </div>
             `;
         }).join('');
@@ -2285,6 +2357,7 @@ function render() {
                     ${buildPostBodyHtml(row)}
                     <div class="post-footer">
                         <div class="post-footer-right">
+                            ${buildBookmarkBtnHtml(row)}
                             ${buildShareActionsHtml(row)}
                             ${buildAdminCardActionsHtml(row)}
                             <button type="button" class="like-btn ${likedClass}" data-like-id="${row.id}">🙏 尊い！ <span>${Number(row.likes) || 0}</span></button>
@@ -2308,6 +2381,7 @@ function render() {
 
     const qLower = state.q.toLowerCase();
     const baseFiltered = posts.filter(p => {
+        if (state.sortBy === 'bookmarks' && !isPostBookmarked(p)) return false;
         if (state.cat !== 'all' && p.category !== state.cat) return false;
         const postOshis = getPostOshiKeys(p);
         if (state.oshi !== 'all' && !postOshis.includes(state.oshi)) return false;
@@ -2369,6 +2443,7 @@ function render() {
         : '全 0 件';
 
     const statusParts = [];
+    if (state.sortBy === 'bookmarks') statusParts.push('【⭐ブックマーク】');
     if (state.onlyImage) statusParts.push('【📷画像付きのみ】');
     if (state.tag !== 'all') statusParts.push(`【#${escapeHtml(state.tag)}】`);
     if (state.q !== '') statusParts.push(`「${escapeHtml(state.q)}」`);
@@ -2435,6 +2510,7 @@ function render() {
                     <div class="post-footer">
                         <div class="post-footer-left">${repliesBtnHtml}</div>
                         <div class="post-footer-right">
+                            ${buildBookmarkBtnHtml(row)}
                             ${buildShareActionsHtml(row)}
                             ${buildAdminCardActionsHtml(row)}
                             <button type="button" class="report-btn ${reportedClass}" data-report-id="${row.id}" title="不適切な投稿を通報">🚩 ${state.reportedIds.has(numId) ? '通報済' : '通報'}</button>
@@ -2526,6 +2602,7 @@ window.addEventListener('DOMContentLoaded', () => {
     filterOshiOptions();
     restoreDraftOrProfile();
     renderBirthdayBanner();
+    renderEventCountdownBanner();
     startCooldownWatcher();
 
     let savedDark = false;
@@ -2538,8 +2615,8 @@ window.addEventListener('DOMContentLoaded', () => {
     if (themeSelect && (GROUP_THEMES[savedTheme] || MEMBERS[savedTheme])) themeSelect.value = savedTheme;
     applyOshiTheme(savedTheme);
 
-    document.getElementById('admin_mode_btn').addEventListener('click', handleAdminGoogleLogin);
-    document.getElementById('admin_logout_btn').addEventListener('click', handleAdminLogout);
+    document.getElementById('admin_mode_btn')?.addEventListener('click', handleAdminGoogleLogin);
+    document.getElementById('admin_logout_btn')?.addEventListener('click', handleAdminLogout);
 
     document.getElementById('toggle_rule_guide_btn').addEventListener('click', () => {
         toggleGuideBox('rule_guide_box', 'toggle_rule_guide_icon', '📖 ルール＆使い方ガイドを閉じる', '📖 ルール＆使い方ガイド', 'toggle_rule_guide_btn');
@@ -2592,6 +2669,10 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('mark_read_btn').addEventListener('click', markAllAsRead);
 
+    document.getElementById('back_to_top_btn')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
     // ライトボックス閉じる処理
     document.getElementById('lightbox_close_btn').addEventListener('click', closeLightbox);
     document.getElementById('image_lightbox_modal').addEventListener('click', (e) => {
@@ -2610,6 +2691,11 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     document.body.addEventListener('click', (e) => {
+        const eventBtn = e.target.closest('[data-event-tag]');
+        if (eventBtn) {
+            applyEventPostToForm(eventBtn.getAttribute('data-event-name') || '', eventBtn.getAttribute('data-event-tag') || '');
+            return;
+        }
         const celebrateBtn = e.target.closest('[data-celebrate-key]');
         if (celebrateBtn) { applyBirthdayCelebrateToForm(celebrateBtn.getAttribute('data-celebrate-key')); return; }
         const pollOptBtn = e.target.closest('[data-poll-post-id]');
@@ -2619,8 +2705,12 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         const sortBtn = e.target.closest('[data-sort]');
         if (sortBtn) { selectSortMode(sortBtn.getAttribute('data-sort')); return; }
+        const bookmarkBtn = e.target.closest('[data-bookmark-id]');
+        if (bookmarkBtn) { toggleBookmark(bookmarkBtn.getAttribute('data-bookmark-id')); return; }
         const copyLinkBtn = e.target.closest('[data-copy-link-id]');
         if (copyLinkBtn) { copyPostLink(copyLinkBtn.getAttribute('data-copy-link-id')); return; }
+        const adminResetReportBtn = e.target.closest('[data-admin-reset-report-id]');
+        if (adminResetReportBtn) { resetReportsById(adminResetReportBtn.getAttribute('data-admin-reset-report-id')); return; }
         const adminPinBtn = e.target.closest('[data-admin-pin-id]');
         if (adminPinBtn) { togglePinById(adminPinBtn.getAttribute('data-admin-pin-id')); return; }
         const adminEditBtn = e.target.closest('[data-admin-edit-id]');
@@ -2631,6 +2721,8 @@ window.addEventListener('DOMContentLoaded', () => {
         if (toggleTagBtn) { togglePresetTag(toggleTagBtn.getAttribute('data-toggle-tag')); return; }
         const filterTagBtn = e.target.closest('[data-filter-tag]');
         if (filterTagBtn) { filterByTagPill(filterTagBtn.getAttribute('data-filter-tag')); return; }
+        const filterOshiBtn = e.target.closest('[data-filter-oshi]');
+        if (filterOshiBtn) { filterByOshiKey(filterOshiBtn.getAttribute('data-filter-oshi')); return; }
         const removeOshiBtn = e.target.closest('[data-remove-oshi]');
         if (removeOshiBtn) { removeSelectedOshi(removeOshiBtn.getAttribute('data-remove-oshi')); return; }
         const likeBtn = e.target.closest('[data-like-id]');
@@ -2665,3 +2757,4 @@ window.addEventListener('DOMContentLoaded', () => {
 
     initFirebaseOrLocal();
 });
+分析しています
