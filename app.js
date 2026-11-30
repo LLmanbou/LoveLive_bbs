@@ -2,6 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebas
 import { getDatabase, ref, onValue, set, update, runTransaction } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app-check.js";
 import { getAuth, GoogleAuthProvider, signInWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyAZPVdKRc7GhNt7BXa3EKFZa2QE2PCqCv8",
     authDomain: "lovelivebbs-90ccf.firebaseapp.com",
@@ -42,7 +43,6 @@ const REPORTED_IDS_STORAGE_KEY = 'lovelive_bbs_reported_ids_v1';
 const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
 const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_mode_v1';
 const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
-
 const BOOKMARK_KEYS_STORAGE_KEY = 'lovelive_bbs_bookmark_keys_v1';
 const BOOKMARK_IDS_STORAGE_KEY = 'lovelive_bbs_bookmark_ids_v1';
 
@@ -51,6 +51,7 @@ const UPCOMING_EVENTS = [
     // { name: '蓮ノ空 ライブイベント', date: '2026-12-20', tag: 'ライブ感想' },
     // { name: 'ラブライブ！シリーズ 周年イベント', date: '2027-01-18', tag: '雑談・質問' }
 ];
+
 function renderEventCountdownBanner() {
     const bannerEl = document.getElementById('event_countdown_banner');
     const contentEl = document.getElementById('event_countdown_content');
@@ -167,7 +168,6 @@ const GROUP_THEMES = {
     group_musical: { name: 'スクールアイドルミュージカル', shortName: 'ミュージカル', bg: '#ff0000', color: '#ffffff' },
     group_ikizulive: { name: 'イキヅライブ！', shortName: 'イキヅライブ', bg: '#ff5500', color: '#ffffff' }
 };
-
 
 const GROUP_MEMBER_ORDER = [
     { label: "μ's", keys: ['honoka', 'eli', 'kotori', 'umi', 'rin', 'maki', 'nozomi', 'hanayo', 'nico'] },
@@ -382,9 +382,8 @@ function saveVotedPollsMap(mapObj) {
 }
 
 let likedKeysSet = loadStringSet(LIKED_KEYS_STORAGE_KEY);
-let votedPollsMap = loadVotedPollsMap();
 let bookmarkKeysSet = loadStringSet(BOOKMARK_KEYS_STORAGE_KEY);
-let bookmarkIdsSet = loadIdSet(BOOKMARK_IDS_STORAGE_KEY);
+let votedPollsMap = loadVotedPollsMap();
 
 function getPostUniqueKey(post) {
     if (!post) return '';
@@ -403,51 +402,28 @@ function isPostLiked(post) {
 function isPostBookmarked(post) {
     if (!post) return false;
     const key = getPostUniqueKey(post);
-    return (key && bookmarkKeysSet.has(key)) || bookmarkIdsSet.has(Number(post.id));
+    return (key && bookmarkKeysSet.has(key)) || state.bookmarkedIds.has(Number(post.id));
 }
 
-function toggleBookmark(postId) {
-    const numId = Number(postId);
+function toggleBookmark(id) {
+    const numId = Number(id);
+    if (!Number.isFinite(numId)) return;
     const target = postsCache.find(p => Number(p.id) === numId);
-    const key = target ? getPostUniqueKey(target) : '';
-    const saved = target ? isPostBookmarked(target) : bookmarkIdsSet.has(numId);
+    const uniqueKey = target ? getPostUniqueKey(target) : '';
+    const alreadySaved = target ? isPostBookmarked(target) : state.bookmarkedIds.has(numId);
 
-    if (saved) {
-        bookmarkIdsSet.delete(numId);
-        if (key) bookmarkKeysSet.delete(key);
-        showMessage(`⭐ 投稿 No.${numId} をブックマークから外しました。`);
+    if (alreadySaved) {
+        state.bookmarkedIds.delete(numId);
+        if (uniqueKey) bookmarkKeysSet.delete(uniqueKey);
+        showMessage(`🔖 投稿 No.${numId} のブックマークを解除しました。`);
     } else {
-        bookmarkIdsSet.add(numId);
-        if (key) bookmarkKeysSet.add(key);
-        showMessage(`⭐ 投稿 No.${numId} をブックマークに保存しました！`);
+        state.bookmarkedIds.add(numId);
+        if (uniqueKey) bookmarkKeysSet.add(uniqueKey);
+        showMessage(`🔖 投稿 No.${numId} をブックマークに保存しました！`);
     }
-    saveIdSet(BOOKMARK_IDS_STORAGE_KEY, bookmarkIdsSet);
+    saveIdSet(BOOKMARK_IDS_STORAGE_KEY, state.bookmarkedIds);
     saveStringSet(BOOKMARK_KEYS_STORAGE_KEY, bookmarkKeysSet);
     render();
-}
-
-async function resetReportsById(postId) {
-    const numId = Number(postId);
-    if (!isAdminMode) {
-        showMessage('通報リセットには管理者Googleログインが必要です。', true);
-        return;
-    }
-    const target = postsCache.find(p => Number(p.id) === numId);
-    if (!target) return;
-
-    try {
-        if (useFirebase) {
-            await update(ref(db, `bbs_posts/${numId}`), { reports: 0 });
-        } else {
-            target.reports = 0;
-            saveLocalPosts(postsCache);
-        }
-        render();
-        showMessage(`🛡️ 投稿 No.${numId} の通報カウントを 0 にリセットしました。`);
-    } catch (err) {
-        console.error(err);
-        showMessage('通報リセット中にエラーが発生しました。', true);
-    }
 }
 
 function loadLastSeenId() {
@@ -479,6 +455,7 @@ let state = {
     selectedOshis: [],
     selectedTags: [],
     likedIds: loadIdSet(LIKED_IDS_STORAGE_KEY),
+    bookmarkedIds: loadIdSet(BOOKMARK_IDS_STORAGE_KEY),
     reportedIds: loadIdSet(REPORTED_IDS_STORAGE_KEY),
     expandedReplyIds: new Set()
 };
@@ -851,6 +828,32 @@ async function handleAdminLogout() {
     }
 }
 
+async function resetReportsById(postId) {
+    const numId = Number(postId);
+    if (!isAdminMode) {
+        showMessage('通報リセットには管理者ログインが必要です。', true);
+        return;
+    }
+    const target = postsCache.find(p => Number(p.id) === numId);
+    if (!target) {
+        showMessage('指定された投稿番号が見つかりません。', true);
+        return;
+    }
+    try {
+        if (useFirebase) {
+            await update(ref(db, `bbs_posts/${numId}`), { reports: 0 });
+        } else {
+            target.reports = 0;
+            saveLocalPosts(postsCache);
+            render();
+        }
+        showMessage(`🛡️ 投稿 No.${numId} の通報カウントを 0 にリセットしました。`);
+    } catch (err) {
+        console.error(err);
+        showMessage('通報リセット中にエラーが発生しました。', true);
+    }
+}
+
 async function removeAndReindexPosts(deleteId) {
     const numId = Number(deleteId);
     const remaining = postsCache.filter(p => Number(p.id) !== numId).sort((a, b) => Number(a.id) - Number(b.id));
@@ -887,10 +890,13 @@ async function removeAndReindexPosts(deleteId) {
         return nextSet;
     };
     state.likedIds = remapSet(state.likedIds);
+    state.bookmarkedIds = remapSet(state.bookmarkedIds);
     state.reportedIds = remapSet(state.reportedIds);
     state.expandedReplyIds = remapSet(state.expandedReplyIds);
     saveIdSet(LIKED_IDS_STORAGE_KEY, state.likedIds);
+    saveIdSet(BOOKMARK_IDS_STORAGE_KEY, state.bookmarkedIds);
     saveStringSet(LIKED_KEYS_STORAGE_KEY, likedKeysSet);
+    saveStringSet(BOOKMARK_KEYS_STORAGE_KEY, bookmarkKeysSet);
     saveIdSet(REPORTED_IDS_STORAGE_KEY, state.reportedIds);
 
     if (initialLastSeenId > newMaxId) {
@@ -1055,10 +1061,23 @@ function buildOshiBadgesHtml(post) {
     if (keys.length === 0) return '';
     const badges = keys.map(k => {
         const info = MEMBERS[k];
-        return `<span class="oshi-badge" data-filter-oshi="${escapeHtml(k)}" style="${getBadgeStyleAttr(info.bg)}cursor:pointer;" title="この推しで絞り込む">♥ ${escapeHtml(getOshiBadgeText(info))}</span>`;
+        return `<button type="button" class="oshi-badge" style="${getBadgeStyleAttr(info.bg)}" data-filter-oshi="${escapeHtml(k)}" title="この推しで絞り込む">♥ ${escapeHtml(getOshiBadgeText(info))}</button>`;
     }).join('');
     const wTag = keys.length >= 2 ? '<span class="w-oshi-tag">W推し</span>' : '';
     return `<span class="oshi-badges-group">${badges}${wTag}</span>`;
+}
+
+function filterByOshiKey(oshiKey) {
+    if (!oshiKey || !MEMBERS[oshiKey] || oshiKey === 'none') return;
+    state.oshi = oshiKey;
+    state.page = 1;
+    const searchOshiSelect = document.getElementById('search_oshi_select');
+    if (searchOshiSelect) {
+        const exists = [...searchOshiSelect.options].some(opt => opt.value === oshiKey);
+        if (exists) searchOshiSelect.value = oshiKey;
+    }
+    document.getElementById('list-top')?.scrollIntoView({ behavior: 'smooth' });
+    render();
 }
 
 function buildPostTagsHtml(post) {
@@ -1829,7 +1848,6 @@ function clearSelectedImage() {
     state.selectedImageDataUrl = null;
 }
 
-// 📸 ライトボックスモーダル操作
 function openLightbox(src) {
     const modal = document.getElementById('image_lightbox_modal');
     const img = document.getElementById('lightbox_img');
@@ -2195,17 +2213,6 @@ function filterByTagPill(tag) {
     render();
 }
 
-function filterByOshiKey(oshiKey) {
-    if (!oshiKey || !MEMBERS[oshiKey]) return;
-    state.oshi = oshiKey;
-    state.page = 1;
-    const sel = document.getElementById('search_oshi_select');
-    if (sel) sel.value = oshiKey;
-    document.getElementById('list-top')?.scrollIntoView({ behavior: 'smooth' });
-    render();
-    showMessage(`💖 「${getOshiBadgeText(MEMBERS[oshiKey])}」で絞り込みました。`);
-}
-
 function clearSearch() {
     state.q = ''; state.oshi = 'all'; state.tag = 'all'; state.page = 1;
     document.getElementById('search_q_input').value = '';
@@ -2254,15 +2261,12 @@ function buildAdminCardActionsHtml(row) {
 
 function buildShareActionsHtml(row) {
     const xUrl = buildXShareUrl(row);
+    const saved = isPostBookmarked(row);
     return `
+        <button type="button" class="share-btn ${saved ? 'bookmarked' : ''}" data-bookmark-id="${row.id}" title="ブックマーク保存/解除">${saved ? '🔖 保存済' : '🔖 保存'}</button>
         <button type="button" class="share-btn" data-copy-link-id="${row.id}" title="この投稿へのリンクをコピー">🔗 リンク</button>
         <a href="${escapeHtml(xUrl)}" target="_blank" rel="noopener noreferrer" class="share-btn" title="Xでシェア">𝕏 シェア</a>
     `;
-}
-
-function buildBookmarkBtnHtml(row) {
-    const saved = isPostBookmarked(row);
-    return `<button type="button" class="bookmark-btn ${saved ? 'bookmarked' : ''}" data-bookmark-id="${row.id}" title="お気に入りに保存">${saved ? '⭐ 保存済' : '⭐ 保存'}</button>`;
 }
 
 function buildPostBodyHtml(row) {
@@ -2322,7 +2326,7 @@ function render() {
                         <span class="jump-link" style="color:#1890ff;" data-jump-id="${row.id}">元の投稿へ移動 ↓</span>
                     </div>
                     ${buildPostBodyHtml(row)}
-                    <div class="post-footer"><div class="post-footer-right">${buildBookmarkBtnHtml(row)}${buildShareActionsHtml(row)}${buildAdminCardActionsHtml(row)}</div></div>
+                    <div class="post-footer"><div class="post-footer-right">${buildShareActionsHtml(row)}${buildAdminCardActionsHtml(row)}</div></div>
                 </div>
             `;
         }).join('');
@@ -2357,7 +2361,6 @@ function render() {
                     ${buildPostBodyHtml(row)}
                     <div class="post-footer">
                         <div class="post-footer-right">
-                            ${buildBookmarkBtnHtml(row)}
                             ${buildShareActionsHtml(row)}
                             ${buildAdminCardActionsHtml(row)}
                             <button type="button" class="like-btn ${likedClass}" data-like-id="${row.id}">🙏 尊い！ <span>${Number(row.likes) || 0}</span></button>
@@ -2443,7 +2446,7 @@ function render() {
         : '全 0 件';
 
     const statusParts = [];
-    if (state.sortBy === 'bookmarks') statusParts.push('【⭐ブックマーク】');
+    if (state.sortBy === 'bookmarks') statusParts.push('【🔖ブックマーク】');
     if (state.onlyImage) statusParts.push('【📷画像付きのみ】');
     if (state.tag !== 'all') statusParts.push(`【#${escapeHtml(state.tag)}】`);
     if (state.q !== '') statusParts.push(`「${escapeHtml(state.q)}」`);
@@ -2452,7 +2455,9 @@ function render() {
 
     const container = document.getElementById('posts_container');
     if (totalFiltered === 0) {
-        container.innerHTML = '<p>条件に一致する投稿はまだありません。</p>';
+        container.innerHTML = state.sortBy === 'bookmarks'
+            ? '<p>ブックマークされた投稿はまだありません。「🔖 保存」から気になる投稿を保存できます。</p>'
+            : '<p>条件に一致する投稿はまだありません。</p>';
     } else {
         container.innerHTML = paged.map(row => {
             const numId = Number(row.id);
@@ -2510,7 +2515,6 @@ function render() {
                     <div class="post-footer">
                         <div class="post-footer-left">${repliesBtnHtml}</div>
                         <div class="post-footer-right">
-                            ${buildBookmarkBtnHtml(row)}
                             ${buildShareActionsHtml(row)}
                             ${buildAdminCardActionsHtml(row)}
                             <button type="button" class="report-btn ${reportedClass}" data-report-id="${row.id}" title="不適切な投稿を通報">🚩 ${state.reportedIds.has(numId) ? '通報済' : '通報'}</button>
@@ -2615,8 +2619,8 @@ window.addEventListener('DOMContentLoaded', () => {
     if (themeSelect && (GROUP_THEMES[savedTheme] || MEMBERS[savedTheme])) themeSelect.value = savedTheme;
     applyOshiTheme(savedTheme);
 
-    document.getElementById('admin_mode_btn')?.addEventListener('click', handleAdminGoogleLogin);
-    document.getElementById('admin_logout_btn')?.addEventListener('click', handleAdminLogout);
+    document.getElementById('admin_mode_btn').addEventListener('click', handleAdminGoogleLogin);
+    document.getElementById('admin_logout_btn').addEventListener('click', handleAdminLogout);
 
     document.getElementById('toggle_rule_guide_btn').addEventListener('click', () => {
         toggleGuideBox('rule_guide_box', 'toggle_rule_guide_icon', '📖 ルール＆使い方ガイドを閉じる', '📖 ルール＆使い方ガイド', 'toggle_rule_guide_btn');
@@ -2663,17 +2667,19 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('export_json_btn').addEventListener('click', exportJson);
     document.getElementById('import_json_input').addEventListener('change', (e) => importJson(e.target));
 
+    const backToTopBtn = document.getElementById('back_to_top_btn');
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
     document.getElementById('jump_unread_btn').addEventListener('click', () => {
         const oldestUnread = postsCache.filter(p => Number(p.id) > initialLastSeenId).sort((a, b) => Number(a.id) - Number(b.id))[0];
         if (oldestUnread) jumpToPost(oldestUnread.id);
     });
     document.getElementById('mark_read_btn').addEventListener('click', markAllAsRead);
 
-    document.getElementById('back_to_top_btn')?.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    // ライトボックス閉じる処理
     document.getElementById('lightbox_close_btn').addEventListener('click', closeLightbox);
     document.getElementById('image_lightbox_modal').addEventListener('click', (e) => {
         if (e.target.id === 'image_lightbox_modal') closeLightbox();
@@ -2691,9 +2697,9 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     document.body.addEventListener('click', (e) => {
-        const eventBtn = e.target.closest('[data-event-tag]');
+        const eventBtn = e.target.closest('[data-event-name]');
         if (eventBtn) {
-            applyEventPostToForm(eventBtn.getAttribute('data-event-name') || '', eventBtn.getAttribute('data-event-tag') || '');
+            applyEventPostToForm(eventBtn.getAttribute('data-event-name'), eventBtn.getAttribute('data-event-tag') || '');
             return;
         }
         const celebrateBtn = e.target.closest('[data-celebrate-key]');
@@ -2709,20 +2715,20 @@ window.addEventListener('DOMContentLoaded', () => {
         if (bookmarkBtn) { toggleBookmark(bookmarkBtn.getAttribute('data-bookmark-id')); return; }
         const copyLinkBtn = e.target.closest('[data-copy-link-id]');
         if (copyLinkBtn) { copyPostLink(copyLinkBtn.getAttribute('data-copy-link-id')); return; }
-        const adminResetReportBtn = e.target.closest('[data-admin-reset-report-id]');
-        if (adminResetReportBtn) { resetReportsById(adminResetReportBtn.getAttribute('data-admin-reset-report-id')); return; }
+        const adminResetRepBtn = e.target.closest('[data-admin-reset-report-id]');
+        if (adminResetRepBtn) { resetReportsById(adminResetRepBtn.getAttribute('data-admin-reset-report-id')); return; }
         const adminPinBtn = e.target.closest('[data-admin-pin-id]');
         if (adminPinBtn) { togglePinById(adminPinBtn.getAttribute('data-admin-pin-id')); return; }
         const adminEditBtn = e.target.closest('[data-admin-edit-id]');
         if (adminEditBtn) { quickEditPostById(adminEditBtn.getAttribute('data-admin-edit-id')); return; }
         const adminDelBtn = e.target.closest('[data-admin-del-id]');
         if (adminDelBtn) { deletePostById(adminDelBtn.getAttribute('data-admin-del-id')); return; }
+        const filterOshiBtn = e.target.closest('[data-filter-oshi]');
+        if (filterOshiBtn) { filterByOshiKey(filterOshiBtn.getAttribute('data-filter-oshi')); return; }
         const toggleTagBtn = e.target.closest('[data-toggle-tag]');
         if (toggleTagBtn) { togglePresetTag(toggleTagBtn.getAttribute('data-toggle-tag')); return; }
         const filterTagBtn = e.target.closest('[data-filter-tag]');
         if (filterTagBtn) { filterByTagPill(filterTagBtn.getAttribute('data-filter-tag')); return; }
-        const filterOshiBtn = e.target.closest('[data-filter-oshi]');
-        if (filterOshiBtn) { filterByOshiKey(filterOshiBtn.getAttribute('data-filter-oshi')); return; }
         const removeOshiBtn = e.target.closest('[data-remove-oshi]');
         if (removeOshiBtn) { removeSelectedOshi(removeOshiBtn.getAttribute('data-remove-oshi')); return; }
         const likeBtn = e.target.closest('[data-like-id]');
