@@ -18,7 +18,7 @@ const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LdNlzQuAAAAALpxMezdmxuQBIrMx0E5ZJEHqJZm"
 
 // ★ 管理者権限を与えるGoogleアカウントのメールアドレスを設定してください
 const ADMIN_EMAILS = [
-    // "your-admin-email@gmail.com"
+    // "gakuinyarou@gmail.com"
 ];
 
 let auth = null;
