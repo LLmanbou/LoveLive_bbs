@@ -42,6 +42,79 @@ const REPORTED_IDS_STORAGE_KEY = 'lovelive_bbs_reported_ids_v1';
 const LAST_SEEN_ID_STORAGE_KEY = 'lovelive_bbs_last_seen_id_v1';
 const DARK_MODE_STORAGE_KEY = 'lovelive_bbs_dark_mode_v1';
 const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
+const COOLDOWN_STORAGE_KEY = 'lovelive_bbs_last_post_ts_v1';
+
+const BOOKMARK_KEYS_STORAGE_KEY = 'lovelive_bbs_bookmark_keys_v1';
+const BOOKMARK_IDS_STORAGE_KEY = 'lovelive_bbs_bookmark_ids_v1';
+
+// 🎤 ライブ・イベントカウントダウン設定（日付 YYYY-MM-DD を入れてください）
+const UPCOMING_EVENTS = [
+    // { name: '蓮ノ空 ライブイベント', date: '2026-12-20', tag: 'ライブ感想' },
+    // { name: 'ラブライブ！シリーズ 周年イベント', date: '2027-01-18', tag: '雑談・質問' }
+];
+function renderEventCountdownBanner() {
+    const bannerEl = document.getElementById('event_countdown_banner');
+    const contentEl = document.getElementById('event_countdown_content');
+    const actionsEl = document.getElementById('event_countdown_actions');
+    if (!bannerEl || !contentEl || !actionsEl || !Array.isArray(UPCOMING_EVENTS) || UPCOMING_EVENTS.length === 0) {
+        if (bannerEl) bannerEl.style.display = 'none';
+        return;
+    }
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const items = UPCOMING_EVENTS
+        .map(ev => {
+            if (!ev || !ev.name || !ev.date) return null;
+            const [y, m, d] = String(ev.date).split('-').map(Number);
+            if (!y || !m || !d) return null;
+            const target = new Date(y, m - 1, d);
+            const diffDays = Math.ceil((target - todayStart) / (1000 * 60 * 60 * 24));
+            return { ...ev, diffDays, m, d };
+        })
+        .filter(x => x && x.diffDays >= 0)
+        .sort((a, b) => a.diffDays - b.diffDays);
+
+    if (items.length === 0) {
+        bannerEl.style.display = 'none';
+        return;
+    }
+
+    const nearest = items[0];
+    const dayLabel = nearest.diffDays === 0 ? '🎉 本日開催！' : `あと ${nearest.diffDays} 日`;
+    const subLines = items.slice(0, 3).map(it =>
+        `${escapeHtml(it.name)}（${it.m}/${it.d}・${it.diffDays === 0 ? '本日' : `あと${it.diffDays}日`}）`
+    ).join(' ／ ');
+
+    contentEl.innerHTML = `
+        <div>🎤 <strong>${escapeHtml(nearest.name)}</strong>：<strong>${dayLabel}</strong></div>
+        <div style="font-size:0.85em;">${subLines}</div>
+    `;
+    actionsEl.innerHTML = `
+        <button type="button" class="birthday-celebrate-btn" data-event-tag="${escapeHtml(nearest.tag || 'ライブ感想')}" data-event-name="${escapeHtml(nearest.name)}">
+            ✍️ 期待・レポ投稿を書く
+        </button>
+    `;
+    bannerEl.style.display = 'flex';
+}
+
+function applyEventPostToForm(eventName, tagName) {
+    setPostFormOpen(true);
+    if (tagName && PRESET_TAGS.includes(tagName) && !state.selectedTags.includes(tagName)) {
+        state.selectedTags.push(tagName);
+        renderPresetTagChips();
+    }
+    const commentEl = document.getElementById('comment_input');
+    const prefix = `【${eventName}】\n`;
+    if (!commentEl.value.includes(eventName)) {
+        commentEl.value = prefix + commentEl.value;
+    }
+    commentEl.focus();
+    saveDraft();
+    document.getElementById('post_form_wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showMessage(`🎤 「${eventName}」の投稿テンプレートをセットしました！`);
+}
 
 const CATEGORIES = {
     all: 'すべて',
