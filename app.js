@@ -87,13 +87,13 @@ let latestGachaTopic = null;
 let recentGachaIndices = [];
 
 const GROUP_THEMES = {
-    group_muse: { name: "μ's（ピンク）", shortName: "μ's", bg: '#ff1493', color: '#ffffff' },
-    group_aqours: { name: 'Aqours（スカイブルー）', shortName: 'Aqours', bg: '#00bfff', color: '#ffffff' },
-    group_niji: { name: '虹ヶ咲（サンシャインゴールド）', shortName: '虹ヶ咲', bg: '#ffd700', color: '#333333' },
-    group_liella: { name: 'Liella!（スターライトパープル）', shortName: 'Liella!', bg: '#9932cc', color: '#ffffff' },
-    group_hasu: { name: '蓮ノ空（蓮華ローズ）', shortName: '蓮ノ空', bg: '#ffc0cb', color: '#ffffff' },
-    group_musical: { name: 'スクールアイドルミュージカル（ルビーレッド）', shortName: 'ミュージカル', bg: '#ff0000', color: '#ffffff' },
-    group_ikizulive: { name: 'イキヅライブ！（ブルーバード）', shortName: 'イキヅライブ', bg: '#ff5500', color: '#ffffff' }
+    group_muse: { name: "μ's", shortName: "μ's", bg: '#ff1493', color: '#ffffff' },
+    group_aqours: { name: 'Aqours', shortName: 'Aqours', bg: '#00bfff', color: '#ffffff' },
+    group_niji: { name: '虹ヶ咲', shortName: '虹ヶ咲', bg: '#ffd700', color: '#333333' },
+    group_liella: { name: 'Liella!', shortName: 'Liella!', bg: '#9932cc', color: '#ffffff' },
+    group_hasu: { name: '蓮ノ空', shortName: '蓮ノ空', bg: '#ffc0cb', color: '#ffffff' },
+    group_musical: { name: 'スクールアイドルミュージカル', shortName: 'ミュージカル', bg: '#ff0000', color: '#ffffff' },
+    group_ikizulive: { name: 'イキヅライブ！', shortName: 'イキヅライブ', bg: '#ff5500', color: '#ffffff' }
 };
 
 
