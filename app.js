@@ -115,7 +115,7 @@ const TOPIC_GACHA_ITEMS = [
 let latestGachaTopic = null;
 let recentGachaIndices = [];
 
-</div>
+
 
 const GROUP_THEMES = {
     group_muse: { name: "μ's", shortName: "μ's", bg: '#ff1493', color: '#ffffff' },
