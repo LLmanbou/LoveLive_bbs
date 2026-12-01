@@ -33,7 +33,6 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
     const currentYear = nowDate.getFullYear();
     const currentMonth = nowDate.getMonth() + 1;
 
-    // <a>タグのテキストとalt属性・見出しテキストを個別に走査
     const chunks = [];
     const linkRegex = /<a\b[^>]*href=["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
     let m;
@@ -47,7 +46,6 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         }
     }
 
-    // ページ全体のテキストからも行単位で抽出
     const plainLines = html
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '')
@@ -60,7 +58,6 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         chunks.push({ text: line, url: sourceUrl });
     }
 
-    // 「2026年12月15日」「2026/12/15」「12月15日」に対応
     const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/\.](3[01]|[12][0-9]|0?[1-9])日?/;
 
     for (const chunk of chunks) {
@@ -70,7 +67,6 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
 
         const month = Number(dm[2]);
         const day = Number(dm[3]);
-        // 年が省略されている場合、現在月より前なら翌年扱い
         const year = dm[1] ? Number(dm[1]) : (month < currentMonth ? currentYear + 1 : currentYear);
         const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
@@ -107,4 +103,30 @@ async function main() {
             if (!res.ok) continue;
             const html = await res.text();
             collected.push(...extractEventsFromHtml(html, site.group, site.url, now));
-        } catch
+        } catch (err) {
+            console.warn(`Fetch skipped for ${site.url}:`, err.message);
+        }
+    }
+
+    const uniqueMap = new Map();
+    for (const ev of collected) {
+        if (!ev.date || ev.date < todayIso) continue;
+        const key = `${ev.date}::${ev.name.slice(0, 18)}`;
+        if (!uniqueMap.has(key)) uniqueMap.set(key, ev);
+    }
+
+    const sortedEvents = [...uniqueMap.values()]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 30);
+
+    const output = {
+        updated_at: now.toISOString(),
+        events: sortedEvents
+    };
+
+    const outPath = path.resolve('events.json');
+    await fs.writeFile(outPath, JSON.stringify(output, null, 2), 'utf8');
+    console.log(`Saved ${sortedEvents.length} events to ${outPath}`);
+}
+
+main();
