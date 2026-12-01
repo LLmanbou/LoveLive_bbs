@@ -590,21 +590,27 @@ function renderEventCountdownBanner() {
         bannerEl.style.display = 'flex';
         return;
     }
-
-    const nearest = targetList[0];
+const nearest = targetList[0];
     const dayLabel = nearest.diffDays === 0 ? '🎉 本日開催！' : `あと ${nearest.diffDays} 日`;
     const groupLabel = CATEGORIES[nearest.group] || 'その他';
-    const subLines = targetList.slice(0, 3).map(it => {
-        const gName = CATEGORIES[it.group] || 'その他';
-        return `[${escapeHtml(gName)}] ${escapeHtml(it.name)}（${it.m}/${it.d}・${it.diffDays === 0 ? '本日' : `あと${it.diffDays}日`}）`;
-    }).join(' ／ ');
+    const nextEvents = targetList.slice(1, 3);
+    const subLinesHtml = nextEvents.length > 0
+        ? `<div style="font-size:0.84em;opacity:0.9;">📅 次の予定：${nextEvents.map(it => {
+            const gName = CATEGORIES[it.group] || 'その他';
+            return `[${escapeHtml(gName)}] ${escapeHtml(it.name)}（${it.m}/${it.d}・あと${it.diffDays}日）`;
+        }).join(' ／ ')}</div>`
+        : '';
 
     const safeOfficialUrl = sanitizeHttpUrl(nearest.url || 'https://www.lovelive-anime.jp/');
 
     contentEl.innerHTML = `
         <div class="event-filter-row">${filterBtnsHtml}</div>
         <div>🎤 <span class="badge">${escapeHtml(groupLabel)}</span> <strong>${escapeHtml(nearest.name)}</strong>：<strong>${dayLabel}</strong></div>
-        <div style="font-size:0.85em;">${subLines}</div>
+        ${subLinesHtml}
+    
+    
+
+      
     `;
     actionsEl.innerHTML = `
         <button type="button" class="birthday-celebrate-btn" data-event-tag="${escapeHtml(nearest.tag || 'ライブ感想')}" data-event-group-post="${escapeHtml(nearest.group)}" data-event-name="${escapeHtml(nearest.name)}">
