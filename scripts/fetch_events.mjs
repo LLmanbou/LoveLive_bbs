@@ -115,7 +115,11 @@ async function main() {
     const uniqueMap = new Map();
     for (const ev of collected) {
         if (!ev.date || ev.date < todayIso) continue;
-        const key = `${ev.date}::${ev.name.slice(0, 18)}`;
+        const normalizedTitle = ev.name
+            .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他|Liella!|Aqours|μ's|虹ヶ咲|蓮ノ空|スクールアイドルミュージカル|イキヅライブ！)\s+/i, '')
+            .replace(/[\s ・：:「」『』【】]/g, '')
+            .slice(0, 24);
+        const key = `${ev.date}::${normalizedTitle}`;
         if (!uniqueMap.has(key)) uniqueMap.set(key, ev);
     }
 
