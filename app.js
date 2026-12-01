@@ -111,6 +111,18 @@ const TOPIC_GACHA_ITEMS = [
 ];
 let latestGachaTopic = null;
 let recentGachaIndices = [];
+<div class="tool-card" style="margin: 10px 0; padding: 12px; border-radius: 12px; border: 1px solid var(--theme-border); background: var(--card-bg, #fff);">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+        <div>🪪 <strong>ライバー名刺（プロフィールカード）生成</strong>：現在の名前・推しバッジ・テーマカラーでSNS用画像を生成します！</div>
+        <button type="button" id="generate_card_btn" class="birthday-celebrate-btn">🎨 名刺画像を生成</button>
+    </div>
+    <div id="profile_card_preview_wrap" style="display: none; margin-top: 10px; text-align: center;">
+        <img id="profile_card_preview_img" alt="ライバー名刺プレビュー" style="max-width: 100%; width: 420px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+        <div style="margin-top: 8px;">
+            <a id="download_profile_card_link" download="lovelive_profile_card.png" class="share-btn" style="display: inline-block; font-weight: bold;">⬇️ 画像を保存する (PNG)</a>
+        </div>
+    </div>
+</div>
 
 const GROUP_THEMES = {
     group_muse: { name: "μ's", shortName: "μ's", bg: '#ff1493', color: '#ffffff' },
