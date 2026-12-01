@@ -1,4 +1,33 @@
 {
-  "updated_at": "2026-12-01T05:03:04.517Z",
-  "events": []
+  "updated_at": "2026-12-01T05:13:27.231Z",
+  "events": [
+    {
+      "name": "2026 12.01 グッズ スーパースター!! カルクルより『ラブライブ！スーパースター!!』レザー2",
+      "date": "2026-12-01",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/news/01_6879.html"
+    },
+    {
+      "name": "2026.12.01 グッズ スーパースター!! カルクルより『ラブライブ！スーパースター!!』レザー2",
+      "date": "2026-12-01",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/news/01_6879.html"
+    },
+    {
+      "name": "8thライブツアー開催記念！12/4(金)より渋谷モディにて「青の洞窟」と「ラブライブ！スーパースター!",
+      "date": "2026-12-04",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/news/"
+    },
+    {
+      "name": "2026 11.30 グッズ 幻日のヨハネ ゲーマーズ30周年を記念した「ゲーマーズ30周年×『ラブライ",
+      "date": "2027-11-30",
+      "group": "all",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/news/01_6877.html"
+    }
+  ]
 }
