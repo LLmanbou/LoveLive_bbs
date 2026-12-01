@@ -58,19 +58,22 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         chunks.push({ text: line, url: sourceUrl });
     }
 
-    const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/\.](3[01]|[12][0-9]|0?[1-9])日?/;
+   const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/;
 
     for (const chunk of chunks) {
-        const dm = chunk.text.match(dateRegex);
+        // 先頭のニュース公開日（例: 2026.11.30 や 2026 11.30）を除去してから開催日を判定
+        const bodyWithoutPubDate = chunk.text.replace(/^202[6-9][\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/, '');
+        const dm = bodyWithoutPubDate.match(dateRegex);
         if (!dm) continue;
-        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|生放送|開催|発売|ツアー|展示)/i.test(chunk.text)) continue;
+        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|生放送|開催|ツアー|展示)/i.test(bodyWithoutPubDate)) continue;
 
         const month = Number(dm[2]);
         const day = Number(dm[3]);
         const year = dm[1] ? Number(dm[1]) : (month < currentMonth ? currentYear + 1 : currentYear);
         const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-        const cleanTitle = chunk.text
+        const cleanTitle = bodyWithoutPubDate
+            .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他)\s+/, '')
             .replace(/^[\s:：・\-–—【】]+|[\s:：・\-–—]+$/g, '')
             .slice(0, 52);
 
@@ -84,6 +87,7 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
             });
         }
     }
+    return results;
     return results;
 }
 
