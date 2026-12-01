@@ -2,98 +2,109 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const TARGET_SITES = [
+    { group: 'all', url: 'https://www.lovelive-anime.jp/' },
     { group: 'muse', url: 'https://www.lovelive-anime.jp/news/' },
-    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/news.php' },
-    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/news.php' },
-    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/news/' },
-    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/news/' },
-    { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/news.php' },
+    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/' },
+    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/' },
+    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/' },
+    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/' },
+    { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/' },
     { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/' }
 ];
 
-// 手動で確実に載せたい大型イベントがあればここに追加
+// 手動で確実に載せたい大型イベント（自動取得と合算されます）
 const PINNED_OFFICIAL_EVENTS = [
     // { name: 'イベント名', date: '2026-12-20', group: 'aqours', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/' }
 ];
 
-function extractEventsFromHtml(html, group, sourceUrl) {
+function inferGroupFromText(text, fallbackGroup) {
+    if (/μ's|ミューズ/i.test(text)) return 'muse';
+    if (/Aqours|アクア|サンシャイン/i.test(text)) return 'aqours';
+    if (/虹ヶ咲|ニジガク/i.test(text)) return 'niji';
+    if (/Liella|リエラ|スーパースター/i.test(text)) return 'liella';
+    if (/蓮ノ空|リンクラ/i.test(text)) return 'hasu';
+    if (/ミュージカル/i.test(text)) return 'musical';
+    if (/イキヅライブ|BLUEBIRD/i.test(text)) return 'ikizulive';
+    return fallbackGroup;
+}
+
+function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
     const results = [];
-    const plain = html
+    const currentYear = nowDate.getFullYear();
+    const currentMonth = nowDate.getMonth() + 1;
+
+    // <a>タグのテキストとalt属性・見出しテキストを個別に走査
+    const chunks = [];
+    const linkRegex = /<a\b[^>]*href=["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = linkRegex.exec(html)) !== null) {
+        const href = m[1];
+        const innerText = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (innerText) {
+            let fullUrl = sourceUrl;
+            try { fullUrl = new URL(href, sourceUrl).toString(); } catch (e) {}
+            chunks.push({ text: innerText, url: fullUrl });
+        }
+    }
+
+    // ページ全体のテキストからも行単位で抽出
+    const plainLines = html
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/\s+/g, ' ');
+        .replace(/<[^>]+>/g, '\n')
+        .split('\n')
+        .map(s => s.replace(/\s+/g, ' ').trim())
+        .filter(s => s.length >= 8 && s.length <= 140);
 
-    const dateRegex = /(202[6-9])[年\/\.](1[0-2]|0?[1-9])[月\/\.](3[01]|[12][0-9]|0?[1-9])日?/g;
-    let match;
-    while ((match = dateRegex.exec(plain)) !== null) {
-        const y = match[1];
-        const m = String(match[2]).padStart(2, '0');
-        const d = String(match[3]).padStart(2, '0');
-        const isoDate = `${y}-${m}-${d}`;
+    for (const line of plainLines) {
+        chunks.push({ text: line, url: sourceUrl });
+    }
 
-        const start = Math.max(0, match.index - 40);
-        const end = Math.min(plain.length, match.index + 80);
-        const snippet = plain.slice(start, end).trim();
+    // 「2026年12月15日」「2026/12/15」「12月15日」に対応
+    const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/\.](3[01]|[12][0-9]|0?[1-9])日?/;
 
-        if (/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|生放送|開催)/i.test(snippet)) {
-            const cleanTitle = snippet
-                .replace(match[0], '')
-                .replace(/^[\s:：・\-–—]+|[\s:：・\-–—]+$/g, '')
-                .slice(0, 48);
+    for (const chunk of chunks) {
+        const dm = chunk.text.match(dateRegex);
+        if (!dm) continue;
+        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|生放送|開催|発売|ツアー|展示)/i.test(chunk.text)) continue;
 
-            if (cleanTitle.length >= 6) {
-                results.push({
-                    name: cleanTitle,
-                    date: isoDate,
-                    group,
-                    tag: 'ライブ感想',
-                    url: sourceUrl
-                });
-            }
+        const month = Number(dm[2]);
+        const day = Number(dm[3]);
+        // 年が省略されている場合、現在月より前なら翌年扱い
+        const year = dm[1] ? Number(dm[1]) : (month < currentMonth ? currentYear + 1 : currentYear);
+        const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        const cleanTitle = chunk.text
+            .replace(/^[\s:：・\-–—【】]+|[\s:：・\-–—]+$/g, '')
+            .slice(0, 52);
+
+        if (cleanTitle.length >= 6) {
+            results.push({
+                name: cleanTitle,
+                date: isoDate,
+                group: inferGroupFromText(cleanTitle, fallbackGroup),
+                tag: 'ライブ感想',
+                url: chunk.url
+            });
         }
     }
     return results;
 }
 
 async function main() {
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayIso = now.toISOString().slice(0, 10);
     const collected = [...PINNED_OFFICIAL_EVENTS];
 
     for (const site of TARGET_SITES) {
         try {
             const res = await fetch(site.url, {
-                headers: { 'User-Agent': 'LoveLiveBBS-EventSync/1.0' }
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (compatible; LoveLiveBBS-EventSync/1.0)',
+                    'Accept-Language': 'ja,en;q=0.8'
+                }
             });
             if (!res.ok) continue;
             const html = await res.text();
-            const items = extractEventsFromHtml(html, site.group, site.url);
-            collected.push(...items);
-        } catch (err) {
-            console.warn(`Fetch skipped for ${site.url}:`, err.message);
-        }
-    }
-
-    const uniqueMap = new Map();
-    for (const ev of collected) {
-        if (!ev.date || ev.date < todayIso) continue;
-        const key = `${ev.group}::${ev.date}::${ev.name.slice(0, 20)}`;
-        if (!uniqueMap.has(key)) uniqueMap.set(key, ev);
-    }
-
-    const sortedEvents = [...uniqueMap.values()]
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 30);
-
-    const output = {
-        updated_at: new Date().toISOString(),
-        events: sortedEvents
-    };
-
-    // リポジトリ直下（index.htmlと同じ階層）に events.json を出力
-    const outPath = path.resolve('events.json');
-    await fs.writeFile(outPath, JSON.stringify(output, null, 2), 'utf8');
-    console.log(`Saved ${sortedEvents.length} events to ${outPath}`);
-}
-
-main();
+            collected.push(...extractEventsFromHtml(html, site.group, site.url, now));
+        } catch
