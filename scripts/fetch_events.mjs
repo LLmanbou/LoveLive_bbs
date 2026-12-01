@@ -75,7 +75,7 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         const cleanTitle = bodyWithoutPubDate
             .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他)\s+/, '')
             .replace(/^[\s:：・\-–—【】]+|[\s:：・\-–—]+$/g, '')
-            .slice(0, 52);
+            .slice(0, 100);
 
         if (cleanTitle.length >= 6) {
             results.push({
@@ -118,7 +118,7 @@ async function main() {
         const normalizedTitle = ev.name
             .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他|Liella!|Aqours|μ's|虹ヶ咲|蓮ノ空|スクールアイドルミュージカル|イキヅライブ！|スーパースター!!|サンシャイン!!|学園スクールアイドル同好会|女学院スクールアイドルクラブ)\s*/gi, '')
             .replace(/[\s ・：:「」『』【】!！]/g, '')
-            .slice(0, 100);
+            .slice(0, 20);
         const key = `${ev.date}::${normalizedTitle}`;
         if (!uniqueMap.has(key)) uniqueMap.set(key, ev);
     }
