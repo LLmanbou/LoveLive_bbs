@@ -118,7 +118,7 @@ async function main() {
         const normalizedTitle = ev.name
             .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他|Liella!|Aqours|μ's|虹ヶ咲|蓮ノ空|スクールアイドルミュージカル|イキヅライブ！|スーパースター!!|サンシャイン!!|学園スクールアイドル同好会|女学院スクールアイドルクラブ)\s*/gi, '')
             .replace(/[\s ・：:「」『』【】!！]/g, '')
-            .slice(0, 20);
+            .slice(0, 100);
         const key = `${ev.date}::${normalizedTitle}`;
         if (!uniqueMap.has(key)) uniqueMap.set(key, ev);
     }
