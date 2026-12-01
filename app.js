@@ -53,12 +53,7 @@ const BOOKMARK_KEYS_STORAGE_KEY = 'lovelive_bbs_bookmark_keys_v1';
 const BOOKMARK_IDS_STORAGE_KEY = 'lovelive_bbs_bookmark_ids_v1';
 const EVENT_ATTEND_STORAGE_KEY = 'lovelive_bbs_event_attend_v1';
 const NOTIFY_ENABLED_STORAGE_KEY = 'lovelive_bbs_notify_enabled_v1';
-let eventAttendanceMap = {};
-let userEventAttendances = {};
-try { userEventAttendances = JSON.parse(localStorage.getItem(EVENT_ATTEND_STORAGE_KEY) || '{}') || {}; } catch (e) {}
-let isNotifyEnabled = false;
-try { isNotifyEnabled = localStorage.getItem(NOTIFY_ENABLED_STORAGE_KEY) === '1'; } catch (e) {}
-let knownMaxPostId = 0;
+
 
 // 🎤 全シリーズ対応 ライブ・イベントカウントダウン設定
 // group: 'all' | 'muse' | 'aqours' | 'niji' | 'liella' | 'hasu' | 'musical' | 'ikizulive' | 'other'
