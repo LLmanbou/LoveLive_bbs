@@ -660,79 +660,7 @@ function renderEventCountdownBanner() {
         : '';
     bannerEl.style.display = 'flex';
 }
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    const allUpcoming = sourceEvents
-        .map(ev => {
-            const [y, m, d] = String(ev.date).split('-').map(Number);
-            if (!y || !m || !d) return null;
-            const target = new Date(y, m - 1, d);
-            const diffDays = Math.ceil((target - todayStart) / (1000 * 60 * 60 * 24));
-            return { ...ev, diffDays, m, d };
-        })
-        .filter(x => x && x.diffDays >= 0)
-        .sort((a, b) => a.diffDays - b.diffDays);
-
-    if (allUpcoming.length === 0) {
-        bannerEl.style.display = 'none';
-        return;
-    }
-
-    const availableGroups = ['all', ...Object.keys(CATEGORIES).filter(k => k !== 'all' && allUpcoming.some(ev => ev.group === k))];
-    if (!availableGroups.includes(selectedEventGroup)) {
-        selectedEventGroup = 'all';
-    }
-
-    const filterBtnsHtml = availableGroups.map(gk => {
-        const label = gk === 'all' ? '全シリーズ' : (CATEGORIES[gk] || 'その他');
-        const activeClass = selectedEventGroup === gk ? 'active' : '';
-        return `<button type="button" class="event-filter-btn ${activeClass}" data-event-group="${escapeHtml(gk)}">${escapeHtml(label)}</button>`;
-    }).join('');
-
-    const targetList = selectedEventGroup === 'all'
-        ? allUpcoming
-        : allUpcoming.filter(ev => ev.group === selectedEventGroup);
-
-    if (targetList.length === 0) {
-        contentEl.innerHTML = `
-            <div class="event-filter-row">${filterBtnsHtml}</div>
-            <div>🎤 選択中のシリーズに予定されているイベントはありません。</div>
-        `;
-        actionsEl.innerHTML = '';
-        bannerEl.style.display = 'flex';
-        return;
-    }
-const nearest = targetList[0];
-    const dayLabel = nearest.diffDays === 0 ? '🎉 本日開催！' : `あと ${nearest.diffDays} 日`;
-    const groupLabel = CATEGORIES[nearest.group] || 'その他';
-    const nextEvents = targetList.slice(1, 3);
-    const subLinesHtml = nextEvents.length > 0
-        ? `<div style="font-size:0.84em;opacity:0.9;">📅 次の予定：${nextEvents.map(it => {
-            const gName = CATEGORIES[it.group] || 'その他';
-            return `[${escapeHtml(gName)}] ${escapeHtml(it.name)}（${it.m}/${it.d}・あと${it.diffDays}日）`;
-        }).join(' ／ ')}</div>`
-        : '';
-
-    const safeOfficialUrl = sanitizeHttpUrl(nearest.url || 'https://www.lovelive-anime.jp/');
-
-    contentEl.innerHTML = `
-        <div class="event-filter-row">${filterBtnsHtml}</div>
-        <div>🎤 <span class="badge">${escapeHtml(groupLabel)}</span> <strong>${escapeHtml(nearest.name)}</strong>：<strong>${dayLabel}</strong></div>
-        ${subLinesHtml}
-    
-    
-
-      
-    `;
-    actionsEl.innerHTML = `
-        <button type="button" class="birthday-celebrate-btn" data-event-tag="${escapeHtml(nearest.tag || 'ライブ感想')}" data-event-group-post="${escapeHtml(nearest.group)}" data-event-name="${escapeHtml(nearest.name)}">
-            ✍️ 期待・レポ投稿を書く
-        </button>
-        ${safeOfficialUrl ? `<a href="${escapeHtml(safeOfficialUrl)}" target="_blank" rel="noopener noreferrer" class="share-btn">🌐 公式サイト</a>` : ''}
-    `;
-    bannerEl.style.display = 'flex';
-}
 
 function applyEventPostToForm(eventName, tagName, groupKey = 'other') {
     setPostFormOpen(true);
