@@ -3028,18 +3028,10 @@ window.addEventListener('DOMContentLoaded', () => {
             selectTrendingWindow(trendingHoursBtn.getAttribute('data-trending-hours'));
             return;
         }
-        const eventGroupBtn = e.target.closest('[data-event-group]');
+      
+   const eventGroupBtn = e.target.closest('[data-event-group]');
         if (eventGroupBtn) {
-            selectEventGroup(eventGroupBtn.getAttribute('data-event-group'));
-            return;
-        }
-        const eventBtn = e.target.closest('[data-event-name]');
-        if (eventBtn) {
-            applyEventPostToForm(
-                eventBtn.getAttribute('data-event-name'),
-                eventBtn.getAttribute('data-event-tag') || '',
-                eventBtn.getAttribute('data-event-group-post') || 'other'
-            );
+            toggleEventGroupSelection(eventGroupBtn.getAttribute('data-event-group'));
             return;
         }
         const celebrateBtn = e.target.closest('[data-celebrate-key]');
