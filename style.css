@@ -999,3 +999,9 @@ body.dark-mode .event-banner {
     color: #ffffff;
     border-color: #2f54eb;
 }
+.event-filter-btn.active {
+    background: var(--theme-color, #e4007f);
+    color: var(--theme-text, #ffffff);
+    border-color: var(--theme-color, #e4007f);
+    font-weight: bold;
+}
