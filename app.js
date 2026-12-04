@@ -70,7 +70,7 @@ const UPCOMING_EVENTS = [
 // GitHub Actions 等で自動生成した events.json を読み込むURL（ファイル配置後に './events.json' を設定）
 const EVENTS_JSON_URL = './events.json';
 let dynamicUpcomingEvents = [];
-let selectedEventGroup = 'all';
+let selectedEventGroups = new Set(); // 空なら全シリーズ対象、1つ以上入っていれば選択グループのみ対象
 
 const CATEGORIES = {
     all: 'すべて',
