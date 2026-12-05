@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-04T02:00:38.249Z",
+  "updated_at": "2026-12-05T01:04:22.983Z",
   "events": [
     {
-      "name": "イキヅライブ！ 12月9日(水) RFラジオ日本「60TRY部」に、いきづらい部！がゲスト出演決定！",
-      "date": "2026-12-09",
-      "group": "ikizulive",
+      "name": "ライブ/イベント 蓮ノ空女学院 12月31日（木）『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
+      "date": "2026-12-31",
+      "group": "hasu",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/news/01_6872.html"
+      "url": "https://www.lovelive-anime.jp/news/01_6896.html"
     },
     {
       "name": "キャスト配信/ラジオ 虹ヶ咲学園 「ラブライブ！虹ヶ咲学園スクールアイドル同好会生放送 必見！2026トキメキ総まとめ＆新情報発表90分SP ～えいがさき最終章は2027年2月5日公開です!!!!!!",
@@ -20,7 +20,7 @@
       "date": "2027-02-05",
       "group": "niji",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/"
+      "url": "https://www.lovelive-anime.jp/news/"
     }
   ]
 }
