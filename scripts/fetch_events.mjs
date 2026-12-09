@@ -111,8 +111,8 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
 
         // 年が明記されていて、今年より前（例: 2014年, 2015年）なら除外
         if (dm[1] && Number(dm[1]) < currentYear) continue;
-        // 年が省略されている場合は、今年のニュース公開日（pubYear）が付いている記事のみ許可（古い過去記事の誤爆防止）
-        if (!dm[1] && !pubYear) continue;
+        // μ'sページは過去アーカイブが多いため年明記または今年公開日必須、他シリーズは許可
+        if (!dm[1] && !pubYear && fallbackGroup === 'muse') continue;
 
         // 商品PV・試聴動画・TVCM・円盤発売のみの告知は除外
         if (/(試聴動画|商品紹介PV|告知TVCM|TVCM|Blu-ray|DVD|特装限定版)/i.test(bodyWithoutPubDate)) continue;
