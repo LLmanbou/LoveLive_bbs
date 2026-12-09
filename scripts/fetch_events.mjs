@@ -3,13 +3,20 @@ import path from 'node:path';
 
 const TARGET_SITES = [
     { group: 'all', url: 'https://www.lovelive-anime.jp/' },
-    { group: 'muse', url: 'https://www.lovelive-anime.jp/news/' },
+    { group: 'all', url: 'https://www.lovelive-anime.jp/news/' },
+    { group: 'muse', url: 'https://www.lovelive-anime.jp/otonokizaka/news/' },
     { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/' },
+    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/news/' },
     { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/' },
+    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/news/' },
     { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/' },
+    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/news/' },
     { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/' },
+    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/news/' },
     { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/' },
-    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/' }
+    { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/news/' },
+    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/' },
+    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/news/' }
 ];
 
 // 手動で確実に載せたい大型イベント（自動取得と合算されます）
@@ -18,14 +25,32 @@ const PINNED_OFFICIAL_EVENTS = [
 ];
 
 function inferGroupFromText(text, fallbackGroup) {
-    if (/μ's|ミューズ/i.test(text)) return 'muse';
-    if (/Aqours|アクア|サンシャイン/i.test(text)) return 'aqours';
-    if (/虹ヶ咲|ニジガク/i.test(text)) return 'niji';
-    if (/Liella|リエラ|スーパースター/i.test(text)) return 'liella';
-    if (/蓮ノ空|リンクラ/i.test(text)) return 'hasu';
+    if (/μ's|ミューズ|音ノ木坂/i.test(text)) return 'muse';
+    if (/Aqours|アクア|サンシャイン|浦の星|蓮ノ空×Aqours/i.test(text)) return 'aqours';
+    if (/虹ヶ咲|ニジガク|えいがさき/i.test(text)) return 'niji';
+    if (/Liella|リエラ|スーパースター|結ヶ丘/i.test(text)) return 'liella';
+    if (/蓮ノ空|リンクラ|スリーズブーケ|DOLLCHESTRA|みらくらぱーく|Edel Note/i.test(text)) return 'hasu';
     if (/ミュージカル/i.test(text)) return 'musical';
-    if (/イキヅライブ|BLUEBIRD/i.test(text)) return 'ikizulive';
-    return fallbackGroup;
+    if (/イキヅライブ|BLUEBIRD|いきづらい部/i.test(text)) return 'ikizulive';
+    return fallbackGroup === 'all' ? 'other' : fallbackGroup;
+}
+
+function inferTagFromText(text) {
+    if (/生放送|ラジオ|配信|YouTube/i.test(text)) return '雑談・質問';
+    if (/アニメ|映画|えいがさき|上映/i.test(text)) return 'アニメ・ストーリー';
+    if (/リンクラ|スクフェス/i.test(text)) return 'リンクラ';
+    if (/グッズ|コラボ|ポップアップ|展示/i.test(text)) return 'グッズ紹介';
+    return 'ライブ感想';
+}
+
+function normalizeCoreTitle(rawName) {
+    return String(rawName || '')
+        .normalize('NFKC')
+        .replace(/^キャスト配信\/ラジオ\s*/i, '')
+        .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他|Liella!|Aqours|μ's|虹ヶ咲|蓮ノ空|スクールアイドルミュージカル|イキヅライブ！|スーパースター!!|サンシャイン!!|学園スクールアイドル同好会|女学院スクールアイドルクラブ)\s*/gi, '')
+        .replace(/のお知らせ$/g, '')
+        .replace(/[「」『』【】（）()!！?？~〜・\s\u3000：:]/g, '')
+        .toLowerCase();
 }
 
 function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
@@ -52,20 +77,20 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         .replace(/<[^>]+>/g, '\n')
         .split('\n')
         .map(s => s.replace(/\s+/g, ' ').trim())
-        .filter(s => s.length >= 8 && s.length <= 140);
+        .filter(s => s.length >= 8 && s.length <= 160);
 
     for (const line of plainLines) {
         chunks.push({ text: line, url: sourceUrl });
     }
 
-   const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/;
+    const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/;
 
     for (const chunk of chunks) {
         // 先頭のニュース公開日（例: 2026.11.30 や 2026 11.30）を除去してから開催日を判定
         const bodyWithoutPubDate = chunk.text.replace(/^202[6-9][\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/, '');
         const dm = bodyWithoutPubDate.match(dateRegex);
         if (!dm) continue;
-        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|生放送|開催|ツアー|展示)/i.test(bodyWithoutPubDate)) continue;
+        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|ゲスト出演|開催|ツアー|展示)/i.test(bodyWithoutPubDate)) continue;
 
         const month = Number(dm[2]);
         const day = Number(dm[3]);
@@ -75,19 +100,19 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         const cleanTitle = bodyWithoutPubDate
             .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他)\s+/, '')
             .replace(/^[\s:：・\-–—【】]+|[\s:：・\-–—]+$/g, '')
-            .slice(0, 100);
+            .slice(0, 120);
 
         if (cleanTitle.length >= 6) {
+            const detectedGroup = inferGroupFromText(`${cleanTitle} ${chunk.url}`, fallbackGroup);
             results.push({
                 name: cleanTitle,
                 date: isoDate,
-                group: inferGroupFromText(cleanTitle, fallbackGroup),
-                tag: 'ライブ感想',
+                group: detectedGroup,
+                tag: inferTagFromText(cleanTitle),
                 url: chunk.url
             });
         }
     }
-    return results;
     return results;
 }
 
@@ -112,20 +137,33 @@ async function main() {
         }
     }
 
-    const uniqueMap = new Map();
+    const dedupedList = [];
     for (const ev of collected) {
         if (!ev.date || ev.date < todayIso) continue;
-        const normalizedTitle = ev.name
-            .replace(/^(?:グッズ|イベント|ライブ|CD|Blu-ray|メディア|その他|Liella!|Aqours|μ's|虹ヶ咲|蓮ノ空|スクールアイドルミュージカル|イキヅライブ！|スーパースター!!|サンシャイン!!|学園スクールアイドル同好会|女学院スクールアイドルクラブ)\s*/gi, '')
-            .replace(/[\s ・：:「」『』【】!！]/g, '')
-            .slice(0, 20);
-        const key = `${ev.date}::${normalizedTitle}`;
-        if (!uniqueMap.has(key)) uniqueMap.set(key, ev);
+        const core = normalizeCoreTitle(ev.name);
+        const dupIdx = dedupedList.findIndex(existing => {
+            if (existing.group !== ev.group || existing.date !== ev.date) return false;
+            const exCore = normalizeCoreTitle(existing.name);
+            if (!exCore || !core) return existing.name === ev.name;
+            return exCore === core || exCore.includes(core) || core.includes(exCore);
+        });
+
+        if (dupIdx === -1) {
+            dedupedList.push(ev);
+        } else {
+            // 「〜のお知らせ」より本編タイトルを優先、また具体URL（トップ以外）を優先
+            const prev = dedupedList[dupIdx];
+            const prevIsNotice = /のお知らせ$/.test(prev.name);
+            const currIsNotice = /のお知らせ$/.test(ev.name);
+            if (prevIsNotice && !currIsNotice) {
+                dedupedList[dupIdx] = ev;
+            }
+        }
     }
 
-    const sortedEvents = [...uniqueMap.values()]
+    const sortedEvents = dedupedList
         .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 30);
+        .slice(0, 40);
 
     const output = {
         updated_at: now.toISOString(),
