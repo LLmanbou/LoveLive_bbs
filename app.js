@@ -520,21 +520,58 @@ function normalizeEventGroup(rawGroup) {
     return 'other';
 }
 
+function normalizeEventTitleForDedupe(rawName) {
+    return String(rawName || '')
+        .normalize('NFKC')
+        .replace(/^キャスト配信\/ラジオ\s*/i, '')
+        .replace(/のお知らせ$/g, '')
+        .replace(/[「」『』【】（）()!！?？~〜・\s\u3000]+/g, '')
+        .toLowerCase();
+}
+
 function getActiveUpcomingEvents() {
     const merged = [
         ...(Array.isArray(UPCOMING_EVENTS) ? UPCOMING_EVENTS : []),
         ...(Array.isArray(dynamicUpcomingEvents) ? dynamicUpcomingEvents : [])
     ];
-    const seen = new Set();
-    return merged
+    const normalizedList = merged
         .filter(ev => ev && ev.name && ev.date)
-        .map(ev => ({ ...ev, group: normalizeEventGroup(ev.group) }))
-        .filter(ev => {
-            const key = `${ev.group}::${String(ev.name).trim()}::${String(ev.date).trim()}`;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
+        .map(ev => ({
+            ...ev,
+            group: normalizeEventGroup(ev.group),
+            _coreTitle: normalizeEventTitleForDedupe(ev.name)
+        }));
+
+    const result = [];
+    for (const ev of normalizedList) {
+        const dupIdx = result.findIndex(existing => {
+            if (existing.group !== ev.group || String(existing.date).trim() !== String(ev.date).trim()) {
+                return false;
+            }
+            if (!existing._coreTitle || !ev._coreTitle) {
+                return String(existing.name).trim() === String(ev.name).trim();
+            }
+            return (
+                existing._coreTitle === ev._coreTitle ||
+                existing._coreTitle.includes(ev._coreTitle) ||
+                ev._coreTitle.includes(existing._coreTitle)
+            );
         });
+
+        if (dupIdx === -1) {
+            result.push(ev);
+        } else {
+            // 「〜のお知らせ」ではない本体表記や、より情報量の多いタイトルを優先して残す
+            const prev = result[dupIdx];
+            const prevIsNotice = /のお知らせ$/.test(String(prev.name).trim());
+            const currIsNotice = /のお知らせ$/.test(String(ev.name).trim());
+            if (prevIsNotice && !currIsNotice) {
+                result[dupIdx] = ev;
+            }
+        }
+    }
+
+    return result.map(({ _coreTitle, ...cleanEv }) => cleanEv);
 }
 
 function toggleEventGroupSelection(groupKey) {
