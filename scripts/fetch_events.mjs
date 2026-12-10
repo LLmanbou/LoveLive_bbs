@@ -4,7 +4,6 @@ import path from 'node:path';
 const TARGET_SITES = [
     { group: 'all', url: 'https://www.lovelive-anime.jp/' },
     { group: 'all', url: 'https://www.lovelive-anime.jp/news/' },
-    { group: 'muse', url: 'https://www.lovelive-anime.jp/otonokizaka/news/' },
     { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/' },
     { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/news/' },
     { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/' },
@@ -101,18 +100,14 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         // 先頭に古い公開年（2010〜2025年）が付いている記事は除外
         if (/^20(?:1\d|2[0-5])[\s\.\/]/.test(chunk.text)) continue;
 
-        // 2026〜2029年のニュース公開日プレフィックスを抽出・除去
-        const pubDateMatch = chunk.text.match(/^(202[6-9])[\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/);
-        const pubYear = pubDateMatch ? Number(pubDateMatch[1]) : null;
-        const bodyWithoutPubDate = pubDateMatch ? chunk.text.slice(pubDateMatch[0].length) : chunk.text;
+        // 2026〜2029年のニュース公開日プレフィックスがあれば除去
+        const bodyWithoutPubDate = chunk.text.replace(/^202[6-9][\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/, '');
 
         const dm = bodyWithoutPubDate.match(dateRegex);
         if (!dm) continue;
 
-        // 年が明記されていて、今年より前（例: 2014年, 2015年）なら除外
+        // 年が明記されていて、今年より前なら除外
         if (dm[1] && Number(dm[1]) < currentYear) continue;
-        // μ'sページは過去アーカイブが多いため年明記または今年公開日必須、他シリーズは許可
-        if (!dm[1] && !pubYear && fallbackGroup === 'muse') continue;
 
         // 商品PV・試聴動画・TVCM・円盤発売のみの告知は除外
         if (/(試聴動画|商品紹介PV|告知TVCM|TVCM|Blu-ray|DVD|特装限定版)/i.test(bodyWithoutPubDate)) continue;
