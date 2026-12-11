@@ -173,27 +173,10 @@ async function main() {
     try {
         for (const site of TARGET_SITES) {
             try {
-                let found = [];
-                const res = await fetch(site.url, {
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-                        'Accept-Language': 'ja,en;q=0.9'
-                    }
-                });
-                if (res.ok) {
-                    const html = await res.text();
-                    found = extractEventsFromHtml(html, site.group, site.url, now);
-                }
-
-                // 静的fetchで0件ならJS描画ページとみなし、Playwrightで描画後のHTMLから再抽出
-                if (found.length === 0) {
-                    const renderedHtml = await fetchRenderedHtml(browser, site.url);
-                    found = extractEventsFromHtml(renderedHtml, site.group, site.url, now);
-                    console.log(`[PW] ${site.url} -> ${found.length} candidates`);
-                } else {
-                    console.log(`[OK] ${site.url} -> ${found.length} candidates`);
-                }
-
+                // 全ページを最初からPlaywrightでレンダリングして取得する
+                const renderedHtml = await fetchRenderedHtml(browser, site.url);
+                const found = extractEventsFromHtml(renderedHtml, site.group, site.url, now);
+                console.log(`[PW] ${site.url} -> ${found.length} candidates`);
                 collected.push(...found);
             } catch (err) {
                 console.warn(`[ERR] ${site.url}:`, err.message);
