@@ -18,9 +18,8 @@ const TARGET_SITES = [
     { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/news/' }
 ];
 
-// 手動で確実に載せたい大型イベント（自動取得と合算されます）
 const PINNED_OFFICIAL_EVENTS = [
-    // { name: 'イベント名', date: '2026-12-20', group: 'aqours', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/' }
+    // 必要に応じて手動固定イベントをここに追加できます
 ];
 
 function decodeHtmlEntities(str) {
@@ -31,6 +30,12 @@ function decodeHtmlEntities(str) {
         .replace(/&lt;/gi, '<')
         .replace(/&gt;/gi, '>')
         .replace(/&nbsp;/gi, ' ');
+}
+
+function stripTags(html) {
+    return decodeHtmlEntities(String(html || '').replace(/<[^>]+>/g, ' '))
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
 function inferGroupFromText(text, fallbackGroup) {
@@ -66,42 +71,49 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
     const results = [];
     const currentYear = nowDate.getFullYear();
     const currentMonth = nowDate.getMonth() + 1;
+    const cleanedHtml = html
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<style[\s\S]*?<\/style>/gi, '');
 
     const chunks = [];
-    const linkRegex = /<a\b[^>]*href=["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
-    let m;
-    while ((m = linkRegex.exec(html)) !== null) {
-        const href = m[1];
-        const innerText = decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-        if (innerText) {
-            let fullUrl = sourceUrl;
-            try { fullUrl = new URL(href, sourceUrl).toString(); } catch (e) {}
-            chunks.push({ text: innerText, url: fullUrl });
+
+    // 1. <li> / <article> / <dd> ブロック単位で抽出（タグが分かれているニュース項目に対応）
+    const blockRegex = /<(?:li|article|dd)\b[^>]*>([\s\S]*?)<\/(?:li|article|dd)>/gi;
+    let bm;
+    while ((bm = blockRegex.exec(cleanedHtml)) !== null) {
+        const blockHtml = bm[1];
+        const text = stripTags(blockHtml);
+        if (text.length < 8 || text.length > 260) continue;
+
+        const hrefMatch = blockHtml.match(/<a\b[^>]*href=["']([^"']+)["']/i);
+        let fullUrl = sourceUrl;
+        if (hrefMatch) {
+            try { fullUrl = new URL(hrefMatch[1], sourceUrl).toString(); } catch (e) {}
         }
+        chunks.push({ text, url: fullUrl });
     }
 
-    const plainLines = decodeHtmlEntities(
-        html
-            .replace(/<script[\s\S]*?<\/script>/gi, '')
-            .replace(/<style[\s\S]*?<\/style>/gi, '')
-            .replace(/<[^>]+>/g, '\n')
-    )
-        .split('\n')
-        .map(s => s.replace(/\s+/g, ' ').trim())
-        .filter(s => s.length >= 8 && s.length <= 160);
-
-    for (const line of plainLines) {
-        chunks.push({ text: line, url: sourceUrl });
+    // 2. <a> タグ単体からも抽出
+    const linkRegex = /<a\b[^>]*href=["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
+    let lm;
+    while ((lm = linkRegex.exec(cleanedHtml)) !== null) {
+        const text = stripTags(lm[2]);
+        if (text.length < 8 || text.length > 220) continue;
+        let fullUrl = sourceUrl;
+        try { fullUrl = new URL(lm[1], sourceUrl).toString(); } catch (e) {}
+        chunks.push({ text, url: fullUrl });
     }
 
     const dateRegex = /(?:(20\d{2})[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/;
 
     for (const chunk of chunks) {
-        // 先頭に古い公開年（2010〜2025年）が付いている記事は除外
+        // 先頭に古い公開年（2010〜2025年）が付いている過去記事は除外
         if (/^20(?:1\d|2[0-5])[\s\.\/]/.test(chunk.text)) continue;
 
-        // 2026〜2029年のニュース公開日プレフィックスがあれば除去
-        const bodyWithoutPubDate = chunk.text.replace(/^202[6-9][\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/, '');
+        // 2026〜2029年のニュース公開日プレフィックスを除去して本文を取り出す
+        const bodyWithoutPubDate = chunk.text
+            .replace(/^202[6-9][\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/, '')
+            .replace(/^(?:NEWS|EVENT|LIVE|MEDIA|GOODS|CD|BD|その他|イベント|ライブ|グッズ|メディア)\s+/i, '');
 
         const dm = bodyWithoutPubDate.match(dateRegex);
         if (!dm) continue;
@@ -109,11 +121,11 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         // 年が明記されていて、今年より前なら除外
         if (dm[1] && Number(dm[1]) < currentYear) continue;
 
-        // 商品PV・試聴動画・TVCM・円盤発売のみの告知は除外
+        // 円盤・商品PV・CMのみの告知は除外
         if (/(試聴動画|商品紹介PV|告知TVCM|TVCM|Blu-ray|DVD|特装限定版)/i.test(bodyWithoutPubDate)) continue;
 
-        // ライブ・イベント・生放送・上映会などのキーワード必須
-        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|ゲスト出演|開催|ツアー|展示|歌合戦)/i.test(bodyWithoutPubDate)) continue;
+        // イベント・ライブ・配信・上映・公開などのキーワード判定
+        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|配信|ゲスト|出演|開催|ツアー|展示|歌合戦|スペシャル)/i.test(bodyWithoutPubDate)) continue;
 
         const month = Number(dm[2]);
         const day = Number(dm[3]);
@@ -148,15 +160,20 @@ async function main() {
         try {
             const res = await fetch(site.url, {
                 headers: {
-                    'User-Agent': 'Mozilla/5.0 (compatible; LoveLiveBBS-EventSync/1.0)',
-                    'Accept-Language': 'ja,en;q=0.8'
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                    'Accept-Language': 'ja,en;q=0.9'
                 }
             });
-            if (!res.ok) continue;
+            if (!res.ok) {
+                console.warn(`[SKIP ${res.status}] ${site.url}`);
+                continue;
+            }
             const html = await res.text();
-            collected.push(...extractEventsFromHtml(html, site.group, site.url, now));
+            const found = extractEventsFromHtml(html, site.group, site.url, now);
+            console.log(`[OK] ${site.url} -> ${found.length} candidates`);
+            collected.push(...found);
         } catch (err) {
-            console.warn(`Fetch skipped for ${site.url}:`, err.message);
+            console.warn(`[ERR] ${site.url}:`, err.message);
         }
     }
 
