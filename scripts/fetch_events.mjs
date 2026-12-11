@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { chromium } from 'playwright';
 
 const TARGET_SITES = [
     { group: 'all', url: 'https://www.lovelive-anime.jp/' },
@@ -100,8 +101,8 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         chunks.push({ text, url: fullUrl, isDirectLink: true });
     }
 
-    // <li> / <article> / <dd> ブロック
-    const blockRegex = /<(?:li|article|dd)\b[^>]*>([\s\S]*?)<\/(?:li|article|dd)>/gi;
+    // <li> / <article> / <dd> / <div> ブロック
+    const blockRegex = /<(?:li|article|dd|div)\b[^>]*>([\s\S]*?)<\/(?:li|article|dd|div)>/gi;
     let bm;
     while ((bm = blockRegex.exec(cleanedHtml)) !== null) {
         const blockHtml = bm[1];
@@ -149,27 +150,57 @@ function extractEventsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
     return results;
 }
 
+async function fetchRenderedHtml(browser, url) {
+    const page = await browser.newPage({
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        locale: 'ja-JP'
+    });
+    try {
+        await page.goto(url, { waitUntil: 'networkidle', timeout: 25000 });
+        await page.waitForTimeout(1500);
+        return await page.content();
+    } finally {
+        await page.close();
+    }
+}
+
 async function main() {
     const now = new Date();
     const todayIso = now.toISOString().slice(0, 10);
     const collected = [...PINNED_OFFICIAL_EVENTS];
+    const browser = await chromium.launch({ headless: true });
 
-    for (const site of TARGET_SITES) {
-        try {
-            const res = await fetch(site.url, {
-                headers: {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-                    'Accept-Language': 'ja,en;q=0.9'
+    try {
+        for (const site of TARGET_SITES) {
+            try {
+                let found = [];
+                const res = await fetch(site.url, {
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                        'Accept-Language': 'ja,en;q=0.9'
+                    }
+                });
+                if (res.ok) {
+                    const html = await res.text();
+                    found = extractEventsFromHtml(html, site.group, site.url, now);
                 }
-            });
-            if (!res.ok) continue;
-            const html = await res.text();
-            const found = extractEventsFromHtml(html, site.group, site.url, now);
-            console.log(`[OK] ${site.url} -> ${found.length} candidates`);
-            collected.push(...found);
-        } catch (err) {
-            console.warn(`[ERR] ${site.url}:`, err.message);
+
+                // 静的fetchで0件ならJS描画ページとみなし、Playwrightで描画後のHTMLから再抽出
+                if (found.length === 0) {
+                    const renderedHtml = await fetchRenderedHtml(browser, site.url);
+                    found = extractEventsFromHtml(renderedHtml, site.group, site.url, now);
+                    console.log(`[PW] ${site.url} -> ${found.length} candidates`);
+                } else {
+                    console.log(`[OK] ${site.url} -> ${found.length} candidates`);
+                }
+
+                collected.push(...found);
+            } catch (err) {
+                console.warn(`[ERR] ${site.url}:`, err.message);
+            }
         }
+    } finally {
+        await browser.close();
     }
 
     const dedupedList = [];
