@@ -27,7 +27,7 @@ let isAdminMode = false;
 const PER_PAGE = 10;
 const MAX_NAME_LEN = 40;
 const MAX_COMMENT_LEN = 2000;
-const MAX_IMAGE_DATA_URL_LEN = 750000;
+const MAX_IMAGE_DATA_URL_LEN = 5800000;
 const MAX_OSHI_BADGES = 2;
 const POST_COOLDOWN_SEC = 10;
 const REPORT_HIDE_THRESHOLD = 3;
@@ -1110,6 +1110,7 @@ function syncAdminModeUI(userEmail = '') {
 }
 
 const GOOGLE_WEB_CLIENT_ID = "519653772130-v48a17htrhcuahi20hgchg1uf335g31v.apps.googleusercontent.com";
+let isGsiInitialized = false;
 
 async function handleAdminGoogleLogin() {
     if (!auth) {
@@ -1124,31 +1125,51 @@ async function handleAdminGoogleLogin() {
         showMessage('Google認証スクリプトの読み込み中です。数秒後にもう一度お試しください。', true);
         return;
     }
-    google.accounts.id.initialize({
-        client_id: GOOGLE_WEB_CLIENT_ID,
-        callback: async (response) => {
-            try {
-                const credential = GoogleAuthProvider.credential(response.credential);
-                const result = await signInWithCredential(auth, credential);
-                const email = result.user?.email || '';
-                if (ADMIN_EMAILS.includes(email)) {
-                    isAdminMode = true;
-                    syncAdminModeUI(email);
-                    render();
-                    showMessage(`🛡️ 管理者アカウント（${email}）で認証しました。`);
-                } else {
-                    await signOut(auth);
-                    isAdminMode = false;
-                    syncAdminModeUI();
-                    showMessage(`⚠️ このGoogleアカウント（${email}）には管理者権限がありません。`, true);
+
+    if (!isGsiInitialized) {
+        google.accounts.id.initialize({
+            client_id: GOOGLE_WEB_CLIENT_ID,
+            use_fedcm_for_prompt: true,
+            callback: async (response) => {
+                try {
+                    const credential = GoogleAuthProvider.credential(response.credential);
+                    const result = await signInWithCredential(auth, credential);
+                    const email = result.user?.email || '';
+                    if (ADMIN_EMAILS.includes(email)) {
+                        isAdminMode = true;
+                        syncAdminModeUI(email);
+                        render();
+                        showMessage(`🛡️ 管理者アカウント（${email}）で認証しました。`);
+                    } else {
+                        await signOut(auth);
+                        isAdminMode = false;
+                        syncAdminModeUI();
+                        showMessage(`⚠️ このGoogleアカウント（${email}）には管理者権限がありません。`, true);
+                    }
+                } catch (err) {
+                    console.error('Credential login error:', err);
+                    showMessage('Google認証の検証に失敗しました。', true);
                 }
-            } catch (err) {
-                console.error('Credential login error:', err);
-                showMessage('Google認証の検証に失敗しました。', true);
             }
+        });
+        isGsiInitialized = true;
+    }
+
+    google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+            let hiddenBtnWrap = document.getElementById('gsi_fallback_wrap');
+            if (!hiddenBtnWrap) {
+                hiddenBtnWrap = document.createElement('div');
+                hiddenBtnWrap.id = 'gsi_fallback_wrap';
+                hiddenBtnWrap.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;';
+                document.body.appendChild(hiddenBtnWrap);
+            }
+            hiddenBtnWrap.innerHTML = '';
+            google.accounts.id.renderButton(hiddenBtnWrap, { theme: 'outline', size: 'large' });
+            const innerBtn = hiddenBtnWrap.querySelector('div[role="button"], button');
+            if (innerBtn) innerBtn.click();
         }
     });
-    google.accounts.id.prompt();
 }
 
 async function handleAdminLogout() {
@@ -1517,7 +1538,6 @@ async function handlePollVote(postId, optIdx) {
         saveLocalPosts(postsCache);
     }
 }
-
 function renderPresetTagChips() {
     const box = document.getElementById('preset_tag_chips');
     box.innerHTML = PRESET_TAGS.map(tag => {
@@ -2163,7 +2183,7 @@ function previewImage(input) {
     reader.onload = function(e) {
         const tempImg = new Image();
         tempImg.onload = function() {
-            const maxDim = 900;
+            const maxDim = 2048;
             let w = tempImg.width, h = tempImg.height;
             if (w > maxDim || h > maxDim) {
                 if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -2172,7 +2192,7 @@ function previewImage(input) {
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(tempImg, 0, 0, w, h);
-            const compressed = canvas.toDataURL('image/jpeg', 0.78);
+            const compressed = canvas.toDataURL('image/jpeg', 0.88);
             if (compressed.length > MAX_IMAGE_DATA_URL_LEN) {
                 state.selectedImageDataUrl = null; wrap.style.display = 'none'; input.value = '';
                 showMessage('画像サイズが大きすぎるため添付できません。別の画像をお試しください。', true);
