@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T16:19:48.106Z",
+  "updated_at": "2026-12-14T23:13:29.453Z",
   "events": [
     {
       "name": "12月31日（木）『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
@@ -14,13 +14,6 @@
       "group": "hasu",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/hasunosora/live-event/live_detail.php?p=LLDream106"
-    },
-    {
-      "name": "AiScReam特設サイト",
-      "date": "2027-01-22",
-      "group": "other",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/special/AiScReam/"
     },
     {
       "name": "ラブライブ！蓮ノ空女学院スクールアイドルクラブ Link Live Dream ～103期卒業公演～",
@@ -79,6 +72,13 @@
       "url": "https://www.lovelive-anime.jp/uranohoshi/live/live/live_detail.php?p=jimoai5th"
     },
     {
+      "name": "第５回沼津地元愛まつり",
+      "date": "2027-03-22",
+      "group": "aqours",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/uranohoshi/live/live/live_detail.php?p=jimoai5th"
+    },
+    {
       "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
       "date": "2027-03-27",
       "group": "ikizulive",
@@ -91,13 +91,6 @@
       "group": "ikizulive",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
-    },
-    {
-      "name": "AiScReam特設サイト",
-      "date": "2027-03-28",
-      "group": "other",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/special/AiScReam/"
     },
     {
       "name": "ラブライブ！蓮ノ空女学院スクールアイドルクラブ 106th OPENING LIVE EVENT ～Bloom the Smile～",
@@ -137,6 +130,13 @@
     {
       "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
       "date": "2027-04-25",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
+    },
+    {
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
+      "date": "2027-05-08",
       "group": "liella",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
