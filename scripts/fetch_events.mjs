@@ -3,16 +3,15 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const TARGET_SITES = [
-    // 総合ニュース（1〜2ページ目）
-    { group: 'all', url: 'https://www.lovelive-anime.jp/news/' },
-    { group: 'all', url: 'https://www.lovelive-anime.jp/news/?p=2' },
-    // 各シリーズ ニュース一覧（1〜2ページ目）
-    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/news/' },
-    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/news/' },
-    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/news/' },
-    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/news/' },
-    { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/news/' },
-    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/news/' }
+    // 総合ニュース（MOREボタンを自動クリックして10〜12月発表分まで展開）
+    { group: 'all', url: 'https://www.lovelive-anime.jp/news/', clickMoreTimes: 4 },
+    // 各シリーズ ニュース一覧（MOREボタンがあれば2回展開）
+    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/news/', clickMoreTimes: 2 },
+    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/news/', clickMoreTimes: 2 },
+    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/news/', clickMoreTimes: 2 },
+    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/news/', clickMoreTimes: 2 },
+    { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/news/', clickMoreTimes: 1 },
+    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/news/', clickMoreTimes: 1 }
 ];
 
 function decodeHtmlEntities(str) {
@@ -62,6 +61,10 @@ function inferTagFromText(text) {
     return 'ライブ感想';
 }
 
+function isLiveOrEventPriority(text) {
+    return /(ライブ|LIVE|ツアー|Tour|公演|ファンミ|フェス|上映会|歌合戦|コラボマッチ|ステージ|リリイベ|リリースイベント|ミュージカル)/i.test(text);
+}
+
 function normalizeCoreTitle(rawName) {
     return cleanDisplayTitle(rawName)
         .normalize('NFKC')
@@ -73,8 +76,7 @@ function normalizeCoreTitle(rawName) {
         .toLowerCase();
 }
 
-function hasPastYearMention(text, currentYear) {
-    // 2000〜2025年の年表記（2024.09.27 / 2025年 / 2023/11/2 など）が1つでもあれば過去記事として弾く
+function hasOldArchiveYear(text, currentYear) {
     const yearMatches = String(text || '').match(/20(?:0\d|1\d|2[0-5])(?=[年\.\/\-])/g);
     if (yearMatches) return true;
     const explicitYears = String(text || '').match(/(20\d{2})年/g);
@@ -87,28 +89,32 @@ function hasPastYearMention(text, currentYear) {
     return false;
 }
 
-function findFutureDatesInText(text, nowDate, requireExplicitYear = false) {
+function findFutureDatesInText(text, nowDate, allowNextYearJanToMar = true) {
     const currentYear = nowDate.getFullYear();
     const currentMonth = nowDate.getMonth() + 1;
     const todayIso = nowDate.toISOString().slice(0, 10);
 
-    if (hasPastYearMention(text, currentYear)) return [];
+    if (hasOldArchiveYear(text, currentYear)) return [];
+
+    // 記事の公開日表記（例: 2026.11.25 / 2026/12/01）を誤って開催日とみなさないよう除去してから探す
+    const bodyWithoutPublishStamp = String(text || '').replace(/2026[\.\/]\d{1,2}[\.\/]\d{1,2}/g, ' ');
 
     const foundDates = [];
-    // requireExplicitYear が true のときは「2026年○月○日」「2027年○月○日」のように西暦必須にする
-    const dateRegex = requireExplicitYear
-        ? /(202[6-9])[年\/\.](1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g
-        : /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g;
-
+    const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g;
     let m;
-    while ((m = dateRegex.exec(text)) !== null) {
+    while ((m = dateRegex.exec(bodyWithoutPublishStamp)) !== null) {
         const month = Number(m[2]);
         const day = Number(m[3]);
-        // 西暦が省略されている場合、1〜3月のみ翌年（2027年）とみなし、4〜12月は今年（2026年）として判定する
-        // （これにより過去の「9月27日」や「11月2日」が2027年扱いになる誤爆を防ぐ）
-        const year = m[1]
-            ? Number(m[1])
-            : (currentMonth >= 10 && month <= 3 ? currentYear + 1 : currentYear);
+
+        let year;
+        if (m[1]) {
+            year = Number(m[1]);
+        } else if (currentMonth >= 10 && month <= 3) {
+            if (!allowNextYearJanToMar) continue;
+            year = currentYear + 1;
+        } else {
+            year = currentYear;
+        }
 
         const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         if (isoDate >= todayIso && !foundDates.includes(isoDate)) {
@@ -136,7 +142,7 @@ function extractCandidatesFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         if (rawText.length < 10 || rawText.length > 220) continue;
         if (/^#/.test(rawText)) continue;
         if (/^(?:ライブ\/イベント|アニメ放送\/配信|音楽商品|グッズ|メディア|その他|MORE|NEWS|TOP)$/i.test(rawText)) continue;
-        if (hasPastYearMention(rawText, currentYear)) continue;
+        if (hasOldArchiveYear(rawText, currentYear)) continue;
 
         let fullUrl = sourceUrl;
         try { fullUrl = new URL(rawHref, sourceUrl).toString(); } catch (e) {}
@@ -150,7 +156,7 @@ function extractCandidatesFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         const hasKeyword = /(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|配信|ゲスト|出演|開催|ツアー|Tour|展示|歌合戦|コラボカフェ|コラボマッチ|コラボ|ポップアップ|ショップ|グッズ|新商品|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|スペシャル|チケット|リリイベ|ミュージカル)/i.test(cleanedText);
         if (!hasKeyword) continue;
 
-        const directDates = findFutureDatesInText(cleanedText, nowDate, false);
+        const directDates = findFutureDatesInText(cleanedText, nowDate, true);
         const detectedGroup = inferGroupFromText(`${cleanedText} ${fullUrl}`, fallbackGroup);
 
         const dedupeKey = `${fullUrl}::${cleanedText.slice(0, 30)}`;
@@ -162,14 +168,15 @@ function extractCandidatesFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
             date: directDates[0] || null,
             group: detectedGroup,
             tag: inferTagFromText(cleanedText),
-            url: fullUrl
+            url: fullUrl,
+            _isLive: isLiveOrEventPriority(cleanedText)
         });
     }
 
-    return items;
+    return items.sort((a, b) => Number(b._isLive) - Number(a._isLive));
 }
 
-async function fetchRenderedHtml(browser, url) {
+async function fetchRenderedHtml(browser, url, clickMoreTimes = 0) {
     const page = await browser.newPage({
         userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         locale: 'ja-JP'
@@ -178,6 +185,26 @@ async function fetchRenderedHtml(browser, url) {
         const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
         if (!res || !res.ok()) return '';
         await page.waitForTimeout(2000);
+
+        // 一覧ページの「MORE」ボタンを自動クリックして過去発表分を展開する
+        for (let i = 0; i < clickMoreTimes; i++) {
+            const clicked = await page.evaluate(() => {
+                const els = Array.from(document.querySelectorAll('a, button, div, span'));
+                const moreBtn = els.find(el => {
+                    const txt = (el.textContent || '').trim();
+                    const rect = el.getBoundingClientRect();
+                    return /^(MORE|もっと見る)$/i.test(txt) && rect.width > 0 && rect.height > 0;
+                });
+                if (moreBtn) {
+                    moreBtn.click();
+                    return true;
+                }
+                return false;
+            });
+            if (!clicked) break;
+            await page.waitForTimeout(1500);
+        }
+
         return await page.content();
     } finally {
         await page.close();
@@ -194,7 +221,7 @@ async function main() {
     try {
         for (const site of TARGET_SITES) {
             try {
-                const renderedHtml = await fetchRenderedHtml(browser, site.url);
+                const renderedHtml = await fetchRenderedHtml(browser, site.url, site.clickMoreTimes || 0);
                 if (!renderedHtml) continue;
                 const foundItems = extractCandidatesFromHtml(renderedHtml, site.group, site.url, now);
                 console.log(`[PW] ${site.url} -> ${foundItems.length} candidates`);
@@ -206,11 +233,11 @@ async function main() {
                         item.url !== site.url &&
                         /lovelive-anime\.jp/.test(item.url) &&
                         !visitedDetailUrls.has(item.url) &&
-                        visitedDetailUrls.size < 35
+                        visitedDetailUrls.size < 65
                     ) {
                         visitedDetailUrls.add(item.url);
                         try {
-                            const detailHtml = await fetchRenderedHtml(browser, item.url);
+                            const detailHtml = await fetchRenderedHtml(browser, item.url, 0);
                             if (!detailHtml) continue;
                             const bodyText = stripTags(
                                 detailHtml
@@ -219,7 +246,6 @@ async function main() {
                                     .replace(/<header[\s\S]*?<\/header>/gi, '')
                                     .replace(/<footer[\s\S]*?<\/footer>/gi, '')
                             );
-                            // 詳細ページからは「2026年○月○日」「2027年○月○日」のように西暦が明記されている未来日だけを採用する
                             const dates = findFutureDatesInText(bodyText, now, true);
                             for (const d of dates) {
                                 collected.push({ ...item, date: d });
@@ -261,7 +287,7 @@ async function main() {
 
     const sortedEvents = dedupedList
         .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 40);
+        .slice(0, 50);
 
     const output = {
         updated_at: now.toISOString(),
