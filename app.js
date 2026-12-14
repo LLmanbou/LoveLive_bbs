@@ -3194,4 +3194,3 @@ window.addEventListener('DOMContentLoaded', () => {
 
     initFirebaseOrLocal();
 });
-```[cite: 11]
