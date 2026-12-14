@@ -1464,10 +1464,10 @@ function buildPollCardHtml(post) {
         const isChosen = votedIdx === idx;
         return `
             <button type="button" class="poll-option-btn ${isChosen ? 'voted' : ''}" data-poll-post-id="${post.id}" data-poll-opt-idx="${idx}">
-                <span class="poll-bar-bg" style="width:${hasVoted ? pct : 0}%;"></span>
+                <span class="poll-bar-bg" style="width:${pct}%;"></span>
                 <span class="poll-option-content">
                     <span>${isChosen ? '✅ ' : ''}${escapeHtml(opt.label)}</span>
-                    <span>${hasVoted ? `${count}票 (${pct}%)` : ''}</span>
+                    <span>${count}票 (${pct}%)</span>
                 </span>
             </button>
         `;
@@ -1481,7 +1481,6 @@ function buildPollCardHtml(post) {
         </div>
     `;
 }
-
 async function handlePollVote(postId, optIdx) {
     const numId = Number(postId);
     const target = postsCache.find(p => Number(p.id) === numId);
