@@ -611,14 +611,14 @@ function getEventAttendKey(ev, specificDate = null) {
 
 function isLiveEvent(ev) {
     if (!ev) return false;
-    if (String(ev.tag || '').trim() === 'ライブ感想') return true;
     const name = String(ev.name || '').normalize('NFKC');
-    if (/キャスト配信|ラジオ|生放送|発売日|リリース|展覧会|カフェ|コラボショップ|ポップアップ|くじ|一番くじ/.test(name)) {
+    // 特設サイト・配信・グッズ・コラボ系はライブ対象外にする
+    if (/特設サイト|公式サイト|サイト|ホームページ|web|キャスト配信|ラジオ|生放送|発売日|リリース|展覧会|カフェ|コラボショップ|ポップアップ|くじ|一番くじ/i.test(name)) {
         return false;
     }
+    if (String(ev.tag || '').trim() === 'ライブ感想') return true;
     return /(?:ライブ|live|公演|ファンミ|ファンミーティング|コンサート|ツアー|フェス|fes|stage|ステージ|イベント|上映会|リリイベ)/i.test(name);
 }
-
 async function toggleEventAttendance(evKey, mode) {
     if (!evKey || (mode !== 'onsite' && mode !== 'stream')) return;
     const prevMode = userEventAttendances[evKey] || null;
