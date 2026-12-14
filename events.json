@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T04:14:17.254Z",
+  "updated_at": "2026-12-14T04:30:50.704Z",
   "events": [
     {
       "name": "ラブライブ！虹ヶ咲学園スクールアイドル同好会 くりぱん ぬいぐるみシリーズにFirstソロ楽曲の衣装Verが登場！",
@@ -16,20 +16,6 @@
       "url": "https://www.lovelive-anime.jp/news/01_6935.html"
     },
     {
-      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME シリーズ横断 LoveLive! Series 15th Anniversary ラブライブ！フェス Enco",
-      "date": "2027-02-13",
-      "group": "aqours",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
-    },
-    {
-      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME シリーズ横断 LoveLive! Series 15th Anniversary ラブライブ！フェス Enco",
-      "date": "2027-02-13",
-      "group": "liella",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
-    },
-    {
       "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
       "date": "2027-02-13",
       "group": "other",
@@ -44,49 +30,35 @@
       "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
     },
     {
-      "name": "Liella! 7th LoveLive! ～Fly! MUSIC WORLD♪～ ラブライブ！スーパースター!! Liella! 7th LoveLive! ～Fly! MUSIC WORLD♪～ 開催日時 ①2026年2月7日(土)-8",
-      "date": "2027-03-01",
-      "group": "liella",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=7thlive"
-    },
-    {
-      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～ | ライブ | 「ラブライブ！スーパースター!!」公式サイト",
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
       "date": "2027-03-06",
       "group": "liella",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
     },
     {
-      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～ | ライブ | 「ラブライブ！スーパースター!!」公式サイト",
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
       "date": "2027-03-07",
       "group": "liella",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
     },
     {
-      "name": "第５回沼津地元愛まつり ラブライブ！サンシャイン!! 第５回沼津地元愛まつり 開催日時 2027年3月20日(土)、 21日(日)、 22日(月・祝) 開催場所 キラメッセぬまづ",
+      "name": "第５回沼津地元愛まつり",
       "date": "2027-03-20",
       "group": "aqours",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/uranohoshi/live/live/live_detail.php?p=jimoai5th"
     },
     {
-      "name": "第５回沼津地元愛まつり｜ラブライブ！サンシャイン!! Official Web Site",
-      "date": "2027-03-20",
-      "group": "aqours",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/uranohoshi/live/live_detail.php?p=jimoai5th"
-    },
-    {
-      "name": "第５回沼津地元愛まつり｜ラブライブ！サンシャイン!! Official Web Site",
+      "name": "第５回沼津地元愛まつり",
       "date": "2027-03-21",
       "group": "aqours",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/uranohoshi/live/live_detail.php?p=jimoai5th"
     },
     {
-      "name": "第５回沼津地元愛まつり｜ラブライブ！サンシャイン!! Official Web Site",
+      "name": "第５回沼津地元愛まつり",
       "date": "2027-03-22",
       "group": "aqours",
       "tag": "ライブ感想",
@@ -121,7 +93,7 @@
       "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
     },
     {
-      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～ | ライブ | 「ラブライブ！スーパースター!!」公式サイト",
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
       "date": "2027-04-24",
       "group": "liella",
       "tag": "ライブ感想",
