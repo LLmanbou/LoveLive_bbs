@@ -651,7 +651,7 @@ function renderEventCountdownBanner() {
         return;
     }
 
-    const displayEvents = targetList.slice(0, 5);
+    const displayEvents = targetList.slice(0, 15);
     const rowsHtml = displayEvents.map(ev => {
         const dayLabel = ev.diffDays === 0 ? '🎉 本日開催！' : `あと ${ev.diffDays} 日`;
         const groupLabel = CATEGORIES[ev.group] || 'その他';
