@@ -12,7 +12,6 @@ const NEWS_SITES = [
     { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/news/', clickMoreTimes: 2 }
 ];
 
-// トップページ（特設バナー群）＆ 各シリーズのライブ・イベント一覧ページ
 const LIVE_PORTAL_SITES = [
     { group: 'all', url: 'https://www.lovelive-anime.jp/' },
     { group: 'all', url: 'https://www.lovelive-anime.jp/live/' },
@@ -47,19 +46,32 @@ function stripTags(html) {
 }
 
 function cleanDisplayTitle(raw) {
-    return String(raw || '')
+    let s = String(raw || '')
         .replace(/^PROJECT\s+NEWS\s+MORE\s*/i, '')
         .replace(/^20\d{2}[\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/g, '')
-        .replace(/^(?:NEWS|EVENT|LIVE|MEDIA|GOODS|CD|BD|その他|イベント|ライブ|グッズ|メディア|キャンペーン|音楽商品|アニメ放送\/配信|ライブ\/イベント)\s+/gi, '')
+        .replace(/^(?:NEWS|EVENT|LIVE|MEDIA|GOODS|CD|BD|その他|イベント|ライブ|グッズ|メディア|キャンペーン|音楽商品|アニメ放送\/配信|ライブ\/イベント|シリーズ横断)\s+/gi, '')
         .replace(/^(?:蓮ノ空女学院|ラブライブ！サンシャイン!!|サンシャイン!!|虹ヶ咲学園|ラブライブ！スーパースター!!|スーパースター!!|スクールアイドルミュージカル|イキヅライブ！)\s+/g, '')
-        .replace(/\s*\|\s*ラブライブ！.*$/g, '')
+        // 末尾の「| ライブ | 「ラブライブ！...」公式サイト」や「開催日時〜」以降のゴミを除去
+        .replace(/\s*[\|｜]\s*(?:ライブ|イベント|LIVE|EVENT|「?ラブライブ！.*).*$/gi, '')
+        .replace(/\s*(?:開催日時|開催場所|日程|会場|チケット)[：:\s].*$/g, '')
         .replace(/^[\s:：・\-–—]+|[\s:：・\-–—]+$/g, '')
         .trim();
+
+    // 「第5回沼津地元愛まつり ラブライブ！サンシャイン!! 第5回沼津地元愛まつり」のような前半・後半のタイトル重複を整理
+    const halfMatch = s.match(/^(.{8,60}?)\s+(?:ラブライブ！[^\s]+\s+|シリーズ横断\s+)?\1(.*)$/);
+    if (halfMatch) {
+        s = `${halfMatch[1]}${halfMatch[2]}`.trim();
+    }
+    return s;
 }
 
 function inferGroupFromText(text, fallbackGroup) {
+    // 複数シリーズ合同ライブ・フェスは「other（その他・シリーズ横断）」に統一
+    if (/シリーズ15周年|15th Anniversary|ラブライブ！フェス|シリーズ横断|異次元フェス|合同ライブ/i.test(text)) {
+        return 'other';
+    }
     if (/μ's|ミューズ|音ノ木坂/i.test(text)) return 'muse';
-    if (/Aqours|アクア|サンシャイン|浦の星|uranohoshi/i.test(text)) return 'aqours';
+    if (/Aqours|アクア|サンシャイン|浦の星|uranohoshi|沼津地元愛まつり/i.test(text)) return 'aqours';
     if (/虹ヶ咲|ニジガク|えいがさき|nijigasaki/i.test(text)) return 'niji';
     if (/Liella|リエラ|スーパースター|結ヶ丘|yuigaoka/i.test(text)) return 'liella';
     if (/蓮ノ空|リンクラ|スリーズブーケ|DOLLCHESTRA|みらくらぱーく|Edel Note|hasunosora/i.test(text)) return 'hasu';
@@ -79,7 +91,7 @@ function inferTagFromText(text) {
 }
 
 function isLiveOrEventPriority(text) {
-    return /(ライブ|LIVE|ツアー|Tour|公演|ファンミ|フェス|上映会|歌合戦|コラボマッチ|ステージ|リリイベ|リリースイベント|ミュージカル|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|Unit|ユニット)/i.test(text);
+    return /(ライブ|LIVE|ツアー|Tour|公演|ファンミ|フェス|上映会|歌合戦|コラボマッチ|ステージ|リリイベ|リリースイベント|ミュージカル|地元愛まつり|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|Unit|ユニット)/i.test(text);
 }
 
 function normalizeCoreTitle(rawName) {
@@ -93,8 +105,8 @@ function normalizeCoreTitle(rawName) {
         .toLowerCase();
 }
 
-function hasOldArchiveYear(text, currentYear) {
-    // 2000〜2025年の年表記が含まれる過去アーカイブページを除外（2026・2027年は許可）
+function hasPastYearOrPastExplicitDate(text, todayIso, currentYear) {
+    // 2000〜2025年の年表記があれば過去イベント
     const yearMatches = String(text || '').match(/20(?:0\d|1\d|2[0-5])(?=[年\.\/\-])/g);
     if (yearMatches) return true;
     const explicitYears = String(text || '').match(/(20\d{2})年/g);
@@ -104,6 +116,22 @@ function hasOldArchiveYear(text, currentYear) {
             if (y < currentYear) return true;
         }
     }
+
+    // 「開催日時 ①2026年2月7日」のように、開催日として明記された日付がすでに過去（todayIsoより前）なら弾く
+    const scheduleBlock = String(text || '').match(/(?:開催日時|開催日|公演日|日程)[：:\s\S]{0,120}/i);
+    if (scheduleBlock) {
+        const expRegex = /(202[6-9])年(1[0-2]|0?[1-9])月(3[01]|[12][0-9]|0?[1-9])日/g;
+        let m;
+        let hasAnyExplicit = false;
+        let hasFutureExplicit = false;
+        while ((m = expRegex.exec(scheduleBlock[0])) !== null) {
+            hasAnyExplicit = true;
+            const iso = `${m[1]}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')}`;
+            if (iso >= todayIso) hasFutureExplicit = true;
+        }
+        if (hasAnyExplicit && !hasFutureExplicit) return true;
+    }
+
     return false;
 }
 
@@ -112,13 +140,10 @@ function findFutureDatesInText(text, nowDate, maxDates = 1) {
     const currentMonth = nowDate.getMonth() + 1;
     const todayIso = nowDate.toISOString().slice(0, 10);
 
-    if (hasOldArchiveYear(text, currentYear)) return [];
+    if (hasPastYearOrPastExplicitDate(text, todayIso, currentYear)) return [];
 
-    // 記事の公開日スタンプ（例: 2026.11.25 / 2026/12/01）を誤って開催日とみなさないよう除去
     const cleaned = String(text || '').replace(/2026[\.\/]\d{1,2}[\.\/]\d{1,2}/g, ' ');
-
-    // 「日程」「開催日」「公演日」「DAY」などの近くにある日付を優先して探す
-    const scheduleBlockMatch = cleaned.match(/(?:日程|開催日|公演日|日時|スケジュール|DAY\s*1|Day\.1)[\s\S]{0,300}/i);
+    const scheduleBlockMatch = cleaned.match(/(?:日程|開催日時|開催日|公演日|日時|スケジュール|DAY\s*1|Day\.1)[\s\S]{0,300}/i);
     const searchTargets = scheduleBlockMatch ? [scheduleBlockMatch[0], cleaned] : [cleaned];
 
     const foundDates = [];
@@ -165,6 +190,7 @@ function extractPageTitle(html) {
 
 function extractNewsCandidates(html, fallbackGroup, sourceUrl, nowDate) {
     const currentYear = nowDate.getFullYear();
+    const todayIso = nowDate.toISOString().slice(0, 10);
     const cleanedHtml = html
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '');
@@ -177,10 +203,10 @@ function extractNewsCandidates(html, fallbackGroup, sourceUrl, nowDate) {
     while ((lm = linkRegex.exec(cleanedHtml)) !== null) {
         const rawHref = lm[1];
         const rawText = stripTags(lm[2]);
-        if (rawText.length < 10 || rawText.length > 220) continue;
+        if (rawText.length < 10 || rawText.length > 260) continue;
         if (/^#/.test(rawText)) continue;
         if (/^(?:ライブ\/イベント|アニメ放送\/配信|音楽商品|グッズ|メディア|その他|MORE|NEWS|TOP)$/i.test(rawText)) continue;
-        if (hasOldArchiveYear(rawText, currentYear)) continue;
+        if (hasPastYearOrPastExplicitDate(rawText, todayIso, currentYear)) continue;
 
         let fullUrl = sourceUrl;
         try { fullUrl = new URL(rawHref, sourceUrl).toString(); } catch (e) {}
@@ -194,15 +220,16 @@ function extractNewsCandidates(html, fallbackGroup, sourceUrl, nowDate) {
         const hasKeyword = isLive || /(イベント|開催|展示|コラボカフェ|コラボ|ポップアップ|ショップ|グッズ|新商品|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|スペシャル|チケット)/i.test(cleanedText);
         if (!hasKeyword) continue;
 
-        const directDates = findFutureDatesInText(cleanedText, nowDate, 1);
-        const detectedGroup = inferGroupFromText(`${cleanedText} ${fullUrl}`, fallbackGroup);
+        // タイトル文字列そのもの（またはリンク内開催日時）から日付を探す
+        const directDates = findFutureDatesInText(rawText, nowDate, 1);
+        const detectedGroup = inferGroupFromText(`${rawText} ${fullUrl}`, fallbackGroup);
 
         const dedupeKey = `${fullUrl}::${cleanedText.slice(0, 30)}`;
         if (seenKeys.has(dedupeKey)) continue;
         seenKeys.add(dedupeKey);
 
         items.push({
-            name: cleanedText.slice(0, 120),
+            name: cleanedText.slice(0, 200),
             date: directDates[0] || null,
             group: detectedGroup,
             tag: inferTagFromText(cleanedText),
@@ -231,7 +258,6 @@ function extractLivePortalLinks(html, fallbackGroup, sourceUrl) {
 
         if (!/lovelive-anime\.jp/.test(fullUrl)) continue;
         if (fullUrl === sourceUrl || seenUrls.has(fullUrl)) continue;
-        // ニュース一覧・トップ・CD・キャラ紹介などの一般メニューは除外し、ライブ・イベント特設URLに絞る
         if (/\/(?:news|discography|member|character|story|goods|movie|radio|onair)\/?$/i.test(fullUrl)) continue;
 
         const isLiveUrl = /\/(?:live|event|special|tour|fes|fanmeeting|stage|unit)\b/i.test(fullUrl);
@@ -293,13 +319,11 @@ async function main() {
     const browser = await chromium.launch({ headless: true });
 
     try {
-        // 1. ライブ一覧・各シリーズトップの特設バナーからライブ特設URLを収集
         for (const portal of LIVE_PORTAL_SITES) {
             try {
                 const html = await fetchRenderedHtml(browser, portal.url, 0);
                 if (!html) continue;
 
-                // ライブ一覧ページ自体に直接日程が書かれている場合もチェック
                 if (/\/live\/|\/event\//.test(portal.url)) {
                     const directNews = extractNewsCandidates(html, portal.group, portal.url, now);
                     for (const item of directNews) {
@@ -309,19 +333,15 @@ async function main() {
                 }
 
                 const foundLinks = extractLivePortalLinks(html, portal.group, portal.url);
-                console.log(`[LIVE-PORTAL] ${portal.url} -> ${foundLinks.length} special links`);
                 for (const lk of foundLinks) {
                     if (!seenPortalUrls.has(lk.url)) {
                         seenPortalUrls.add(lk.url);
                         liveSpecialLinks.push(lk);
                     }
                 }
-            } catch (err) {
-                console.warn(`[ERR-PORTAL] ${portal.url}:`, err.message);
-            }
+            } catch (err) {}
         }
 
-        // 2. 見つかったライブ特設ページ（/live/・/special/・/tour/ 等）を直接開いて1〜3月の日程を取得
         for (const lk of liveSpecialLinks.slice(0, 40)) {
             try {
                 const specialHtml = await fetchRenderedHtml(browser, lk.url, 0);
@@ -338,31 +358,27 @@ async function main() {
                         .replace(/<footer[\s\S]*?<\/footer>/gi, '')
                 );
 
-                // 特設ページ内に過去年（2025年以前）が書かれていたら過去ライブ特設として弾く
-                if (hasOldArchiveYear(bodyText, now.getFullYear())) continue;
+                if (hasPastYearOrPastExplicitDate(bodyText, todayIso, now.getFullYear())) continue;
 
                 const dates = findFutureDatesInText(bodyText, now, 3);
                 const group = inferGroupFromText(`${pageTitle} ${lk.url}`, lk.group);
                 for (const d of dates) {
                     collected.push({
-                        name: pageTitle.slice(0, 120),
+                        name: pageTitle.slice(0, 200),
                         date: d,
                         group,
                         tag: 'ライブ感想',
                         url: lk.url
                     });
-                    console.log(`   -> [LIVE-SPECIAL] ${d} [${group}] ${pageTitle.slice(0, 40)}`);
                 }
             } catch (e) {}
         }
 
-        // 3. ニュース一覧からも最新イベント・グッズ・コラボカフェを収集
         for (const site of NEWS_SITES) {
             try {
                 const renderedHtml = await fetchRenderedHtml(browser, site.url, site.clickMoreTimes || 0);
                 if (!renderedHtml) continue;
                 const foundItems = extractNewsCandidates(renderedHtml, site.group, site.url, now);
-                console.log(`[NEWS] ${site.url} -> ${foundItems.length} candidates`);
                 for (const item of foundItems) {
                     if (item.date) {
                         collected.push(item);
@@ -370,12 +386,9 @@ async function main() {
                         newsCandidates.push({ ...item, sourceUrl: site.url });
                     }
                 }
-            } catch (err) {
-                console.warn(`[ERR-NEWS] ${site.url}:`, err.message);
-            }
+            } catch (err) {}
         }
 
-        // 4. ニュース候補のうちライブ系を最優先に詳細ページを開いて日程を補完
         newsCandidates.sort((a, b) => Number(b._isLive) - Number(a._isLive));
         const visitedNewsUrls = new Set();
         for (const item of newsCandidates) {
@@ -398,7 +411,6 @@ async function main() {
                 const dates = findFutureDatesInText(bodyText, now, 1);
                 for (const d of dates) {
                     collected.push({ ...item, date: d });
-                    console.log(`   -> [NEWS-DETAIL] ${d} [${item.group}] ${item.name.slice(0, 40)}`);
                 }
             } catch (e) {}
         }
@@ -411,7 +423,8 @@ async function main() {
         if (!ev.date || ev.date < todayIso) continue;
         const core = normalizeCoreTitle(ev.name);
         const dupIdx = dedupedList.findIndex(existing => {
-            if (existing.group !== ev.group || existing.date !== ev.date) return false;
+            // 同じ日付かつタイトルの核が一致していれば、グループタグ違いの重複も1つに統合する
+            if (existing.date !== ev.date) return false;
             const exCore = normalizeCoreTitle(existing.name);
             if (!exCore || !core) return existing.name === ev.name;
             return exCore === core || exCore.includes(core) || core.includes(exCore);
@@ -421,9 +434,8 @@ async function main() {
             dedupedList.push(ev);
         } else {
             const prev = dedupedList[dupIdx];
-            const prevHasSpecial = /\/special\/|\/live\/|detail\.php|\?p=/.test(prev.url);
-            const currHasSpecial = /\/special\/|\/live\/|detail\.php|\?p=/.test(ev.url);
-            if (!prevHasSpecial && currHasSpecial) {
+            // 短くて綺麗なタイトル・特設URLを優先して残す
+            if (ev.name.length < prev.name.length && ev.name.length >= 10) {
                 dedupedList[dupIdx] = ev;
             }
         }
