@@ -24,9 +24,11 @@ const LIVE_PORTAL_SITES = [
     { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/live/' },
     { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/' },
     { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/live/' },
+    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/live-event/' },
     { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/' },
     { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/' },
-    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/live/' }
+    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/live/' },
+    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/lovehigh/live/' }
 ];
 
 function decodeHtmlEntities(str) {
@@ -57,7 +59,7 @@ function cleanDisplayTitle(raw) {
         .replace(/^[\s:：・\-–—]+|[\s:：・\-–—]+$/g, '')
         .trim();
 
-    const halfMatch = s.match(/^(.{8,60}?)\s+(?:ラブライブ！[^\s]+\s+|シリーズ横断\s+)?\1(.*)$/);
+    const halfMatch = s.match(/^(.{8,80}?)\s+(?:ラブライブ！[^\s]+\s+|シリーズ横断\s+|その他\s+)?\1(.*)$/);
     if (halfMatch) {
         s = `${halfMatch[1]}${halfMatch[2]}`.trim();
     }
@@ -65,7 +67,7 @@ function cleanDisplayTitle(raw) {
 }
 
 function isOfficialLoveLiveDomain(url) {
-    return /lovelive-anime\.jp|hasunosora|ikizulive|yuigaoka|nijigasaki|uranohoshi|lovelive/i.test(url) &&
+    return /lovelive-anime\.jp|hasunosora|ikizulive|lovehigh|yuigaoka|nijigasaki|uranohoshi|lovelive/i.test(url) &&
         !/twitter\.com|x\.com|youtube\.com|instagram\.com|tiktok\.com|eplus\.jp|pia\.jp|l-tike\.com|amazon\.co\.jp/i.test(url);
 }
 
@@ -79,7 +81,7 @@ function inferGroupFromText(text, fallbackGroup) {
     if (/Liella|リエラ|スーパースター|結ヶ丘|yuigaoka/i.test(text)) return 'liella';
     if (/蓮ノ空|リンクラ|スリーズブーケ|DOLLCHESTRA|みらくらぱーく|Edel Note|hasunosora/i.test(text)) return 'hasu';
     if (/ミュージカル|musical/i.test(text)) return 'musical';
-    if (/イキヅライブ|BLUEBIRD|いきづらい部|ikizulive/i.test(text)) return 'ikizulive';
+    if (/イキヅライブ|BLUEBIRD|いきづらい部|ikizulive|lovehigh/i.test(text)) return 'ikizulive';
     return fallbackGroup === 'all' ? 'other' : fallbackGroup;
 }
 
@@ -141,17 +143,15 @@ function extractPerformanceDates(text, nowDate, maxDates = 6) {
     if (isSchedulePastOnly(withoutCopyright, todayIso, currentYear)) return [];
 
     // 記事公開スタンプ（2026.11.25 等）を除外
-    let cleaned = withoutCopyright.replace(/2026[\.\/]\d{1,2}[\.\/]\d{1,2}/g, ' ');
+    const cleaned = withoutCopyright.replace(/2026[\.\/]\d{1,2}[\.\/]\d{1,2}/g, ' ');
 
-    // チケット受付・先行抽選・グッズ販売などの日付を誤って公演日とみなさないよう、それらの見出し以降をカットする
-    cleaned = cleaned.replace(/(?:チケット情報|チケット受付|先行受付|最速先行|抽選申込|一般発売|受付期間|申込期間|グッズ情報|事後通販)[\s\S]*$/i, ' ');
-
-    // 「日程」「開催日時」「公演日」などのブロックがある場合はその中だけから公演日を抽出する
+    // 「日程」「開催日時」「公演日」などのブロックを優先的に取り出す
     const scheduleBlockMatch = cleaned.match(/(?:日程|開催日時|開催日|公演日|スケジュール|DAY\s*1|Day\.1|＜.*公演＞|【.*公演】)[\s\S]{0,800}/i);
-    const targetText = scheduleBlockMatch ? scheduleBlockMatch[0] : cleaned;
+    let targetText = scheduleBlockMatch ? scheduleBlockMatch[0] : cleaned;
+    // ブロック内の後半にあるチケット受付・グッズ通販の日付だけをカットする
+    targetText = targetText.replace(/(?:チケット情報|チケット受付|先行受付|最速先行|抽選申込|一般発売|受付期間|申込期間|グッズ情報|事後通販)[\s\S]*$/i, ' ');
 
     const foundDates = [];
-    // 「2027年3月20日(土)・21日(日)」のような連続日表記にも対応（曜日カッコ付きを優先）
     const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?(?:\s*[（(][月火水木金土日祝・]+[）)])?(?:\s*[・･,、\-〜~]\s*(3[01]|[12][0-9]|0?[1-9])日?(?:\s*[（(][月火水木金土日祝・]+[）)])?)?/g;
     let m;
     while ((m = dateRegex.exec(targetText)) !== null) {
@@ -282,8 +282,8 @@ function extractLivePortalLinks(html, fallbackGroup, sourceUrl) {
         if (fullUrl === sourceUrl || seenUrls.has(fullUrl)) continue;
         if (/\/(?:news|discography|member|character|story|goods|movie|radio|onair)\/?$/i.test(fullUrl)) continue;
 
-        const isFromLiveIndex = /\/live\/|\/event\//i.test(sourceUrl);
-        const isLiveUrl = /\/(?:live|event|special|tour|fes|fanmeeting|stage|unit)\b|detail\.php|\?p=/i.test(fullUrl);
+        const isFromLiveIndex = /\/live\/|\/live-event\/|\/event\//i.test(sourceUrl);
+        const isLiveUrl = /\/(?:live|live-event|event|special|tour|fes|fanmeeting|stage|unit)\b|detail\.php|\?p=/i.test(fullUrl);
         const isLiveText = isLiveOrEventPriority(innerText);
 
         if (isLiveUrl || isLiveText || (isFromLiveIndex && innerText.length >= 6)) {
@@ -347,7 +347,7 @@ async function main() {
                 const html = await fetchRenderedHtml(browser, portal.url, 1);
                 if (!html) continue;
 
-                if (/\/live\/|\/event\//.test(portal.url)) {
+                if (/\/live\/|\/live-event\/|\/event\//.test(portal.url)) {
                     const directNews = extractNewsCandidates(html, portal.group, portal.url, now);
                     for (const item of directNews) {
                         if (item.date) collected.push(item);
@@ -365,7 +365,7 @@ async function main() {
             } catch (err) {}
         }
 
-        for (const lk of liveSpecialLinks.slice(0, 55)) {
+        for (const lk of liveSpecialLinks.slice(0, 60)) {
             try {
                 const specialHtml = await fetchRenderedHtml(browser, lk.url, 0);
                 if (!specialHtml) continue;
