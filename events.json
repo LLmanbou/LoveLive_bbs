@@ -1,6 +1,97 @@
 {
-  "updated_at": "2026-12-14T04:40:44.795Z",
+  "updated_at": "2026-12-14T06:28:24.487Z",
   "events": [
+    {
+      "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
+      "date": "2026-12-15",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
+      "date": "2026-12-19",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
+      "date": "2026-12-20",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2026-12-20",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
+      "date": "2026-12-26",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2026-12-26",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
+      "date": "2026-12-28",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2026-12-29",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "12月31日（木）『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
+      "date": "2026-12-31",
+      "group": "hasu",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/hasunosora/live/detail.php?p=01_6896"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2027-01-03",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2027-01-09",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "AiScReam特設サイト",
+      "date": "2027-01-22",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/AiScReam/"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2027-02-02",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
     {
       "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
       "date": "2027-02-13",
@@ -37,6 +128,13 @@
       "url": "https://www.lovelive-anime.jp/uranohoshi/live/live/live_detail.php?p=jimoai5th"
     },
     {
+      "name": "第５回沼津地元愛まつり",
+      "date": "2027-03-21",
+      "group": "aqours",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/uranohoshi/live/live/live_detail.php?p=jimoai5th"
+    },
+    {
       "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
       "date": "2027-03-27",
       "group": "ikizulive",
@@ -51,15 +149,29 @@
       "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
     },
     {
+      "name": "AiScReam特設サイト",
+      "date": "2027-03-28",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/AiScReam/"
+    },
+    {
       "name": "【2027年4月4日】ツエーゲン金沢×ラブライブ！蓮ノ空女学院スクールアイドルクラブ コラボマッチ開催のお知らせ",
       "date": "2027-04-04",
       "group": "hasu",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/live/news/detail.php?p=01_6913"
+      "url": "https://www.lovelive-anime.jp/hasunosora/live/detail.php?p=01_6913"
     },
     {
       "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
       "date": "2027-04-10",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
+      "date": "2027-04-11",
       "group": "ikizulive",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
@@ -70,6 +182,20 @@
       "group": "liella",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
+    },
+    {
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
+      "date": "2027-04-25",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2027-05-15",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
     }
   ]
 }
