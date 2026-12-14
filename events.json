@@ -1,54 +1,69 @@
 {
-  "updated_at": "2026-12-14T03:48:23.083Z",
+  "updated_at": "2026-12-14T04:03:29.148Z",
   "events": [
     {
       "name": "ラブライブ！虹ヶ咲学園スクールアイドル同好会 くりぱん ぬいぐるみシリーズにFirstソロ楽曲の衣装Verが登場！",
       "date": "2026-12-14",
       "group": "niji",
       "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6935.html"
-    },
-    {
-      "name": "ご当地情報 サンシャイン!! 沼津・つじ写真館より「証明写真ガイドライン」グッズが発売！",
-      "date": "2026-12-19",
-      "group": "aqours",
-      "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6924.html"
+      "url": "https://www.lovelive-anime.jp/news/01_6935.html",
+      "_isLive": true
     },
     {
       "name": "カルクルより、『ラブライブ！サンシャイン!!』の新商品「浦の星女学院レザーキーホルダー」 と「レザーアクセサリーミニポーチ」発売のお知らせ",
       "date": "2026-12-19",
       "group": "aqours",
       "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6903.html"
+      "url": "https://www.lovelive-anime.jp/news/01_6903.html",
+      "_isLive": true
+    },
+    {
+      "name": "ご当地情報 サンシャイン!! 沼津・つじ写真館より「証明写真ガイドライン」グッズが発売！",
+      "date": "2026-12-19",
+      "group": "aqours",
+      "tag": "グッズ紹介",
+      "url": "https://www.lovelive-anime.jp/news/01_6924.html",
+      "_isLive": false
     },
     {
       "name": "ラブライブ！シリーズ×GiGOコラボカフェ秋葉原3号館10周年第2弾の蓮ノ空開催のお知らせ",
       "date": "2026-12-19",
       "group": "hasu",
       "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6907"
+      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6907",
+      "_isLive": true
     },
     {
-      "name": "「ラブライブ！スーパースター!! Liella! 6th LoveLive! Tour ～Let's be ONE～」デジタルトレカ販売が決定！",
-      "date": "2026-12-24",
-      "group": "liella",
+      "name": "「虹ヶ咲学園キッチンカー」より通常メニュー発売のお知らせ",
+      "date": "2026-12-21",
+      "group": "niji",
       "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6909.html"
+      "url": "https://www.lovelive-anime.jp/news/01_6936.html",
+      "_isLive": false
     },
     {
       "name": "12月31日（木）『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
       "date": "2026-12-31",
       "group": "hasu",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6896"
+      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6896",
+      "_isLive": true
+    },
+    {
+      "name": "「THEキャラCAFÉ×ラブライブ！シリーズ」より新メニューのお知らせ",
+      "date": "2027-01-09",
+      "group": "hasu",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6880",
+      "_isLive": true
     },
     {
       "name": "【2027年4月4日】ツエーゲン金沢×ラブライブ！蓮ノ空女学院スクールアイドルクラブ コラボマッチ開催のお知らせ",
       "date": "2027-04-04",
       "group": "hasu",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6913"
+      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6913",
+      "_isLive": true
     }
   ]
 }
