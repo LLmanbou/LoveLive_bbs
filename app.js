@@ -588,9 +588,99 @@ function toggleEventGroupSelection(groupKey) {
     renderEventCountdownBanner();
 }
 
-function getEventAttendKey(ev) {
-    const raw = `${ev.group}_${ev.date}_${String(ev.name).slice(0, 20)}`;
+let eventAttendanceMap = {};
+let userEventAttendances = loadUserEventAttendances();
+
+function loadUserEventAttendances() {
+    try {
+        const raw = localStorage.getItem(EVENT_ATTEND_STORAGE_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) { return {}; }
+}
+
+function saveUserEventAttendances(mapObj) {
+    try { localStorage.setItem(EVENT_ATTEND_STORAGE_KEY, JSON.stringify(mapObj)); } catch (e) {}
+}
+
+function getEventAttendKey(ev, specificDate = null) {
+    const d = specificDate || ev.date;
+    const raw = `${ev.group}_${d}_${String(ev.name).slice(0, 20)}`;
     return raw.replace(/[.#$\[\]\/:\s]/g, '_');
+}
+
+function isLiveEvent(ev) {
+    if (!ev) return false;
+    if (String(ev.tag || '').trim() === 'ライブ感想') return true;
+    const name = String(ev.name || '').normalize('NFKC');
+    if (/キャスト配信|ラジオ|生放送|発売日|リリース|展覧会|カフェ|コラボショップ|ポップアップ|くじ|一番くじ/.test(name)) {
+        return false;
+    }
+    return /(?:ライブ|live|公演|ファンミ|ファンミーティング|コンサート|ツアー|フェス|fes|stage|ステージ|イベント|上映会|リリイベ)/i.test(name);
+}
+
+async function toggleEventAttendance(evKey, mode) {
+    if (!evKey || (mode !== 'onsite' && mode !== 'stream')) return;
+    const prevMode = userEventAttendances[evKey] || null;
+    const nextMode = prevMode === mode ? null : mode;
+
+    if (nextMode) userEventAttendances[evKey] = nextMode;
+    else delete userEventAttendances[evKey];
+    saveUserEventAttendances(userEventAttendances);
+
+    if (!eventAttendanceMap[evKey]) eventAttendanceMap[evKey] = { onsite: 0, stream: 0 };
+    if (prevMode) eventAttendanceMap[evKey][prevMode] = Math.max(0, (Number(eventAttendanceMap[evKey][prevMode]) || 0) - 1);
+    if (nextMode) eventAttendanceMap[evKey][nextMode] = (Number(eventAttendanceMap[evKey][nextMode]) || 0) + 1;
+    renderEventCountdownBanner();
+
+    if (useFirebase && db) {
+        try {
+            const attRef = ref(db, `bbs_event_attendance/${evKey}`);
+            await runTransaction(attRef, (cur) => {
+                const data = (cur && typeof cur === 'object') ? { onsite: Number(cur.onsite) || 0, stream: Number(cur.stream) || 0 } : { onsite: 0, stream: 0 };
+                if (prevMode) data[prevMode] = Math.max(0, data[prevMode] - 1);
+                if (nextMode) data[nextMode] = data[nextMode] + 1;
+                return data;
+            });
+        } catch (err) {
+            console.error('Event attendance update error:', err);
+        }
+    }
+}
+
+function normalizeEventMergeKey(rawName) {
+    return String(rawName || '')
+        .normalize('NFKC')
+        .replace(/【?20\d{2}年\d{1,2}月\d{1,2}日(?:\([月火水木金土日]\)|（[月火水木金土日]）)?】?/g, '')
+        .replace(/【?\d{1,2}月\d{1,2}日(?:\([月火水木金土日]\)|（[月火水木金土日]）)?】?/g, '')
+        .replace(/[「」『』【】（）()!！?？~〜・×\s\u3000：:]/g, '')
+        .toLowerCase();
+}
+
+function mergeSameNameEvents(upcomingList) {
+    const merged = [];
+    const map = new Map();
+
+    for (const ev of upcomingList) {
+        const key = `${ev.group}::${normalizeEventMergeKey(ev.name)}`;
+        if (!map.has(key)) {
+            const entry = {
+                ...ev,
+                dates: [ev.date]
+            };
+            map.set(key, entry);
+            merged.push(entry);
+        } else {
+            const existing = map.get(key);
+            if (!existing.dates.includes(ev.date)) {
+                existing.dates.push(ev.date);
+                existing.dates.sort();
+                existing.date = existing.dates[0];
+                existing.diffDays = Math.min(existing.diffDays, ev.diffDays);
+            }
+        }
+    }
+    return merged;
 }
 
 function renderEventCountdownBanner() {
@@ -651,31 +741,50 @@ function renderEventCountdownBanner() {
         return;
     }
 
-    const displayEvents = targetList.slice(0, 15);
+    const mergedEvents = mergeSameNameEvents(targetList);
+    const displayEvents = mergedEvents.slice(0, 20);
+
     const rowsHtml = displayEvents.map(ev => {
         const dayLabel = ev.diffDays === 0 ? '🎉 本日開催！' : `あと ${ev.diffDays} 日`;
         const groupLabel = CATEGORIES[ev.group] || 'その他';
-        const evKey = getEventAttendKey(ev);
-        const counts = (typeof eventAttendanceMap !== 'undefined' && eventAttendanceMap[evKey]) || { onsite: 0, stream: 0 };
-        const myAttend = (typeof userEventAttendances !== 'undefined' && userEventAttendances[evKey]) || null;
-        const hasAttendFn = typeof toggleEventAttendance === 'function';
+        const showAttendBtns = isLiveEvent(ev);
+        const eventDates = ev.dates || [ev.date];
 
-        const attendHtml = hasAttendFn ? `
-            <button type="button" class="attend-btn ${myAttend === 'onsite' ? 'active' : ''}" data-attend-key="${escapeHtml(evKey)}" data-attend-mode="onsite">
-                🙋 現地 (${Number(counts.onsite) || 0})
-            </button>
-            <button type="button" class="attend-btn ${myAttend === 'stream' ? 'active' : ''}" data-attend-key="${escapeHtml(evKey)}" data-attend-mode="stream">
-                💻 配信 (${Number(counts.stream) || 0})
-            </button>
-        ` : '';
+        let dateAndAttendHtml = '';
+        if (showAttendBtns) {
+            const perDateBlocks = eventDates.map(iso => {
+                const [, m, d] = String(iso).split('-').map(Number);
+                const dateStr = `${m}/${d}`;
+                const evKey = getEventAttendKey(ev, iso);
+                const counts = eventAttendanceMap[evKey] || { onsite: 0, stream: 0 };
+                const myAttend = userEventAttendances[evKey] || null;
+                return `
+                    <span class="event-date-attend-unit" style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,0.45);padding:2px 6px;border-radius:8px;">
+                        <strong>${dateStr}</strong>
+                        <button type="button" class="attend-btn ${myAttend === 'onsite' ? 'active' : ''}" data-attend-key="${escapeHtml(evKey)}" data-attend-mode="onsite">
+                            🙋 現地 (${Number(counts.onsite) || 0})
+                        </button>
+                        <button type="button" class="attend-btn ${myAttend === 'stream' ? 'active' : ''}" data-attend-key="${escapeHtml(evKey)}" data-attend-mode="stream">
+                            💻 配信 (${Number(counts.stream) || 0})
+                        </button>
+                    </span>
+                `;
+            }).join(' ');
+            dateAndAttendHtml = perDateBlocks;
+        } else {
+            const datesText = eventDates.map(iso => {
+                const [, m, d] = String(iso).split('-').map(Number);
+                return `${m}/${d}`;
+            }).join('・');
+            dateAndAttendHtml = `<strong>（${escapeHtml(datesText)}）</strong>`;
+        }
 
         return `
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;">
                 <span class="badge">${escapeHtml(groupLabel)}</span>
-                <span>${ev.m}/${ev.d}</span>
                 <strong>${escapeHtml(ev.name)}</strong>
+                ${dateAndAttendHtml}
                 <strong>（${dayLabel}）</strong>
-                ${attendHtml}
                 <button type="button" class="birthday-celebrate-btn" data-event-tag="${escapeHtml(ev.tag || 'ライブ感想')}" data-event-group-post="${escapeHtml(ev.group)}" data-event-name="${escapeHtml(ev.name)}">
                     ✍️ 期待・レポ
                 </button>
@@ -1477,7 +1586,6 @@ function toggleSubFeatureBox(cbId, boxId) {
     const box = document.getElementById(boxId);
     if (cb && box) box.style.display = cb.checked ? 'block' : 'none';
 }
-
 function saveDraft() {
     if (isCurrentlyEditingAnyPost()) return;
     try {
@@ -1698,6 +1806,15 @@ function initFirebaseOrLocal() {
 
         db = getDatabase(app);
         useFirebase = true;
+
+        const attendRef = ref(db, 'bbs_event_attendance');
+        onValue(attendRef, (snapshot) => {
+            const val = snapshot.val();
+            eventAttendanceMap = (val && typeof val === 'object') ? val : {};
+            renderEventCountdownBanner();
+        }, (error) => {
+            console.error('Firebase attendance read error:', error);
+        });
 
         const postsRef = ref(db, 'bbs_posts');
         onValue(postsRef, (snapshot) => {
@@ -2994,9 +3111,26 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
         }
       
-   const eventGroupBtn = e.target.closest('[data-event-group]');
+        const eventGroupBtn = e.target.closest('[data-event-group]');
         if (eventGroupBtn) {
             toggleEventGroupSelection(eventGroupBtn.getAttribute('data-event-group'));
+            return;
+        }
+        const attendBtn = e.target.closest('[data-attend-key]');
+        if (attendBtn) {
+            toggleEventAttendance(
+                attendBtn.getAttribute('data-attend-key'),
+                attendBtn.getAttribute('data-attend-mode')
+            );
+            return;
+        }
+        const eventPostBtn = e.target.closest('[data-event-name]');
+        if (eventPostBtn) {
+            applyEventPostToForm(
+                eventPostBtn.getAttribute('data-event-name'),
+                eventPostBtn.getAttribute('data-event-tag') || 'ライブ感想',
+                eventPostBtn.getAttribute('data-event-group-post') || 'other'
+            );
             return;
         }
         const celebrateBtn = e.target.closest('[data-celebrate-key]');
@@ -3060,3 +3194,4 @@ window.addEventListener('DOMContentLoaded', () => {
 
     initFirebaseOrLocal();
 });
+```[cite: 11]
