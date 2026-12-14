@@ -3,24 +3,22 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const TARGET_SITES = [
-    // 総合・各シリーズニュース
+    // 総合ニュース（1〜2ページ目）
     { group: 'all', url: 'https://www.lovelive-anime.jp/news/' },
+    { group: 'all', url: 'https://www.lovelive-anime.jp/news/?p=2' },
+    // 各シリーズ トップページ（ライブ特設バナー検出用）＆ ニュース一覧
+    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/' },
     { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/news/' },
+    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/' },
     { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/news/' },
+    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/' },
     { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/news/' },
+    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/' },
     { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/news/' },
     { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/' },
+    { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/news/' },
     { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/' },
-    // 各シリーズのライブ・イベント情報ページ
-    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/live/' },
-    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/live/' },
-    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/live/' },
-    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/live/' }
-];
-
-const PINNED_OFFICIAL_EVENTS = [
-    // 手動で確実に固定したいライブ・公演があればここに追加できます
-    // { name: 'ライブ・公演名', date: '2026-12-27', group: 'liella', tag: 'ライブ感想', url: 'https://www.lovelive-anime.jp/' }
+    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/news/' }
 ];
 
 function decodeHtmlEntities(str) {
@@ -34,7 +32,9 @@ function decodeHtmlEntities(str) {
 }
 
 function stripTags(html) {
-    return decodeHtmlEntities(String(html || '').replace(/<[^>]+>/g, ' '))
+    // imgタグのalt属性もテキストとして救出する（バナー画像のみのライブ告知対策）
+    const withAlts = String(html || '').replace(/<img\b[^>]*alt=["']([^"']+)["'][^>]*>/gi, ' $1 ');
+    return decodeHtmlEntities(withAlts.replace(/<[^>]+>/g, ' '))
         .replace(/\s+/g, ' ')
         .trim();
 }
@@ -70,10 +70,6 @@ function inferTagFromText(text) {
     return 'ライブ感想';
 }
 
-function isLiveOrEventPriority(text) {
-    return /(ライブ|LIVE|ツアー|Tour|公演|ファンミ|フェス|上映会|歌合戦|コラボマッチ|ステージ|リリイベ|リリースイベント|ミュージカル)/i.test(text);
-}
-
 function normalizeCoreTitle(rawName) {
     return cleanDisplayTitle(rawName)
         .normalize('NFKC')
@@ -98,13 +94,14 @@ function hasPastYearMention(text, currentYear) {
     return false;
 }
 
-function findFutureDateInText(text, nowDate) {
+function findFutureDatesInText(text, nowDate, maxDates = 1) {
     const currentYear = nowDate.getFullYear();
     const currentMonth = nowDate.getMonth() + 1;
     const todayIso = nowDate.toISOString().slice(0, 10);
 
-    if (hasPastYearMention(text, currentYear)) return null;
+    if (hasPastYearMention(text, currentYear)) return [];
 
+    const foundDates = [];
     const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g;
     let m;
     while ((m = dateRegex.exec(text)) !== null) {
@@ -112,80 +109,66 @@ function findFutureDateInText(text, nowDate) {
         const day = Number(m[3]);
         const year = m[1] ? Number(m[1]) : (month < currentMonth ? currentYear + 1 : currentYear);
         const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        if (isoDate >= todayIso) {
-            return isoDate;
+        if (isoDate >= todayIso && !foundDates.includes(isoDate)) {
+            foundDates.push(isoDate);
+            if (foundDates.length >= maxDates) break;
         }
     }
-    return null;
+    return foundDates;
 }
 
-function extractNewsItemsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
+function extractCandidatesFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
     const currentYear = nowDate.getFullYear();
     const cleanedHtml = html
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '');
 
     const items = [];
-    const seenUrls = new Set();
-
-    // <a> タグと <li>/<article> ブロックの両方から抽出（/live/ ページは <a> なしのリスト構造もあるため）
-    const candidates = [];
+    const seenKeys = new Set();
 
     const linkRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
     let lm;
     while ((lm = linkRegex.exec(cleanedHtml)) !== null) {
+        const rawHref = lm[1];
         const rawText = stripTags(lm[2]);
-        let fullUrl = sourceUrl;
-        try { fullUrl = new URL(lm[1], sourceUrl).toString(); } catch (e) {}
-        candidates.push({ rawText, fullUrl });
-    }
-
-    const blockRegex = /<(?:li|article|dd)\b[^>]*>([\s\S]*?)<\/(?:li|article|dd)>/gi;
-    let bm;
-    while ((bm = blockRegex.exec(cleanedHtml)) !== null) {
-        const blockHtml = bm[1];
-        const rawText = stripTags(blockHtml);
-        const hrefMatch = blockHtml.match(/<a\b[^>]*href=["']([^"']+)["']/i);
-        let fullUrl = sourceUrl;
-        if (hrefMatch) {
-            try { fullUrl = new URL(hrefMatch[1], sourceUrl).toString(); } catch (e) {}
-        }
-        candidates.push({ rawText, fullUrl });
-    }
-
-    for (const { rawText, fullUrl } of candidates) {
-        if (rawText.length < 10 || rawText.length > 220) continue;
+        if (rawText.length < 8 || rawText.length > 220) continue;
         if (/^#/.test(rawText)) continue;
-        if (/^(?:ライブ\/イベント|アニメ放送\/配信|音楽商品|グッズ|メディア|その他)$/.test(rawText)) continue;
+        if (/^(?:ライブ\/イベント|アニメ放送\/配信|音楽商品|グッズ|メディア|その他|MORE|NEWS|TOP)$/i.test(rawText)) continue;
         if (hasPastYearMention(rawText, currentYear)) continue;
 
+        let fullUrl = sourceUrl;
+        try { fullUrl = new URL(rawHref, sourceUrl).toString(); } catch (e) {}
+
+        // 外部SNSや汎用メニューリンクを除外
+        if (/twitter\.com|x\.com|youtube\.com|instagram\.com|tiktok\.com/i.test(fullUrl)) continue;
+
         const cleanedText = cleanDisplayTitle(rawText);
-        if (cleanedText.length < 8) continue;
+        if (cleanedText.length < 6) continue;
         if (/(試聴動画|商品紹介PV|告知TVCM|TVCM)/i.test(cleanedText)) continue;
 
-        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|配信|ゲスト|出演|開催|ツアー|Tour|展示|歌合戦|コラボカフェ|コラボマッチ|コラボ|ポップアップ|ショップ|グッズ|新商品|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|スペシャル|チケット|リリイベ|ミュージカル)/i.test(cleanedText)) {
-            continue;
-        }
+        const isSpecialPage = /\/special\/|\/live\/|\/event\/|\/tour\/|\/fes\//i.test(fullUrl);
+        const hasKeyword = /(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|配信|ゲスト|出演|開催|ツアー|Tour|展示|歌合戦|コラボカフェ|コラボマッチ|コラボ|ポップアップ|ショップ|グッズ|新商品|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|スペシャル|チケット|リリイベ|ミュージカル)/i.test(cleanedText);
 
-        const directDate = findFutureDateInText(cleanedText, nowDate);
+        if (!isSpecialPage && !hasKeyword) continue;
+
+        const directDates = findFutureDatesInText(cleanedText, nowDate, 1);
         const detectedGroup = inferGroupFromText(`${cleanedText} ${fullUrl}`, fallbackGroup);
 
         const dedupeKey = `${fullUrl}::${cleanedText.slice(0, 30)}`;
-        if (seenUrls.has(dedupeKey)) continue;
-        seenUrls.add(dedupeKey);
+        if (seenKeys.has(dedupeKey)) continue;
+        seenKeys.add(dedupeKey);
 
         items.push({
             name: cleanedText.slice(0, 120),
-            date: directDate,
+            date: directDates[0] || null,
             group: detectedGroup,
             tag: inferTagFromText(cleanedText),
             url: fullUrl,
-            _isLive: isLiveOrEventPriority(cleanedText)
+            isSpecialPage
         });
     }
 
-    // ライブ・公演系を優先して並べる（詳細ページ取得枠をライブ記事に優先配分するため）
-    return items.sort((a, b) => Number(b._isLive) - Number(a._isLive));
+    return items;
 }
 
 async function fetchRenderedHtml(browser, url) {
@@ -196,7 +179,7 @@ async function fetchRenderedHtml(browser, url) {
     try {
         const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
         if (!res || !res.ok()) return '';
-        await page.waitForTimeout(2500);
+        await page.waitForTimeout(2000);
         return await page.content();
     } finally {
         await page.close();
@@ -206,7 +189,8 @@ async function fetchRenderedHtml(browser, url) {
 async function main() {
     const now = new Date();
     const todayIso = now.toISOString().slice(0, 10);
-    const collected = [...PINNED_OFFICIAL_EVENTS];
+    const collected = [];
+    const visitedDetailUrls = new Set();
     const browser = await chromium.launch({ headless: true });
 
     try {
@@ -214,15 +198,19 @@ async function main() {
             try {
                 const renderedHtml = await fetchRenderedHtml(browser, site.url);
                 if (!renderedHtml) continue;
-                const foundItems = extractNewsItemsFromHtml(renderedHtml, site.group, site.url, now);
-                console.log(`[PW] ${site.url} -> ${foundItems.length} articles`);
+                const foundItems = extractCandidatesFromHtml(renderedHtml, site.group, site.url, now);
+                console.log(`[PW] ${site.url} -> ${foundItems.length} candidates`);
 
-                let detailFetchCount = 0;
                 for (const item of foundItems) {
                     if (item.date) {
                         collected.push(item);
-                    } else if (detailFetchCount < 8 && item.url !== site.url && /lovelive-anime\.jp/.test(item.url)) {
-                        detailFetchCount++;
+                    } else if (
+                        item.url !== site.url &&
+                        /lovelive-anime\.jp/.test(item.url) &&
+                        !visitedDetailUrls.has(item.url) &&
+                        visitedDetailUrls.size < 45
+                    ) {
+                        visitedDetailUrls.add(item.url);
                         try {
                             const detailHtml = await fetchRenderedHtml(browser, item.url);
                             if (!detailHtml) continue;
@@ -233,11 +221,11 @@ async function main() {
                                     .replace(/<header[\s\S]*?<\/header>/gi, '')
                                     .replace(/<footer[\s\S]*?<\/footer>/gi, '')
                             );
-                            const inferredDate = findFutureDateInText(bodyText, now);
-                            if (inferredDate) {
-                                item.date = inferredDate;
-                                collected.push(item);
-                                console.log(`   -> [DETAIL DATE] ${inferredDate} : ${item.name.slice(0, 35)}`);
+                            // 特設ページの場合は複数日程（Day.1 / Day.2 など）を最大3日程まで拾う
+                            const dates = findFutureDatesInText(bodyText, now, item.isSpecialPage ? 3 : 1);
+                            for (const d of dates) {
+                                collected.push({ ...item, date: d });
+                                console.log(`   -> [DETAIL] ${d} [${item.group}] ${item.name.slice(0, 35)}`);
                             }
                         } catch (e) {}
                     }
@@ -265,8 +253,8 @@ async function main() {
             dedupedList.push(ev);
         } else {
             const prev = dedupedList[dupIdx];
-            const prevHasDetail = /detail\.php|\?p=/.test(prev.url);
-            const currHasDetail = /detail\.php|\?p=/.test(ev.url);
+            const prevHasDetail = /detail\.php|\?p=|\/special\//.test(prev.url);
+            const currHasDetail = /detail\.php|\?p=|\/special\//.test(ev.url);
             if (!prevHasDetail && currHasDetail) {
                 dedupedList[dupIdx] = ev;
             }
@@ -274,9 +262,9 @@ async function main() {
     }
 
     const sortedEvents = dedupedList
-        .map(({ _isLive, ...clean }) => clean)
+        .map(({ isSpecialPage, ...clean }) => clean)
         .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 40);
+        .slice(0, 50);
 
     const output = {
         updated_at: now.toISOString(),
