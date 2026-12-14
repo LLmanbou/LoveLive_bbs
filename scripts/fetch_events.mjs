@@ -13,7 +13,7 @@ const TARGET_SITES = [
 ];
 
 const PINNED_OFFICIAL_EVENTS = [
-    // 手動固定したいイベントがあればここに追加
+    // 手動固定したい予定があればここに追加
 ];
 
 function decodeHtmlEntities(str) {
@@ -36,8 +36,8 @@ function cleanDisplayTitle(raw) {
     return String(raw || '')
         .replace(/^PROJECT\s+NEWS\s+MORE\s*/i, '')
         .replace(/^20\d{2}[\s\.\/]\d{1,2}[\s\.\/]\d{1,2}\s*/g, '')
-        .replace(/^(?:NEWS|EVENT|LIVE|MEDIA|GOODS|CD|BD|その他|イベント|ライブ|グッズ|メディア|キャンペーン)\s+/gi, '')
-        .replace(/^(?:蓮ノ空女学院|ラブライブ！サンシャイン!!|虹ヶ咲学園|ラブライブ！スーパースター!!|スクールアイドルミュージカル|イキヅライブ！)\s+/g, '')
+        .replace(/^(?:NEWS|EVENT|LIVE|MEDIA|GOODS|CD|BD|その他|イベント|ライブ|グッズ|メディア|キャンペーン|音楽商品|アニメ放送\/配信|ライブ\/イベント)\s+/gi, '')
+        .replace(/^(?:蓮ノ空女学院|ラブライブ！サンシャイン!!|サンシャイン!!|虹ヶ咲学園|ラブライブ！スーパースター!!|スーパースター!!|スクールアイドルミュージカル|イキヅライブ！)\s+/g, '')
         .replace(/^[\s:：・\-–—]+|[\s:：・\-–—]+$/g, '')
         .trim();
 }
@@ -54,10 +54,13 @@ function inferGroupFromText(text, fallbackGroup) {
 }
 
 function inferTagFromText(text) {
-    if (/生放送|ラジオ|配信|YouTube/i.test(text)) return '雑談・質問';
-    if (/アニメ|映画|えいがさき|上映/i.test(text)) return 'アニメ・ストーリー';
-    if (/リンクラ|スクフェス/i.test(text)) return 'リンクラ';
-    if (/グッズ|コラボ|ポップアップ|展示/i.test(text)) return 'グッズ紹介';
+    // グッズ・コラボカフェ・物販系は「グッズ紹介」タグを自動付与
+    if (/(グッズ|新商品|コラボカフェ|ポップアップ|ショップ|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|アパレル|展示)/i.test(text)) {
+        return 'グッズ紹介';
+    }
+    if (/(生放送|ラジオ|配信|YouTube)/i.test(text)) return '雑談・質問';
+    if (/(アニメ|映画|えいがさき|上映)/i.test(text)) return 'アニメ・ストーリー';
+    if (/(リンクラ|スクフェス)/i.test(text)) return 'リンクラ';
     return 'ライブ感想';
 }
 
@@ -67,15 +70,31 @@ function normalizeCoreTitle(rawName) {
         .replace(/【?20\d{2}年\d{1,2}月\d{1,2}日(?:\([月火水木金土日]\)|（[月火水木金土日]）)?】?/g, '')
         .replace(/【?\d{1,2}月\d{1,2}日(?:\([月火水木金土日]\)|（[月火水木金土日]）)?】?/g, '')
         .replace(/ラブライブ！|蓮ノ空女学院スクールアイドルクラブ|蓮ノ空女学院|Aqours|μ's|虹ヶ咲学園スクールアイドル同好会|Liella!|スクールアイドルミュージカル|イキヅライブ！/gi, '')
-        .replace(/(?:開催|出演決定|実施)?のお知らせ$/g, '')
+        .replace(/(?:開催|出演決定|実施|発売|販売)?のお知らせ$/g, '')
         .replace(/[「」『』【】（）()!！?？~〜・×\s\u3000：:]/g, '')
         .toLowerCase();
+}
+
+function hasPastYearMention(text, currentYear) {
+    // 2010〜2025年の日付・年表記が含まれていたら過去記事として除外
+    const yearMatches = String(text || '').match(/20(?:1\d|2[0-5])(?=[年\.\/\-])/g);
+    if (yearMatches) return true;
+    const explicitYears = String(text || '').match(/(20\d{2})年/g);
+    if (explicitYears) {
+        for (const ym of explicitYears) {
+            const y = Number(ym.replace('年', ''));
+            if (y < currentYear) return true;
+        }
+    }
+    return false;
 }
 
 function findFutureDateInText(text, nowDate) {
     const currentYear = nowDate.getFullYear();
     const currentMonth = nowDate.getMonth() + 1;
     const todayIso = nowDate.toISOString().slice(0, 10);
+
+    if (hasPastYearMention(text, currentYear)) return null;
 
     const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g;
     let m;
@@ -92,6 +111,7 @@ function findFutureDateInText(text, nowDate) {
 }
 
 function extractNewsItemsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
+    const currentYear = nowDate.getFullYear();
     const cleanedHtml = html
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '');
@@ -99,24 +119,33 @@ function extractNewsItemsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
     const items = [];
     const seenUrls = new Set();
 
-    // <a> タグからニュース記事候補を収集
     const linkRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
     let lm;
     while ((lm = linkRegex.exec(cleanedHtml)) !== null) {
         const rawHref = lm[1];
         const rawText = stripTags(lm[2]);
-        if (rawText.length < 8 || rawText.length > 220) continue;
-        if (/^20(?:1\d|2[0-5])[\s\.\/]/.test(rawText)) continue;
+        if (rawText.length < 10 || rawText.length > 220) continue;
+
+        // ハッシュタグ単体・カテゴリラベル単体を除外
+        if (/^#/.test(rawText)) continue;
+        if (/^(?:ライブ\/イベント|アニメ放送\/配信|音楽商品|グッズ|メディア|その他)$/.test(rawText)) continue;
+
+        // 2010〜2025年の過去記事を除外
+        if (hasPastYearMention(rawText, currentYear)) continue;
 
         let fullUrl = sourceUrl;
         try { fullUrl = new URL(rawHref, sourceUrl).toString(); } catch (e) {}
 
         const cleanedText = cleanDisplayTitle(rawText);
-        if (cleanedText.length < 6) continue;
-        if (/(試聴動画|商品紹介PV|告知TVCM|TVCM|Blu-ray|DVD|特装限定版)/i.test(cleanedText)) continue;
+        if (cleanedText.length < 8) continue;
 
-        // ライブ・イベント系キーワードに一致する記事を対象にする
-        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|配信|ゲスト|出演|開催|ツアー|展示|歌合戦|コラボマッチ|スペシャル|チケット)/i.test(cleanedText)) {
+        // 古い動画宣伝CMのみ除外
+        if (/(試聴動画|商品紹介PV|告知TVCM|TVCM)/i.test(cleanedText)) {
+            continue;
+        }
+
+        // イベント・コラボカフェ・ライブ・グッズ関連のキーワードに一致する記事を対象にする
+        if (!/(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|配信|ゲスト|出演|開催|ツアー|展示|歌合戦|コラボカフェ|コラボマッチ|コラボ|ポップアップ|ショップ|グッズ|新商品|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|スペシャル|チケット)/i.test(cleanedText)) {
             continue;
         }
 
@@ -129,7 +158,7 @@ function extractNewsItemsFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
 
         items.push({
             name: cleanedText.slice(0, 120),
-            date: directDate, // null の場合は後で詳細ページから日付を補完
+            date: directDate,
             group: detectedGroup,
             tag: inferTagFromText(cleanedText),
             url: fullUrl
@@ -164,14 +193,13 @@ async function main() {
             try {
                 const renderedHtml = await fetchRenderedHtml(browser, site.url);
                 const foundItems = extractNewsItemsFromHtml(renderedHtml, site.group, site.url, now);
-                console.log(`[PW] ${site.url} -> ${foundItems.length} event articles`);
+                console.log(`[PW] ${site.url} -> ${foundItems.length} articles`);
 
-                // タイトルに日付が書かれていない記事は、詳細ページを開いて開催日を取得（各サイト最大4件まで）
                 let detailFetchCount = 0;
                 for (const item of foundItems) {
                     if (item.date) {
                         collected.push(item);
-                    } else if (detailFetchCount < 4 && item.url !== site.url && /lovelive-anime\.jp/.test(item.url)) {
+                    } else if (detailFetchCount < 6 && item.url !== site.url && /lovelive-anime\.jp/.test(item.url)) {
                         detailFetchCount++;
                         try {
                             const detailHtml = await fetchRenderedHtml(browser, item.url);
@@ -188,9 +216,7 @@ async function main() {
                                 collected.push(item);
                                 console.log(`   -> [DETAIL DATE] ${inferredDate} : ${item.name.slice(0, 35)}`);
                             }
-                        } catch (e) {
-                            // 詳細ページ取得失敗時はスキップ
-                        }
+                        } catch (e) {}
                     }
                 }
             } catch (err) {
