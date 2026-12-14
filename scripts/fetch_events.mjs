@@ -71,6 +71,14 @@ function isOfficialLoveLiveDomain(url) {
         !/twitter\.com|x\.com|youtube\.com|instagram\.com|tiktok\.com|eplus\.jp|pia\.jp|l-tike\.com|amazon\.co\.jp/i.test(url);
 }
 
+function isExcludedNonEvent(title, url = '') {
+    const t = String(title || '').normalize('NFKC');
+    const u = String(url || '');
+    if (/特設サイト|公式サイト|ポータルサイト|試聴動画|商品紹介PV|告知TVCM|TVCM/i.test(t)) return true;
+    if (/\/special\/AiScReam\/?$/i.test(u)) return true;
+    return false;
+}
+
 function inferGroupFromText(text, fallbackGroup) {
     if (/シリーズ15周年|15th Anniversary|ラブライブ！フェス|シリーズ横断|異次元フェス|合同ライブ/i.test(text)) {
         return 'other';
@@ -134,7 +142,36 @@ function isSchedulePastOnly(text, todayIso, currentYear) {
     return false;
 }
 
-function extractPerformanceDates(text, nowDate, maxDates = 6) {
+// 3日以上の連続・列挙日程（「20日(金・祝)・21日(土)・22日(日)」や「20日〜22日」など）をすべて展開する
+function expandMultiDayChunk(year, month, firstDay, tailStr) {
+    const days = [firstDay];
+    if (!tailStr) return days;
+
+    // 範囲指定（「〜22日」「-22日」）の展開
+    const rangeMatch = tailStr.match(/^\s*[\-〜~]\s*(3[01]|[12][0-9]|0?[1-9])日?/);
+    if (rangeMatch) {
+        const endDay = Number(rangeMatch[1]);
+        if (endDay >= firstDay && endDay - firstDay <= 10) {
+            for (let d = firstDay + 1; d <= endDay; d++) {
+                if (!days.includes(d)) days.push(d);
+            }
+        }
+        return days;
+    }
+
+    // 中黒・読点・カンマ区切り（「・21日(土)・22日(日)」など複数日）の展開
+    const itemRegex = /[・･,、]\s*(3[01]|[12][0-9]|0?[1-9])日?(?:\s*[（(][月火水木金土日祝・]+[）)])?/g;
+    let im;
+    while ((im = itemRegex.exec(tailStr)) !== null) {
+        const d = Number(im[1]);
+        if (d >= 1 && d <= 31 && !days.includes(d)) {
+            days.push(d);
+        }
+    }
+    return days;
+}
+
+function extractPerformanceDates(text, nowDate, maxDates = 12) {
     const currentYear = nowDate.getFullYear();
     const currentMonth = nowDate.getMonth() + 1;
     const todayIso = nowDate.toISOString().slice(0, 10);
@@ -146,18 +183,19 @@ function extractPerformanceDates(text, nowDate, maxDates = 6) {
     const cleaned = withoutCopyright.replace(/2026[\.\/]\d{1,2}[\.\/]\d{1,2}/g, ' ');
 
     // 「日程」「開催日時」「公演日」などのブロックを優先的に取り出す
-    const scheduleBlockMatch = cleaned.match(/(?:日程|開催日時|開催日|公演日|スケジュール|DAY\s*1|Day\.1|＜.*公演＞|【.*公演】)[\s\S]{0,800}/i);
+    const scheduleBlockMatch = cleaned.match(/(?:日程|開催日時|開催日|公演日|スケジュール|DAY\s*1|Day\.1|＜.*公演＞|【.*公演】)[\s\S]{0,1200}/i);
     let targetText = scheduleBlockMatch ? scheduleBlockMatch[0] : cleaned;
     // ブロック内の後半にあるチケット受付・グッズ通販の日付だけをカットする
     targetText = targetText.replace(/(?:チケット情報|チケット受付|先行受付|最速先行|抽選申込|一般発売|受付期間|申込期間|グッズ情報|事後通販)[\s\S]*$/i, ' ');
 
     const foundDates = [];
-    const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?(?:\s*[（(][月火水木金土日祝・]+[）)])?(?:\s*[・･,、\-〜~]\s*(3[01]|[12][0-9]|0?[1-9])日?(?:\s*[（(][月火水木金土日祝・]+[）)])?)?/g;
+    // 月＋初日＋後続する「・21日(土)・22日(日)」や「〜22日」の塊をまとめてマッチさせる
+    const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?(?:\s*[（(][月火水木金土日祝・]+[）)])?((?:\s*[・･,、\-〜~]\s*(3[01]|[12][0-9]|0?[1-9])日?(?:\s*[（(][月火水木金土日祝・]+[）)])?)*)/g;
     let m;
     while ((m = dateRegex.exec(targetText)) !== null) {
         const month = Number(m[2]);
-        const day1 = Number(m[3]);
-        const day2 = m[4] ? Number(m[4]) : null;
+        const firstDay = Number(m[3]);
+        const tailStr = m[4] || '';
 
         let year;
         if (m[1]) {
@@ -168,8 +206,8 @@ function extractPerformanceDates(text, nowDate, maxDates = 6) {
             year = currentYear;
         }
 
-        for (const d of [day1, day2]) {
-            if (!d) continue;
+        const expandedDays = expandMultiDayChunk(year, month, firstDay, tailStr);
+        for (const d of expandedDays) {
             const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
             if (isoDate >= todayIso && !foundDates.includes(isoDate)) {
                 foundDates.push(isoDate);
@@ -224,13 +262,13 @@ function extractNewsCandidates(html, fallbackGroup, sourceUrl, nowDate) {
 
         const cleanedText = cleanDisplayTitle(rawText);
         if (cleanedText.length < 8) continue;
-        if (/(試聴動画|商品紹介PV|告知TVCM|TVCM)/i.test(cleanedText)) continue;
+        if (isExcludedNonEvent(cleanedText, fullUrl)) continue;
 
         const isLive = isLiveOrEventPriority(cleanedText);
         const hasKeyword = isLive || /(イベント|開催|展示|コラボカフェ|コラボ|ポップアップ|ショップ|グッズ|新商品|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|スペシャル|チケット)/i.test(cleanedText);
         if (!hasKeyword) continue;
 
-        const directDates = extractPerformanceDates(rawText, nowDate, isLive ? 4 : 1);
+        const directDates = extractPerformanceDates(rawText, nowDate, isLive ? 10 : 1);
         const detectedGroup = inferGroupFromText(`${rawText} ${fullUrl}`, fallbackGroup);
 
         const dedupeKey = `${fullUrl}::${cleanedText.slice(0, 30)}`;
@@ -282,15 +320,18 @@ function extractLivePortalLinks(html, fallbackGroup, sourceUrl) {
         if (fullUrl === sourceUrl || seenUrls.has(fullUrl)) continue;
         if (/\/(?:news|discography|member|character|story|goods|movie|radio|onair)\/?$/i.test(fullUrl)) continue;
 
+        const hintTitle = cleanDisplayTitle(innerText);
+        if (isExcludedNonEvent(hintTitle, fullUrl)) continue;
+
         const isFromLiveIndex = /\/live\/|\/live-event\/|\/event\//i.test(sourceUrl);
-        const isLiveUrl = /\/(?:live|live-event|event|special|tour|fes|fanmeeting|stage|unit)\b|detail\.php|\?p=/i.test(fullUrl);
+        const isLiveUrl = /\/(?:live|live-event|event|tour|fes|fanmeeting|stage|unit)\b|detail\.php|\?p=/i.test(fullUrl);
         const isLiveText = isLiveOrEventPriority(innerText);
 
         if (isLiveUrl || isLiveText || (isFromLiveIndex && innerText.length >= 6)) {
             seenUrls.add(fullUrl);
             links.push({
                 url: fullUrl,
-                hintTitle: cleanDisplayTitle(innerText),
+                hintTitle,
                 group: inferGroupFromText(`${innerText} ${fullUrl}`, fallbackGroup)
             });
         }
@@ -375,6 +416,7 @@ async function main() {
                     ? extractedTitle
                     : (lk.hintTitle || extractedTitle);
                 if (!pageTitle || pageTitle.length < 4) continue;
+                if (isExcludedNonEvent(pageTitle, lk.url)) continue;
 
                 const bodyText = stripTags(
                     specialHtml
@@ -386,7 +428,7 @@ async function main() {
 
                 if (isSchedulePastOnly(bodyText, todayIso, now.getFullYear())) continue;
 
-                const dates = extractPerformanceDates(bodyText, now, 6);
+                const dates = extractPerformanceDates(bodyText, now, 12);
                 const group = inferGroupFromText(`${pageTitle} ${lk.url}`, lk.group);
                 for (const d of dates) {
                     collected.push({
@@ -434,7 +476,7 @@ async function main() {
                         .replace(/<header[\s\S]*?<\/header>/gi, '')
                         .replace(/<footer[\s\S]*?<\/footer>/gi, '')
                 );
-                const dates = extractPerformanceDates(bodyText, now, item._isLive ? 4 : 1);
+                const dates = extractPerformanceDates(bodyText, now, item._isLive ? 10 : 1);
                 for (const d of dates) {
                     collected.push({ ...item, date: d });
                 }
@@ -447,6 +489,8 @@ async function main() {
     const dedupedList = [];
     for (const ev of collected) {
         if (!ev.date || ev.date < todayIso) continue;
+        if (isExcludedNonEvent(ev.name, ev.url)) continue;
+
         const core = normalizeCoreTitle(ev.name);
         const dupIdx = dedupedList.findIndex(existing => {
             if (existing.date !== ev.date) return false;
