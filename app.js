@@ -535,7 +535,11 @@ function getActiveUpcomingEvents() {
         ...(Array.isArray(dynamicUpcomingEvents) ? dynamicUpcomingEvents : [])
     ];
     const normalizedList = merged
-        .filter(ev => ev && ev.name && ev.date)
+        .filter(ev => {
+            if (!ev || !ev.name || !ev.date) return false;
+            if (/特設サイト|公式サイト/.test(String(ev.name))) return false;
+            return true;
+        })
         .map(ev => ({
             ...ev,
             group: normalizeEventGroup(ev.group),
