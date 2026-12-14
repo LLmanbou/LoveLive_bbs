@@ -178,14 +178,19 @@ function extractPageTitle(html) {
     const h1Match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
     if (h1Match) {
         const t = cleanDisplayTitle(stripTags(h1Match[1]));
-        if (t.length >= 4 && t.length <= 120 && !/^ラブライブ！/.test(t)) return t;
+        if (t.length >= 4 && t.length <= 200 && !/^(?:ラブライブ！|Staff|Cast|News|Live|Event|Member|Story|Goods|Movie)/i.test(t)) {
+            return t;
+        }
     }
     const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
     if (titleMatch) {
         const t = cleanDisplayTitle(stripTags(titleMatch[1]));
-        if (t.length >= 4 && t.length <= 120) return t;
+        if (t.length >= 4 && t.length <= 200 && !/^(?:Staff|Cast|News|Live|Event)/i.test(t)) {
+            return t;
+        }
     }
     return '';
+
 }
 
 function extractNewsCandidates(html, fallbackGroup, sourceUrl, nowDate) {
