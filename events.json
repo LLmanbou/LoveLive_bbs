@@ -1,69 +1,131 @@
 {
-  "updated_at": "2026-12-14T04:03:29.148Z",
+  "updated_at": "2026-12-14T04:14:17.254Z",
   "events": [
     {
       "name": "ラブライブ！虹ヶ咲学園スクールアイドル同好会 くりぱん ぬいぐるみシリーズにFirstソロ楽曲の衣装Verが登場！",
       "date": "2026-12-14",
       "group": "niji",
-      "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6935.html",
-      "_isLive": true
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/news/01_6935.html"
     },
     {
-      "name": "カルクルより、『ラブライブ！サンシャイン!!』の新商品「浦の星女学院レザーキーホルダー」 と「レザーアクセサリーミニポーチ」発売のお知らせ",
-      "date": "2026-12-19",
-      "group": "aqours",
-      "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6903.html",
-      "_isLive": true
-    },
-    {
-      "name": "ご当地情報 サンシャイン!! 沼津・つじ写真館より「証明写真ガイドライン」グッズが発売！",
-      "date": "2026-12-19",
-      "group": "aqours",
-      "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6924.html",
-      "_isLive": false
-    },
-    {
-      "name": "ラブライブ！シリーズ×GiGOコラボカフェ秋葉原3号館10周年第2弾の蓮ノ空開催のお知らせ",
-      "date": "2026-12-19",
-      "group": "hasu",
-      "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6907",
-      "_isLive": true
-    },
-    {
-      "name": "「虹ヶ咲学園キッチンカー」より通常メニュー発売のお知らせ",
-      "date": "2026-12-21",
+      "name": "ラブライブ！虹ヶ咲学園スクールアイドル同好会 くりぱん ぬいぐるみシリーズにFirstソロ楽曲の衣装Verが登場！",
+      "date": "2027-02-10",
       "group": "niji",
-      "tag": "グッズ紹介",
-      "url": "https://www.lovelive-anime.jp/news/01_6936.html",
-      "_isLive": false
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/news/01_6935.html"
     },
     {
-      "name": "12月31日（木）『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
-      "date": "2026-12-31",
-      "group": "hasu",
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME シリーズ横断 LoveLive! Series 15th Anniversary ラブライブ！フェス Enco",
+      "date": "2027-02-13",
+      "group": "aqours",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6896",
-      "_isLive": true
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
     },
     {
-      "name": "「THEキャラCAFÉ×ラブライブ！シリーズ」より新メニューのお知らせ",
-      "date": "2027-01-09",
-      "group": "hasu",
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME シリーズ横断 LoveLive! Series 15th Anniversary ラブライブ！フェス Enco",
+      "date": "2027-02-13",
+      "group": "liella",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6880",
-      "_isLive": true
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2027-02-13",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
+      "date": "2027-02-14",
+      "group": "other",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
+    },
+    {
+      "name": "Liella! 7th LoveLive! ～Fly! MUSIC WORLD♪～ ラブライブ！スーパースター!! Liella! 7th LoveLive! ～Fly! MUSIC WORLD♪～ 開催日時 ①2026年2月7日(土)-8",
+      "date": "2027-03-01",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=7thlive"
+    },
+    {
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～ | ライブ | 「ラブライブ！スーパースター!!」公式サイト",
+      "date": "2027-03-06",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
+    },
+    {
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～ | ライブ | 「ラブライブ！スーパースター!!」公式サイト",
+      "date": "2027-03-07",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
+    },
+    {
+      "name": "第５回沼津地元愛まつり ラブライブ！サンシャイン!! 第５回沼津地元愛まつり 開催日時 2027年3月20日(土)、 21日(日)、 22日(月・祝) 開催場所 キラメッセぬまづ",
+      "date": "2027-03-20",
+      "group": "aqours",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/uranohoshi/live/live/live_detail.php?p=jimoai5th"
+    },
+    {
+      "name": "第５回沼津地元愛まつり｜ラブライブ！サンシャイン!! Official Web Site",
+      "date": "2027-03-20",
+      "group": "aqours",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/uranohoshi/live/live_detail.php?p=jimoai5th"
+    },
+    {
+      "name": "第５回沼津地元愛まつり｜ラブライブ！サンシャイン!! Official Web Site",
+      "date": "2027-03-21",
+      "group": "aqours",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/uranohoshi/live/live_detail.php?p=jimoai5th"
+    },
+    {
+      "name": "第５回沼津地元愛まつり｜ラブライブ！サンシャイン!! Official Web Site",
+      "date": "2027-03-22",
+      "group": "aqours",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/uranohoshi/live/live_detail.php?p=jimoai5th"
+    },
+    {
+      "name": "Staff",
+      "date": "2027-03-27",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "Staff",
+      "date": "2027-03-28",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
     },
     {
       "name": "【2027年4月4日】ツエーゲン金沢×ラブライブ！蓮ノ空女学院スクールアイドルクラブ コラボマッチ開催のお知らせ",
       "date": "2027-04-04",
       "group": "hasu",
       "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/detail.php?p=01_6913",
-      "_isLive": true
+      "url": "https://www.lovelive-anime.jp/hasunosora/live/news/detail.php?p=01_6913"
+    },
+    {
+      "name": "Staff",
+      "date": "2027-04-10",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/live/live_detail.php?_id=3rdLIVE"
+    },
+    {
+      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～ | ライブ | 「ラブライブ！スーパースター!!」公式サイト",
+      "date": "2027-04-24",
+      "group": "liella",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
     }
   ]
 }
