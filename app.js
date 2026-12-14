@@ -3076,7 +3076,14 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('clear_oshi_btn').addEventListener('click', clearSelectedOshis);
     document.getElementById('image_input').addEventListener('change', (e) => previewImage(e.target));
     document.getElementById('clear_image_btn').addEventListener('click', clearSelectedImage);
-
+const imageInputEl = document.getElementById('image_input');
+    if (imageInputEl && !document.getElementById('image_limit_note')) {
+        const noteEl = document.createElement('div');
+        noteEl.id = 'image_limit_note';
+        noteEl.style.cssText = 'font-size:0.78em;color:var(--text-sub);margin-top:4px;line-height:1.4;';
+        noteEl.textContent = '※ 1枚まで添付できます（スマホの写真もそのまま選べます／最大4MB）';
+        imageInputEl.insertAdjacentElement('afterend', noteEl);
+    }
     document.getElementById('enable_song_cb').addEventListener('change', () => { toggleSubFeatureBox('enable_song_cb', 'song_fields_box'); saveDraft(); });
     document.getElementById('enable_poll_cb').addEventListener('change', () => { toggleSubFeatureBox('enable_poll_cb', 'poll_fields_box'); });
     document.getElementById('is_spoiler_cb').addEventListener('change', () => { toggleSubFeatureBox('is_spoiler_cb', 'spoiler_label_box'); saveDraft(); });
