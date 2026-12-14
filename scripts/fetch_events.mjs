@@ -6,18 +6,12 @@ const TARGET_SITES = [
     // 総合ニュース（1〜2ページ目）
     { group: 'all', url: 'https://www.lovelive-anime.jp/news/' },
     { group: 'all', url: 'https://www.lovelive-anime.jp/news/?p=2' },
-    // 各シリーズ トップページ（ライブ特設バナー検出用）＆ ニュース一覧
-    { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/' },
+    // 各シリーズ ニュース一覧（1〜2ページ目）
     { group: 'aqours', url: 'https://www.lovelive-anime.jp/uranohoshi/news/' },
-    { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/' },
     { group: 'niji', url: 'https://www.lovelive-anime.jp/nijigasaki/news/' },
-    { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/' },
     { group: 'liella', url: 'https://www.lovelive-anime.jp/yuigaoka/news/' },
-    { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/' },
     { group: 'hasu', url: 'https://www.lovelive-anime.jp/hasunosora/news/' },
-    { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/' },
     { group: 'musical', url: 'https://www.lovelive-anime.jp/musical/news/' },
-    { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/' },
     { group: 'ikizulive', url: 'https://www.lovelive-anime.jp/ikizulive/news/' }
 ];
 
@@ -32,9 +26,7 @@ function decodeHtmlEntities(str) {
 }
 
 function stripTags(html) {
-    // imgタグのalt属性もテキストとして救出する（バナー画像のみのライブ告知対策）
-    const withAlts = String(html || '').replace(/<img\b[^>]*alt=["']([^"']+)["'][^>]*>/gi, ' $1 ');
-    return decodeHtmlEntities(withAlts.replace(/<[^>]+>/g, ' '))
+    return decodeHtmlEntities(String(html || '').replace(/<[^>]+>/g, ' '))
         .replace(/\s+/g, ' ')
         .trim();
 }
@@ -82,7 +74,8 @@ function normalizeCoreTitle(rawName) {
 }
 
 function hasPastYearMention(text, currentYear) {
-    const yearMatches = String(text || '').match(/20(?:1\d|2[0-5])(?=[年\.\/\-])/g);
+    // 2000〜2025年の年表記（2024.09.27 / 2025年 / 2023/11/2 など）が1つでもあれば過去記事として弾く
+    const yearMatches = String(text || '').match(/20(?:0\d|1\d|2[0-5])(?=[年\.\/\-])/g);
     if (yearMatches) return true;
     const explicitYears = String(text || '').match(/(20\d{2})年/g);
     if (explicitYears) {
@@ -94,7 +87,7 @@ function hasPastYearMention(text, currentYear) {
     return false;
 }
 
-function findFutureDatesInText(text, nowDate, maxDates = 1) {
+function findFutureDatesInText(text, nowDate, requireExplicitYear = false) {
     const currentYear = nowDate.getFullYear();
     const currentMonth = nowDate.getMonth() + 1;
     const todayIso = nowDate.toISOString().slice(0, 10);
@@ -102,16 +95,25 @@ function findFutureDatesInText(text, nowDate, maxDates = 1) {
     if (hasPastYearMention(text, currentYear)) return [];
 
     const foundDates = [];
-    const dateRegex = /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g;
+    // requireExplicitYear が true のときは「2026年○月○日」「2027年○月○日」のように西暦必須にする
+    const dateRegex = requireExplicitYear
+        ? /(202[6-9])[年\/\.](1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g
+        : /(?:(202[6-9])[年\/\.])?(1[0-2]|0?[1-9])[月\/](3[01]|[12][0-9]|0?[1-9])日?/g;
+
     let m;
     while ((m = dateRegex.exec(text)) !== null) {
         const month = Number(m[2]);
         const day = Number(m[3]);
-        const year = m[1] ? Number(m[1]) : (month < currentMonth ? currentYear + 1 : currentYear);
+        // 西暦が省略されている場合、1〜3月のみ翌年（2027年）とみなし、4〜12月は今年（2026年）として判定する
+        // （これにより過去の「9月27日」や「11月2日」が2027年扱いになる誤爆を防ぐ）
+        const year = m[1]
+            ? Number(m[1])
+            : (currentMonth >= 10 && month <= 3 ? currentYear + 1 : currentYear);
+
         const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         if (isoDate >= todayIso && !foundDates.includes(isoDate)) {
             foundDates.push(isoDate);
-            if (foundDates.length >= maxDates) break;
+            break;
         }
     }
     return foundDates;
@@ -131,7 +133,7 @@ function extractCandidatesFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
     while ((lm = linkRegex.exec(cleanedHtml)) !== null) {
         const rawHref = lm[1];
         const rawText = stripTags(lm[2]);
-        if (rawText.length < 8 || rawText.length > 220) continue;
+        if (rawText.length < 10 || rawText.length > 220) continue;
         if (/^#/.test(rawText)) continue;
         if (/^(?:ライブ\/イベント|アニメ放送\/配信|音楽商品|グッズ|メディア|その他|MORE|NEWS|TOP)$/i.test(rawText)) continue;
         if (hasPastYearMention(rawText, currentYear)) continue;
@@ -139,19 +141,16 @@ function extractCandidatesFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
         let fullUrl = sourceUrl;
         try { fullUrl = new URL(rawHref, sourceUrl).toString(); } catch (e) {}
 
-        // 外部SNSや汎用メニューリンクを除外
         if (/twitter\.com|x\.com|youtube\.com|instagram\.com|tiktok\.com/i.test(fullUrl)) continue;
 
         const cleanedText = cleanDisplayTitle(rawText);
-        if (cleanedText.length < 6) continue;
+        if (cleanedText.length < 8) continue;
         if (/(試聴動画|商品紹介PV|告知TVCM|TVCM)/i.test(cleanedText)) continue;
 
-        const isSpecialPage = /\/special\/|\/live\/|\/event\/|\/tour\/|\/fes\//i.test(fullUrl);
         const hasKeyword = /(ライブ|LIVE|イベント|公演|ファンミ|フェス|上映会|公開|生放送|ラジオ|配信|ゲスト|出演|開催|ツアー|Tour|展示|歌合戦|コラボカフェ|コラボマッチ|コラボ|ポップアップ|ショップ|グッズ|新商品|発売|販売|トレカ|キーホルダー|ポーチ|アクスタ|アクリルスタンド|缶バッジ|ぬいぐるみ|フィギュア|スペシャル|チケット|リリイベ|ミュージカル)/i.test(cleanedText);
+        if (!hasKeyword) continue;
 
-        if (!isSpecialPage && !hasKeyword) continue;
-
-        const directDates = findFutureDatesInText(cleanedText, nowDate, 1);
+        const directDates = findFutureDatesInText(cleanedText, nowDate, false);
         const detectedGroup = inferGroupFromText(`${cleanedText} ${fullUrl}`, fallbackGroup);
 
         const dedupeKey = `${fullUrl}::${cleanedText.slice(0, 30)}`;
@@ -163,8 +162,7 @@ function extractCandidatesFromHtml(html, fallbackGroup, sourceUrl, nowDate) {
             date: directDates[0] || null,
             group: detectedGroup,
             tag: inferTagFromText(cleanedText),
-            url: fullUrl,
-            isSpecialPage
+            url: fullUrl
         });
     }
 
@@ -208,7 +206,7 @@ async function main() {
                         item.url !== site.url &&
                         /lovelive-anime\.jp/.test(item.url) &&
                         !visitedDetailUrls.has(item.url) &&
-                        visitedDetailUrls.size < 45
+                        visitedDetailUrls.size < 35
                     ) {
                         visitedDetailUrls.add(item.url);
                         try {
@@ -221,8 +219,8 @@ async function main() {
                                     .replace(/<header[\s\S]*?<\/header>/gi, '')
                                     .replace(/<footer[\s\S]*?<\/footer>/gi, '')
                             );
-                            // 特設ページの場合は複数日程（Day.1 / Day.2 など）を最大3日程まで拾う
-                            const dates = findFutureDatesInText(bodyText, now, item.isSpecialPage ? 3 : 1);
+                            // 詳細ページからは「2026年○月○日」「2027年○月○日」のように西暦が明記されている未来日だけを採用する
+                            const dates = findFutureDatesInText(bodyText, now, true);
                             for (const d of dates) {
                                 collected.push({ ...item, date: d });
                                 console.log(`   -> [DETAIL] ${d} [${item.group}] ${item.name.slice(0, 35)}`);
@@ -253,8 +251,8 @@ async function main() {
             dedupedList.push(ev);
         } else {
             const prev = dedupedList[dupIdx];
-            const prevHasDetail = /detail\.php|\?p=|\/special\//.test(prev.url);
-            const currHasDetail = /detail\.php|\?p=|\/special\//.test(ev.url);
+            const prevHasDetail = /detail\.php|\?p=/.test(prev.url);
+            const currHasDetail = /detail\.php|\?p=/.test(ev.url);
             if (!prevHasDetail && currHasDetail) {
                 dedupedList[dupIdx] = ev;
             }
@@ -262,9 +260,8 @@ async function main() {
     }
 
     const sortedEvents = dedupedList
-        .map(({ isSpecialPage, ...clean }) => clean)
         .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 50);
+        .slice(0, 40);
 
     const output = {
         updated_at: now.toISOString(),
