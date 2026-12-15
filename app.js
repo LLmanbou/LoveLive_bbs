@@ -2175,14 +2175,83 @@ function wrapWithSpoiler() {
     saveDraft();
 }
 
+// 🛡️ ブラウザ内AI（NSFWJS）による不適切画像チェック
+let nsfwModelPromise = null;
+
+function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+            resolve();
+            return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Script load failed: ' + src));
+        document.head.appendChild(s);
+    });
+}
+
+async function getNsfwModel() {
+    if (!nsfwModelPromise) {
+        nsfwModelPromise = (async () => {
+            await loadScriptOnce('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
+            await loadScriptOnce('https://cdn.jsdelivr.net/npm/nsfwjs@4.1.0/dist/nsfwjs.min.js');
+            if (!window.nsfwjs) throw new Error('nsfwjs unavailable');
+            return await window.nsfwjs.load();
+        })().catch((err) => {
+            nsfwModelPromise = null;
+            throw err;
+        });
+    }
+    return nsfwModelPromise;
+}
+
+async function checkImageSafety(imgElement) {
+    try {
+        const model = await getNsfwModel();
+        const predictions = await model.classify(imgElement);
+        const pornScore = predictions.find(p => p.className === 'Porn')?.probability || 0;
+        const hentaiScore = predictions.find(p => p.className === 'Hentai')?.probability || 0;
+        // 水着衣装やフィギュア等の誤判定を避けつつ、露骨なアダルト画像をブロック（しきい値 0.75）
+        if (pornScore >= 0.75 || hentaiScore >= 0.75) {
+            return { safe: false };
+        }
+        return { safe: true };
+    } catch (e) {
+        // 通信環境等でAIモデルが読み込めない場合は投稿自体を止めずに通過させる
+        console.warn('NSFW check skipped:', e);
+        return { safe: true };
+    }
+}
+
 function previewImage(input) {
     const wrap = document.getElementById('image_preview_wrap');
     const img = document.getElementById('image_preview_img');
+    const noteEl = document.getElementById('image_limit_note');
     if (!input.files || !input.files[0]) { state.selectedImageDataUrl = null; wrap.style.display = 'none'; return; }
+
+    if (noteEl) {
+        noteEl.textContent = '⏳ 画像の安全性とサイズを自動チェック中です...';
+    }
+
     const reader = new FileReader();
     reader.onload = function(e) {
         const tempImg = new Image();
-        tempImg.onload = function() {
+        tempImg.onload = async function() {
+            const safety = await checkImageSafety(tempImg);
+            if (noteEl) {
+                noteEl.textContent = '※ 1枚まで添付できます（スマホの写真も自動でサイズ調整されるため、そのまま選べます）';
+            }
+            if (!safety.safe) {
+                state.selectedImageDataUrl = null;
+                wrap.style.display = 'none';
+                input.value = '';
+                showMessage('🚫 公序良俗に反する可能性が高い画像（わいせつ・露骨な表現等）と判定されたため添付できません。', true);
+                return;
+            }
+
             const maxDim = 2048;
             let w = tempImg.width, h = tempImg.height;
             if (w > maxDim || h > maxDim) {
@@ -2634,7 +2703,8 @@ function buildShareActionsHtml(row) {
 
 function buildPostBodyHtml(row) {
     const isSpoiler = Boolean(row.is_spoiler);
-    const isReported = (Number(row.reports) || 0) >= REPORT_HIDE_THRESHOLD;
+    const reportLimit = row.image ? 2 : REPORT_HIDE_THRESHOLD;
+    const isReported = (Number(row.reports) || 0) >= reportLimit;
     const spoilerTitle = row.spoiler_label ? highlightText(row.spoiler_label, state.q) : 'ネタバレ注意！内容を表示する';
     const tagsHtml = buildPostTagsHtml(row);
     const commentHtml = `<div class="post-comment">${formatComment(row.comment, state.hideSpoiler, state.q)}</div>`;
@@ -3081,7 +3151,7 @@ const imageInputEl = document.getElementById('image_input');
         const noteEl = document.createElement('div');
         noteEl.id = 'image_limit_note';
         noteEl.style.cssText = 'font-size:0.78em;color:var(--text-sub);margin-top:4px;line-height:1.4;';
-        noteEl.textContent = '※ 1枚まで添付できます（スマホの写真もそのまま選べます／最大4MB）';
+        noteEl.textContent = '※ 1枚まで添付できます（スマホの写真も自動でサイズ調整されるため、そのまま選べます）';
         imageInputEl.insertAdjacentElement('afterend', noteEl);
     }
     document.getElementById('enable_song_cb').addEventListener('change', () => { toggleSubFeatureBox('enable_song_cb', 'song_fields_box'); saveDraft(); });
