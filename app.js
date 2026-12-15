@@ -3129,6 +3129,9 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('toggle_pwa_guide_btn').addEventListener('click', () => {
         toggleGuideBox('pwa_guide_box', 'toggle_pwa_guide_icon', '📱 ホーム画面アプリ化（PWA）ガイドを閉じる', '📱 ホーム画面アプリ化（PWA）ガイド', 'toggle_pwa_guide_btn');
     });
+    document.getElementById('toggle_creator_guide_btn').addEventListener('click', () => {
+        toggleGuideBox('creator_guide_box', 'toggle_creator_guide_icon', '👤 管理人プロフィールを閉じる', '👤 管理人プロフィール', 'toggle_creator_guide_btn');
+    });
     document.getElementById('draw_topic_gacha_btn').addEventListener('click', drawTopicGacha);
     document.getElementById('apply_topic_gacha_btn').addEventListener('click', applyTopicGachaToForm);
     document.getElementById('toggle_stats_btn').addEventListener('click', toggleStatsSection);
