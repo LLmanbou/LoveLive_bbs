@@ -486,7 +486,19 @@ async function main() {
         await browser.close();
     }
 
-    const dedupedList = [];
+       const outPath = path.resolve('events.json');
+    let existingManualEvents = [];
+    try {
+        const rawExisting = await fs.readFile(outPath, 'utf8');
+        const parsedExisting = JSON.parse(rawExisting);
+        if (Array.isArray(parsedExisting.events)) {
+            existingManualEvents = parsedExisting.events
+                .filter(ev => ev && ev.manual === true && ev.date && ev.date >= todayIso)
+                .map(ev => ({ ...ev, _isLive: true }));
+        }
+    } catch (e) {}
+
+    const dedupedList = [...existingManualEvents];
     for (const ev of collected) {
         if (!ev.date || ev.date < todayIso) continue;
         if (isExcludedNonEvent(ev.name, ev.url)) continue;
@@ -503,7 +515,7 @@ async function main() {
             dedupedList.push(ev);
         } else {
             const prev = dedupedList[dupIdx];
-            if (ev.name.length < prev.name.length && ev.name.length >= 10) {
+            if (!prev.manual && ev.name.length < prev.name.length && ev.name.length >= 10) {
                 dedupedList[dupIdx] = ev;
             }
         }
@@ -519,7 +531,6 @@ async function main() {
         events: sortedEvents
     };
 
-    const outPath = path.resolve('events.json');
     await fs.writeFile(outPath, JSON.stringify(output, null, 2), 'utf8');
     console.log(`Saved ${sortedEvents.length} events to ${outPath}`);
 }
