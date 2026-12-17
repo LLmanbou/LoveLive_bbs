@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-16T00:58:41.474Z",
+  "updated_at": "2026-12-17T00:44:47.321Z",
   "events": [
-      {
+    {
       "name": "『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
       "date": "2026-12-31",
       "group": "hasu",
@@ -9,7 +9,6 @@
       "url": "https://www.lovelive-anime.jp/hasunosora/news/",
       "manual": true
     },
-
     {
       "name": "ラブライブ！蓮ノ空女学院スクールアイドルクラブ Link Live Dream ～106期新入生入部記念公演～",
       "date": "2027-01-22",
@@ -34,13 +33,6 @@
     {
       "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
       "date": "2027-02-13",
-      "group": "other",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
-    },
-    {
-      "name": "LoveLive! Series 15th Anniversary ラブライブ！フェス Encore in TOKYO DOME",
-      "date": "2027-02-14",
       "group": "other",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/special/live/live_detail.php?p=15th_lovelivefest_encore"
@@ -100,6 +92,13 @@
       "group": "hasu",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/hasunosora/live-event/live_detail.php?p=106OPL"
+    },
+    {
+      "name": "【2027年4月4日】ツエーゲン金沢×ラブライブ！蓮ノ空女学院スクールアイドルクラブ コラボマッチ開催のお知らせ",
+      "date": "2027-04-04",
+      "group": "hasu",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/hasunosora/live/detail.php?p=01_6913"
     },
     {
       "name": "いきづらい部！3rd LIVE～いつかみんなで叶いそう～",
