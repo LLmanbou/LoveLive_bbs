@@ -3127,7 +3127,7 @@ window.addEventListener('DOMContentLoaded', () => {
         toggleGuideBox('rule_guide_box', 'toggle_rule_guide_icon', '📖 ルール＆使い方ガイドを閉じる', '📖 ルール＆使い方ガイド', 'toggle_rule_guide_btn');
     });
     document.getElementById('toggle_pwa_guide_btn').addEventListener('click', () => {
-        toggleGuideBox('pwa_guide_box', 'toggle_pwa_guide_icon', '📱 ホーム画面アプリ化（PWA）ガイドを閉じる', '📱 ホーム画面アプリ化（PWA）ガイド', 'toggle_pwa_guide_btn');
+        toggleGuideBox('pwa_guide_box', 'toggle_pwa_guide_icon', '📱アプリ化（PWA）ガイドを閉じる', '📱アプリ化（PWA）ガイド', 'toggle_pwa_guide_btn');
     });
     document.getElementById('toggle_creator_guide_btn').addEventListener('click', () => {
         toggleGuideBox('creator_guide_box', 'toggle_creator_guide_icon', '👤 管理人プロフィールを閉じる', '👤 管理人プロフィール', 'toggle_creator_guide_btn');
