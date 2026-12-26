@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T00:43:45.963Z",
+  "updated_at": "2026-12-26T00:43:32.066Z",
   "events": [
     {
       "name": "『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
@@ -8,6 +8,20 @@
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/hasunosora/news/",
       "manual": true
+    },
+    {
+      "name": "【池袋】1月13日(水)よりPOP Culture Style IKEBUKUROにて、『ラブライブ！シリーズ PremiumShop』開催のお知らせ",
+      "date": "2027-01-13",
+      "group": "hasu",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/hasunosora/live/detail.php?p=01_6974"
+    },
+    {
+      "name": "LOVELIVE! BLUEBIRD",
+      "date": "2027-01-13",
+      "group": "ikizulive",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/lovehigh/"
     },
     {
       "name": "ラブライブ！蓮ノ空女学院スクールアイドルクラブ Link Live Dream ～106期新入生入部記念公演～",
@@ -134,6 +148,20 @@
       "group": "liella",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
+    },
+    {
+      "name": "ラブライブ！虹ヶ咲学園スクールアイドル同好会 9th Live! School Idol GPX ～虹の約束～",
+      "date": "2027-06-19",
+      "group": "niji",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/nijigasaki/live/live_detail.php?p=9thlive"
+    },
+    {
+      "name": "ラブライブ！虹ヶ咲学園スクールアイドル同好会 9th Live! School Idol GPX ～虹の約束～",
+      "date": "2027-06-20",
+      "group": "niji",
+      "tag": "ライブ感想",
+      "url": "https://www.lovelive-anime.jp/nijigasaki/live/live_detail.php?p=9thlive"
     },
     {
       "name": "いきづらい部！ナンバリングじゃないライブ！～やっちゃえ！スクールアイドル～",
