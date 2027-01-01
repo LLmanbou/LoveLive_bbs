@@ -1,14 +1,6 @@
 {
-  "updated_at": "2026-12-31T05:19:57.018Z",
+  "updated_at": "2027-01-01T05:41:52.479Z",
   "events": [
-    {
-      "name": "『第10回 ももいろ歌合戦』に蓮ノ空女学院スクールアイドルクラブの出演が決定しました！",
-      "date": "2026-12-31",
-      "group": "hasu",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/news/",
-      "manual": true
-    },
     {
       "name": "LOVELIVE! BLUEBIRD",
       "date": "2027-01-01",
@@ -17,11 +9,11 @@
       "url": "https://www.lovelive-anime.jp/lovehigh/"
     },
     {
-      "name": "【池袋】1月13日(水)よりPOP Culture Style IKEBUKUROにて、『ラブライブ！シリーズ PremiumShop』開催のお知らせ",
-      "date": "2027-01-13",
+      "name": "1月8日（金）発売『声優グランプリ2月号』に蓮ノ空女学院スクールアイドルクラブが表紙&巻頭大特集で登場！",
+      "date": "2027-01-08",
       "group": "hasu",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/hasunosora/live/detail.php?p=01_6974"
+      "tag": "グッズ紹介",
+      "url": "https://www.lovelive-anime.jp/hasunosora/live/detail.php?p=01_7007"
     },
     {
       "name": "LOVELIVE! BLUEBIRD",
@@ -152,13 +144,6 @@
     {
       "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
       "date": "2027-05-08",
-      "group": "liella",
-      "tag": "ライブ感想",
-      "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
-    },
-    {
-      "name": "Liella! 8th LoveLive! Tour ～Our Song, Our Dreams～",
-      "date": "2027-05-09",
       "group": "liella",
       "tag": "ライブ感想",
       "url": "https://www.lovelive-anime.jp/yuigaoka/live/live_detail.php?p=8thlivetour"
